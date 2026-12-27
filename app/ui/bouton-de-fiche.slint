@@ -1,0 +1,88 @@
+// Un bouton posé sur la fiche d'une page ou sur la carte d'un jeu. Il prend ses clics, même éteint : la fiche
+// dessous ne se choisit ni ne s'ouvre.
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+
+export component BoutonDeFiche inherits Rectangle {
+    in property <image> icone;
+    // La couleur de son pictogramme, allumé.
+    in property <color> couleur: Balise.icone;
+    // Vide : le pictogramme seul.
+    in property <string> libelle;
+    in property <string> nom-accessible: root.libelle;
+    in property <bool> actif: true;
+    // La couleur de son libellé, éteint : celle des textes secondaires de la fiche.
+    in property <color> texte-eteint: Balise.texte-2;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    private property <color> au-repos: Balise.eteindre(root.couleur, Balise.icone, root.extinction);
+    // Pressé sur une fiche choisie, même `Balise.vive` n'y suffirait pas.
+    private property <color> teinte: !root.actif ? Balise.icone-eteinte : souris.pressed ? Balise.texte : souris.has-hover ? Balise.vive(root.au-repos) : root.au-repos;
+    // Le pointeur est dessus, ou non.
+    callback survole(bool);
+    // Un bouton de la souris y est tenu : la cellule garde sa fiche.
+    callback tenir(bool);
+    callback clic();
+    // Le bouton droit fait comme sur le reste de la fiche.
+    callback appui-droit();
+    callback menu(length, length, bool);
+
+    width: contenu.preferred-width;
+    height: 28px;
+    border-radius: Balise.rayon-petit;
+    background: !root.actif ? transparent : souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.nom-accessible;
+    accessible-enabled: root.actif;
+    accessible-action-default => {
+        if root.actif {
+            root.clic();
+        }
+    }
+
+    souris := TouchArea {
+        changed has-hover => {
+            root.survole(self.has-hover);
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.tenir(true);
+                if e.button == PointerEventButton.right {
+                    root.appui-droit();
+                }
+            } else if e.kind == PointerEventKind.up {
+                if self.mouse-x >= 0px && self.mouse-x < self.width && self.mouse-y >= 0px && self.mouse-y < self.height {
+                    if e.button == PointerEventButton.left && root.actif {
+                        root.clic();
+                    } else if e.button == PointerEventButton.right {
+                        root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y, e.modifiers.shift);
+                    }
+                }
+                root.tenir(false);
+            } else if e.kind == PointerEventKind.cancel {
+                root.tenir(false);
+            }
+        }
+    }
+
+    contenu := HorizontalLayout {
+        padding-left: root.libelle == "" ? 6px : 8px;
+        padding-right: root.libelle == "" ? 6px : 8px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.icone;
+                colorize: root.teinte;
+            }
+        }
+        if root.libelle != "": Text {
+            text: root.libelle;
+            font-size: Balise.t-petit;
+            color: root.actif ? Balise.texte : root.texte-eteint;
+            vertical-alignment: center;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "essais-par-regles"
+description = "Récif : les réglages communs des essais par règles (proptest) ; une dépendance d'essai seulement"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Sans `fork` ni `timeout` : un essai reste dans son processus. `std` apporte `regex-syntax`, qui tire un
+# texte d'un motif (`"[a-c]"`).
+proptest = { version = "1.12", default-features = false, features = ["std"] }

@@ -1,0 +1,12 @@
+# La plus petite fenêtre, un nom très long et le refus le plus long d'un mot de passe.
+# Rendu par `just rendu extraction-etroite` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 400
+apercu = false
+fichiers = ["Photos/", "Sauvegarde complète du dossier de travail partagé de la direction financière, exercice 2026.7z:73400320"]
+gestes = [
+  { archive = "mot_de_passe_douteux" },
+  { choisir = "Sauvegarde complète du dossier de travail partagé de la direction financière, exercice 2026.7z" },
+  { action = "extraire" },
+  { attendre = 300 },
+]

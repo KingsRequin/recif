@@ -1,0 +1,11 @@
+# Le dernier avis d'un geste sur plusieurs archives, qui redit ce qui a raté avant lui.
+# Rendu par `just rendu extraction-refus` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { choisir = "Photos de vacances.7z" },
+  { avis = "3 fichiers extraits. « Photos de vacances.7z » n'est pas extrait : mot de passe refusé trois fois, ou archive abîmée." },
+  { attendre = 300 },
+]

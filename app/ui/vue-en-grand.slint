@@ -1,0 +1,199 @@
+// La vue en grand (dessin B du plan 3, maquette `.ep-grand`) : le fichier choisi sur toute la
+// fenêtre. Sa tête, à la place de la barre de titre, dit son nom et les touches ; le média du
+// panneau (`MediaApercu`) prend le reste, entre les flèches vers les fichiers voisins. La fenêtre
+// la crée quand elle s'ouvre (`ApercuUi.en-grand`) : elle prend le clavier, et le garde.
+
+import { Balise } from "theme.slint";
+import { BoutonIcone, Bulle, Icone } from "icone.slint";
+import { Rect } from "zones.slint";
+import { ApercuUi, GenreVue } from "apercu-vue.slint";
+import { MediaApercu } from "apercu-media.slint";
+import { Citation, TexteCite } from "citation.slint";
+
+// Un bouton de la vue, son libellé en infobulle ; sans elle sur une vidéo, qui la couvrirait à moitié :
+// la tête dit déjà les touches.
+component BoutonDeVue inherits BoutonIcone {
+    if ApercuUi.vue.genre != GenreVue.video: Tooltip {
+        Bulle {
+            texte: root.libelle;
+        }
+    }
+}
+
+export component VueEnGrand inherits Rectangle {
+    // L'avis de la barre d'état, que la vue couvre : sa tête le dit à la place de l'aide (R497).
+    in property <Citation> avis;
+    // La croix, seule zone cliquable de la tête, en pixels logiques de la fenêtre : le reste de
+    // la tête déplace la fenêtre, comme la barre de titre qu'elle couvre.
+    callback zone-croix(Rect);
+
+    private property <Rect> zone-de-la-croix: {
+        x: croix.absolute-position.x,
+        y: croix.absolute-position.y,
+        largeur: croix.width,
+        hauteur: croix.height,
+    };
+    // La zone du média part en pixels logiques, et de nouveau quand l'échelle change, comme
+    // celle du panneau, qui se tait tant que la vue est ouverte.
+    private property <Rect> zone-media: {
+        x: media.absolute-position.x,
+        y: media.absolute-position.y,
+        largeur: media.width,
+        hauteur: media.height,
+    };
+    private property <float> echelle: 1px / 1phx;
+    // La grille `56 | 1fr | 56` et sa marge `0 8 16` (`place::media_en_grand` en tire le cadre de
+    // la lecture).
+    private property <length> cote-fleche: 56px;
+    private property <length> marge: 8px;
+    private property <length> bas: 16px;
+
+    init => {
+        clavier.focus();
+        root.zone-croix(root.zone-de-la-croix);
+        ApercuUi.zone-media(root.zone-media);
+    }
+    changed zone-de-la-croix => {
+        root.zone-croix(root.zone-de-la-croix);
+    }
+    changed zone-media => {
+        ApercuUi.zone-media(root.zone-media);
+    }
+    changed echelle => {
+        ApercuUi.zone-media(root.zone-media);
+    }
+
+    // Le menu du texte lui rend le clavier.
+    private property <bool> menu-texte: ApercuUi.menu-texte;
+    changed menu-texte => {
+        if !root.menu-texte {
+            clavier.focus();
+        }
+    }
+
+    background: Balise.ecran;
+    accessible-role: groupbox;
+    accessible-label: ApercuUi.vue.nom;
+
+    // Rien ne passe à la fenêtre derrière la vue : ni clic, ni survol, ni molette.
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        y: 0;
+        height: Balise.h-titre;
+        background: Balise.boitier;
+
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Balise.trait;
+        }
+
+        HorizontalLayout {
+            y: 0;
+            height: parent.height - 1px;
+            padding-left: 16px;
+            padding-right: 8px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Icone {
+                    source: ApercuUi.vue.picto;
+                    colorize: Balise.couleur(ApercuUi.vue.famille);
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: ApercuUi.vue.nom;
+                font-size: Balise.t-moyen;
+                font-weight: 700;
+                color: Balise.texte;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            if root.avis.texte != "": TexteCite {
+                abreges: root.avis.abreges;
+                principal: true;
+                bulle: false;
+            }
+            if root.avis.texte == "": Text {
+                horizontal-stretch: 0;
+                text: ApercuUi.a-des-voisins ? "Échap pour revenir, ← et → pour le fichier voisin" : "Échap pour revenir";
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                alignment: center;
+                croix := BoutonDeVue {
+                    icone: @image-url("../icones/lucide/x.svg");
+                    libelle: "Fermer (Échap)";
+                    clic => {
+                        ApercuUi.fermer-grand();
+                    }
+                }
+            }
+        }
+    }
+
+    media := MediaApercu {
+        x: root.marge + root.cote-fleche;
+        y: Balise.h-titre;
+        width: root.width - 2 * self.x;
+        height: root.height - self.y - root.bas;
+        vue: ApercuUi.vue;
+        grand: true;
+        place-image: ApercuUi.place-image;
+        region: ApercuUi.region;
+        place-region: ApercuUi.place-region;
+        zoom: ApercuUi.zoom;
+        trame: ApercuUi.trame;
+        molette(crans, en-largeur, x, y) => {
+            ApercuUi.molette(crans, en-largeur, x, y);
+        }
+        glisser(dx, dy) => {
+            ApercuUi.glisser-image(dx, dy);
+        }
+        remettre => {
+            ApercuUi.remettre-image();
+        }
+    }
+
+    if ApercuUi.a-des-voisins: BoutonDeVue {
+        x: root.marge + (root.cote-fleche - self.width) / 2;
+        y: media.y + (media.height - self.height) / 2;
+        icone: @image-url("../icones/lucide/chevron-left.svg");
+        libelle: "Précédent (←)";
+        clic => {
+            ApercuUi.voisin(-1);
+        }
+    }
+    if ApercuUi.a-des-voisins: BoutonDeVue {
+        x: root.width - root.marge - (root.cote-fleche + self.width) / 2;
+        y: media.y + (media.height - self.height) / 2;
+        icone: @image-url("../icones/lucide/chevron-right.svg");
+        libelle: "Suivant (→)";
+        clic => {
+            ApercuUi.voisin(1);
+        }
+    }
+
+    // Tout le clavier va à la vue : aucune touche ne passe à la fenêtre derrière elle. Tenue,
+    // seule une flèche agit encore : l'Espace qui a ouvert la vue ne la referme pas en se
+    // répétant.
+    clavier := FocusScope {
+        key-pressed(e) => {
+            if ApercuUi.touche-texte(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt, e.repeat) {
+                return accept;
+            }
+            if !e.repeat || e.text == Key.LeftArrow || e.text == Key.RightArrow {
+                ApercuUi.touche-grand(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt);
+            }
+            accept
+        }
+    }
+}

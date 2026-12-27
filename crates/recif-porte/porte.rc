@@ -1,0 +1,33 @@
+#pragma code_page(65001)
+// Les ressources de recif-porte.exe. Fichier en UTF-8 (code_page 65001 ci-dessus), sans BOM.
+
+1 ICON "../../app/recif.ico"
+
+#define TEXTE_(x) #x
+#define TEXTE(x) TEXTE_(x)
+#define VERSION_LISIBLE TEXTE(VERSION_MAJEURE) "." TEXTE(VERSION_MINEURE) "." TEXTE(VERSION_CORRECTIF)
+
+1 VERSIONINFO
+FILEVERSION VERSION_MAJEURE, VERSION_MINEURE, VERSION_CORRECTIF, 0
+PRODUCTVERSION VERSION_MAJEURE, VERSION_MINEURE, VERSION_CORRECTIF, 0
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // Français, Unicode.
+        BLOCK "040c04b0"
+        BEGIN
+            VALUE "CompanyName", "Récif"
+            VALUE "ProductName", "Récif"
+            VALUE "FileDescription", "Récif, la porte de Windows"
+            VALUE "OriginalFilename", "recif-porte.exe"
+            VALUE "FileVersion", VERSION_LISIBLE
+            VALUE "ProductVersion", VERSION_LISIBLE
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x40c, 1200
+    END
+END

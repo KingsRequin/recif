@@ -1,0 +1,212 @@
+// Un jeu sur la page Jeux : sa jaquette d'abord, puis son nom, son magasin et ce qui se dit de lui. Aucun cadre
+// autour : la jaquette en est déjà un.
+
+import { Balise } from "theme.slint";
+import { BoutonDeFiche } from "bouton-de-fiche.slint";
+import { ElementListe, Extinctions } from "element-liste.slint";
+import { Rect } from "zones.slint";
+
+// Les boutons d'une carte.
+export enum BoutonDeJeu {
+    lancer,
+    // Rien ne lance encore ce jeu : son programme se choisit.
+    programme,
+    dossier,
+    sauvegardes,
+}
+
+// Ce qu'un jeu dit de plus qu'une ligne de liste.
+export struct JeuUi {
+    // Le magasin d'où il vient, ou qu'il a été ajouté à la main.
+    magasin: string,
+    // « Mise à jour en attente », « Introuvable », « Masqué »… ; vide si rien n'est à dire.
+    note: string,
+    // Son disque ne répond pas : sa jaquette s'éteint comme celle d'un jeu parti.
+    muet: bool,
+    // Il ne se montre qu'avec les jeux masqués.
+    masque: bool,
+    // Il est là : ses boutons sont allumés.
+    present: bool,
+    // Son magasin ou son programme le lance.
+    a-lancer: bool,
+    // Le dossier de ses sauvegardes a été choisi.
+    sauvegardes: bool,
+}
+
+export global MesuresJeux {
+    // La jaquette, deux tiers aussi large que haute (`liste/vignettes.rs`).
+    out property <length> l-jaquette: 168px;
+    out property <length> h-jaquette: 252px;
+    // Du bord de la carte à sa jaquette, et de celle-ci au nom.
+    out property <length> bord: 8px;
+    out property <length> ecart: 8px;
+    out property <length> y-nom: bord + h-jaquette + ecart;
+    // Deux lignes du nom, puis une de `t-petit`.
+    out property <length> h-nom: 38px;
+    out property <length> h-ligne: 17px;
+
+    // La jaquette au milieu d'une carte de cette largeur, qui la coupe si elle est plus étroite.
+    public pure function largeur-dans(carte: length) -> length {
+        return min(root.l-jaquette, carte);
+    }
+    // Son bord : à mettre sur un pixel entier de l'écran, dont un `global` ne connaît pas la taille.
+    public pure function x-dans(carte: length) -> length {
+        return (carte - root.largeur-dans(carte)) / 2;
+    }
+}
+
+export component CarteJeu inherits ElementListe {
+    in property <JeuUi> jeu;
+    // Son image, à ses pixels (`liste/vignettes.rs`).
+    in property <length> image-l;
+    in property <length> image-h;
+    callback bouton(BoutonDeJeu);
+    // Ce que dit l'infobulle du bouton sous le pointeur, à la place du nom ; vide s'il n'y est plus.
+    callback bulle(string);
+
+    // Ses boutons couvrent le bas de la jaquette : sous le pointeur, ou au curseur du clavier. Celui que l'on
+    // tient reste, même si le pointeur sort de la carte.
+    private property <bool> tenu;
+    private property <bool> avec-boutons: root.survolee || root.tenu || (root.ligne.choisie && root.ligne.curseur);
+
+    private property <bool> boutons-montres: root.avec-boutons && !root.edition;
+    // Partis sous un pointeur immobile, aucun d'eux ne dit qu'il en sort, ni qu'il se relâche.
+    changed boutons-montres => {
+        if !root.boutons-montres {
+            root.bulle("");
+            if root.tenu {
+                root.tenu = false;
+                root.tenir(false);
+            }
+        }
+    }
+
+    private property <length> l-jaquette: MesuresJeux.largeur-dans(root.width);
+    private property <length> x-jaquette: root.entier(MesuresJeux.x-dans(root.width));
+    // Au pixel entier de l'écran le plus proche.
+    pure function entier(place: length) -> length {
+        return round(place / 1phx) * 1phx;
+    }
+
+    arrondi: Balise.rayon;
+    barre: root.en-haut(root.ligne.etiquette != 0 ? 16px : 0px);
+    bande-dedans: true;
+    bande: root.en-haut(root.marque-au-bord ? -16px : 0px);
+    // Au milieu du haut ; la bande et la barre s'y rangent côte à côte, à 4 px, quand il y a les deux.
+    pure function en-haut(decalage: length) -> Rect {
+        return { x: (root.width - 28px) / 2 + decalage, y: 2px, largeur: 28px, hauteur: 3px };
+    }
+    accessible-label: root.ligne.nom + ", " + root.jeu.magasin + (root.jeu.note == "" ? "" : ", " + root.jeu.note) + root.etiquette-dite;
+
+    jaquette := Rectangle {
+        x: root.x-jaquette;
+        y: MesuresJeux.bord;
+        width: root.l-jaquette;
+        height: MesuresJeux.h-jaquette;
+        border-radius: Balise.rayon;
+        clip: true;
+        background: Balise.boitier;
+        opacity: root.jeu.muet ? 0.45 : root.jeu.masque ? 0.6 : Extinctions.de-l-image(root.ligne);
+
+        Image {
+            x: root.entier((parent.width - self.width) / 2);
+            y: root.entier((parent.height - self.height) / 2);
+            width: root.ligne.a-image ? root.image-l : 56px;
+            height: root.ligne.a-image ? root.image-h : 56px;
+            source: root.ligne.a-image ? root.ligne.image : @image-url("../icones/lucide/gamepad-2.svg");
+            colorize: root.ligne.a-image ? transparent : Balise.eteindre(Balise.c-jeux, Balise.icone, root.extinction);
+            image-fit: fill;
+        }
+        // Une jaquette sombre garde ses bords ; choisie, le fond de la carte les montre déjà.
+        Rectangle {
+            visible: !root.ligne.choisie;
+            border-radius: Balise.rayon;
+            border-width: 1px;
+            border-color: Balise.trait-net;
+        }
+    }
+
+    if root.boutons-montres: Rectangle {
+        x: root.x-jaquette;
+        y: MesuresJeux.bord + MesuresJeux.h-jaquette - self.height;
+        width: root.l-jaquette;
+        height: 36px;
+        border-bottom-left-radius: Balise.rayon;
+        border-bottom-right-radius: Balise.rayon;
+        background: Balise.boitier;
+
+        for genre in [root.jeu.a-lancer ? BoutonDeJeu.lancer : BoutonDeJeu.programme, BoutonDeJeu.dossier, BoutonDeJeu.sauvegardes]: BoutonDeFiche {
+            private property <bool> premier: genre == BoutonDeJeu.lancer || genre == BoutonDeJeu.programme;
+            // Le premier à gauche ; les autres au bout, serrés.
+            x: self.premier ? 4px
+                : genre == BoutonDeJeu.dossier && root.jeu.sauvegardes ? parent.width - 6px - 2 * self.width
+                : parent.width - 4px - self.width;
+            y: 4px;
+            visible: genre != BoutonDeJeu.sauvegardes || root.jeu.sauvegardes;
+            icone: genre == BoutonDeJeu.lancer ? @image-url("../icones/lucide/play.svg")
+                : genre == BoutonDeJeu.programme ? @image-url("../icones/lucide/file-cog.svg")
+                : genre == BoutonDeJeu.dossier ? @image-url("../icones/lucide/folder-open.svg")
+                : @image-url("../icones/lucide/save.svg");
+            couleur: self.premier ? Balise.c-jeux : Balise.icone;
+            // Assez courts pour laisser la place des deux autres.
+            libelle: genre == BoutonDeJeu.lancer ? "Lancer" : genre == BoutonDeJeu.programme ? "Choisir…" : "";
+            nom-accessible: genre == BoutonDeJeu.lancer ? "Lancer (Maj+Entrée)"
+                : genre == BoutonDeJeu.programme ? "Choisir le programme qui le lance"
+                : genre == BoutonDeJeu.dossier ? "Ouvrir le dossier du jeu (Entrée)"
+                : "Ouvrir les sauvegardes";
+            // Le reste ne lit pas le dossier du jeu.
+            actif: root.jeu.present || genre == BoutonDeJeu.programme || genre == BoutonDeJeu.sauvegardes;
+            extinction: root.extinction;
+            survole(oui) => {
+                root.bulle(oui ? self.nom-accessible : "");
+            }
+            tenir(oui) => {
+                root.tenu = oui;
+                root.tenir(oui);
+            }
+            clic => {
+                root.bouton(genre);
+            }
+            appui-droit => {
+                if !root.ligne.choisie {
+                    root.appui(false, false);
+                }
+            }
+            menu(x, y, maj) => {
+                root.menu(x, y, maj);
+            }
+        }
+    }
+
+    VerticalLayout {
+        x: root.x-jaquette;
+        y: MesuresJeux.y-nom;
+        width: root.l-jaquette;
+        alignment: start;
+        Text {
+            height: min(self.preferred-height, MesuresJeux.h-nom);
+            text: root.ligne.nom;
+            font-weight: 700;
+            color: root.couleur-du-nom;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+        Text {
+            height: MesuresJeux.h-ligne;
+            text: root.jeu.magasin;
+            font-size: Balise.t-petit;
+            color: root.secondaire;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.jeu.note != "": Text {
+            height: MesuresJeux.h-ligne;
+            text: root.jeu.note;
+            font-size: Balise.t-petit;
+            font-weight: 600;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

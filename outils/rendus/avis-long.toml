@@ -1,0 +1,16 @@
+# Un avis qui cite un très long nom, dans la fenêtre la plus étroite, la barre latérale dépliée
+# (Ctrl+B ; R167) : sur les deux lignes de l'état, coupées entre deux mots, le nom abrégé au milieu
+# (« début…fin.ext »), la fin de la phrase entière. Rendu par `just rendu avis-long` (format :
+# app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Photos/",
+  "notes.txt:2048",
+]
+gestes = [
+  { touche = "b", ctrl = true },
+  { choisir = "notes.txt" },
+  { avis = "« ⁨Rapport annuel de la direction financière pour l'exercice 2026 version définitive.docx⁩ » a changé pendant le renommage : rien n'a été renommé." },
+]

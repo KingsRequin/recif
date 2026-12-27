@@ -1,0 +1,14 @@
+# F2 sur plusieurs éléments : la boîte du renommage en lot, au départ. Aucun nom ne change, le bouton est éteint.
+# Rendu par `just rendu lot` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Croquis/", "Départ/", "plage 004.jpg:1153434", "plage 011.jpg:2204101", "plage 012.JPG:1893200", "phare.png:804211", "marée basse.jpg:930112", "Marché du dimanche, premier passage.jpg:1204000", "liste.txt:2048"]
+gestes = [
+  { choisir = "plage 004.jpg" },
+  { ajouter = "plage 011.jpg" },
+  { ajouter = "plage 012.JPG" },
+  { ajouter = "phare.png" },
+  { touche = "F2" },
+  { attendre = 300 },
+]

@@ -1,0 +1,30 @@
+# Les conteneurs d'un serveur inventé. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-docker sombre` (format : app/src/rendu/scenario.rs).
+largeur = 1360
+hauteur = 680
+theme = "sombre"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+apercu = false
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = ["srv/boutique/compose.yaml:900"], conteneurs = [
+    ["boutique-web", "exemple/web:1.4", "running", "Up 12 hours (healthy)", "boutique", "/srv/boutique", "web"],
+    ["boutique-taches", "exemple/taches:1.4", "exited", "Exited (0) 3 weeks ago", "boutique", "/srv/boutique", "taches"],
+    ["boutique-base", "exemple/base:17", "running", "Up 12 hours (healthy)", "boutique", "/srv/boutique", "base"],
+    ["carnet", "exemple/carnet:2.0", "running", "Up 5 days", "carnet de bord", "/srv/carnet", "carnet"],
+    ["carnet-cache", "exemple/cache:8", "paused", "Up 3 months (Paused)", "carnet de bord", "/srv/carnet", "cache"],
+    ["relais", "exemple/relais:2", "running", "Up 2 days", "", "", ""],
+  ] },
+  { nom = "beta" },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/"] },
+]
+gestes = [{ docker = "alpha" }, { touche = "Bas" }]

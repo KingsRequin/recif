@@ -1,0 +1,746 @@
+// La fenêtre principale de Récif : ses deux panneaux (`panneau.slint`, leurs onglets dans la bande
+// de titre) et le pont entre eux, la barre latérale, le coin de la barre de titre maison, et
+// l'aperçu à droite de la carte ou dessous, ou sur toute la fenêtre. Elle tient ce qui n'existe
+// qu'une fois : le clavier, les menus, le renommage, la boîte ouverte, les actions.
+
+import { Palette } from "std-widgets.slint";
+import { AssistantUi } from "assistants.slint";
+import { Balise, Famille } from "theme.slint";
+import { BarreTitre } from "barre-titre.slint";
+import { PanneauApercu } from "apercu.slint";
+import { ApercuUi, PlaceVue } from "apercu-vue.slint";
+import { MenuDuTexte } from "apercu-menu.slint";
+import { VueEnGrand } from "vue-en-grand.slint";
+import { CibleUi, CoteUi, GenreCible, PointeurUi, Rect, VueUi } from "zones.slint";
+import { Panneaux } from "panneaux.slint";
+import { Panneau } from "panneau.slint";
+import { MiseAJourUi } from "mise-a-jour.slint";
+import { OngletGlisse } from "onglet-glisse.slint";
+import { Pont } from "pont.slint";
+import { BandeauComparaison, ComparaisonProfonde } from "comparaison-profonde.slint";
+import { ModeAdresse } from "barre-adresse.slint";
+import { LigneMenu, MenuChemin } from "menu-chemin.slint";
+import { BarreLaterale, DisqueVue, FavoriVue } from "barre-laterale.slint";
+import { ReglagesUi } from "reglages.slint";
+import { SectionAilleurs } from "section-ailleurs.slint";
+import { SectionLieux } from "section-lieux.slint";
+import { SectionPages } from "section-pages.slint";
+import { Citation } from "citation.slint";
+import { ActionUi, LigneAction, VoileDeMenu } from "menu-actions.slint";
+import { MenuFlottant } from "menu-flottant.slint";
+import { GenreMenuUi, LigneOption } from "menu-options.slint";
+import { BoiteOuverte, Boites, GenreBoite } from "boites.slint";
+import { Extraction } from "boite-extraction.slint";
+import "../polices/KingsRequin-Medium.ttf";
+import "../polices/KingsRequin-Bold.ttf";
+import "../polices/CascadiaMono.ttf";
+
+export component FenetrePrincipale inherits Window {
+    // État du bouton Agrandir, suivi par la procédure de fenêtre (zone non cliente).
+    in property <bool> agrandir-survol;
+    in property <bool> agrandir-appui;
+    // La largeur de la barre latérale, posée par le Rust ; étroite, c'est un rail (maquette :
+    // `@container cote (max-width: 120px)`). Son bouton et Ctrl+B l'inversent.
+    in property <length> largeur-cote;
+    private property <bool> rail: root.largeur-cote <= 120px;
+    callback basculer-barre <=> barre.basculer-barre;
+    in property <string> titre-fenetre: "Récif";
+
+    // Le bouton d'un assistant de la barre d'adresse.
+    callback ouvrir-l-assistant(AssistantUi);
+
+    // Le seuil du glisser sortant (pixels logiques, posé par le Rust, recalculé à chaque
+    // changement d'échelle).
+    in property <length> seuil-glisser: 4px;
+    callback echelle-changee();
+    private property <float> echelle: 1px / 1phx;
+    changed echelle => {
+        root.echelle-changee();
+    }
+    // Un raccourci qui agit de partout (texte, Ctrl, Maj, Alt, un champ ou un menu a le focus, répétée parce que
+    // tenue) : le Rust le reconnaît dans sa table et le fait ; vrai s'il le prend.
+    callback raccourci(string, bool, bool, bool, bool, bool) -> bool;
+    // Une touche pour la liste (texte, Ctrl, Maj, Alt, un champ a le focus, répétée parce que
+    // tenue) : vrai si elle la prend.
+    callback touche-liste(string, bool, bool, bool, bool, bool) -> bool;
+
+    // ---- Le renommage sur place (dessin B) ----
+    // La ligne dont le nom s'édite (-1 : aucune), le texte du champ (le Rust le pose à
+    // l'ouverture et le lit à la validation), l'erreur du nom saisi (vide : aucune).
+    in property <int> rang-edite: -1;
+    in-out property <string> texte-edite;
+    in property <string> erreur-nom;
+
+    // ---- Le menu du chemin ----
+    in property <bool> menu-ouvert;
+    // La flèche qui l'a ouvert (-1 : aucune), ou « … ».
+    in property <int> menu-segment: -1;
+    in property <bool> menu-plis;
+    // Son bord gauche dans la fenêtre : 8 px avant la flèche, comme la maquette.
+    in property <length> menu-x;
+    in property <[LigneMenu]> menu-lignes;
+    in property <[string]> menu-noms-larges;
+    in property <string> menu-message;
+    in property <int> menu-ici: -1;
+    callback choisir-menu(int);
+    callback fermer-menu();
+
+    // ---- La barre latérale ----
+    in property <[FavoriVue]> favoris;
+    in property <[DisqueVue]> disques;
+    // Le rang du favori ou du disque, et vrai pour l'ouvrir dans un nouvel onglet.
+    callback ouvrir-favori(int, bool);
+    callback ouvrir-disque(int, bool);
+
+    // ---- Le dépôt (glisser-déposer entrant) ----
+    // Ce qui recevrait le dépôt en cours : il prend l'apparence du dessin E.
+    in property <CibleUi> cible-depot;
+    // Les zones de la barre latérale où l'on dépose (celles des panneaux : `Panneaux`).
+    callback zone-favori <=> laterale.zone-favori;
+    callback zone-disque <=> laterale.zone-disque;
+
+    // ---- La barre d'état ----
+    // Un avis bref (« 3 éléments copiés. »), à la place du texte de la sélection ; vide le plus
+    // souvent.
+    in property <Citation> etat-avis;
+
+    // ---- Les actions sur les fichiers ----
+    // Les boutons d'action de la barre du bas, avant « Plus » : textes, et ce que chacun peut
+    // faire (`actions::active`).
+    in property <[LigneAction]> actions-barre;
+    // Un clic dans la barre ou un menu, ou un raccourci : le Rust mène l'action.
+    callback choisir-action(ActionUi);
+    // Le menu d'actions ou d'options (`menu-genre`) : ses lignes, d'où il s'ouvre et la ligne du
+    // curseur clavier (-1 : aucune). `menu-actions-place` est le pointeur du clic droit (ou le
+    // point sous la ligne de la touche Menu, dont `menu-actions-haut` est le haut : un menu qui
+    // ne tient pas dessous s'ouvre au-dessus d'elle, sans la couvrir ; au pointeur, les deux
+    // sont égaux) ; pour « Plus », le coin haut-gauche de son bouton ; pour les options d'affichage,
+    // le haut du leur, et le bord droit du menu. Slint le place d'après sa vraie taille (`PlaceDuMenu`,
+    // R194, R200).
+    in property <[LigneAction]> menu-actions;
+    in property <GenreMenuUi> menu-genre;
+    private property <bool> menu-actions-ouvert: root.menu-genre != GenreMenuUi.aucun;
+    in property <Point> menu-actions-place;
+    in property <length> menu-actions-haut;
+    in property <int> menu-actions-curseur: -1;
+    // Les lignes d'un menu d'options, et le rang choisi.
+    in property <[LigneOption]> menu-options;
+    callback choisir-option(int);
+    // Le coin haut-gauche du bouton « Plus », dans la fenêtre.
+    callback ouvrir-plus(length, length);
+    callback fermer-menu-actions();
+    // ↑ ↓ Début Fin dans le menu : la ligne active suivante après `depart`, dans le sens `sens`.
+    callback deplacer-menu-actions(depart: int, sens: int);
+    // L'opération en cours de la fenêtre (dessin D) : texte vide, pas de ligne.
+    in property <Citation> operation;
+    // 0 copie, 1 déplacement, 2 suppression.
+    in property <int> operation-genre;
+    in property <float> operation-part;
+    in property <int> operation-autres;
+    callback arreter-operation();
+
+    // Les zones de la barre de titre, en pixels logiques : hauteur de la bande, bouton Agrandir,
+    // ce qui se clique dans la bande. Annoncées à chaque déplacement.
+    callback zones-titre(length, Rect, [Rect]);
+    // Les boutons de la fenêtre, traités par le Rust (`slint::Window`) : écrire `minimized` ici
+    // ne réduit pas la fenêtre sous winit (constaté avec Slint 1.19.1). Agrandir se clique côté
+    // Windows (Snap Layouts) ; son rappel ne sert qu'à l'accessibilité.
+    callback reduire <=> barre.reduire;
+    callback basculer-agrandissement <=> barre.basculer-agrandissement;
+    callback fermer <=> barre.fermer;
+
+    // ---- L'aperçu ----
+    // La place que la fenêtre offre. À chaque changement, le Rust la lit et en tire la largeur de la
+    // barre latérale, la place des panneaux et celle de l'aperçu (R263). Aucune mise en page ne lit
+    // ici la largeur de la fenêtre pour la décider (conception 6.6).
+    out property <Rect> etendue: { x: 0px, y: 0px, largeur: root.width, hauteur: root.height };
+    callback etendue-changee();
+    changed etendue => {
+        root.etendue-changee();
+    }
+    // Public : le Rust la rappelle une fois ses rappels branchés (piège 6 de l'essai E1).
+    public function annoncer-apercu() {
+        root.etendue-changee();
+        apercu.annoncer();
+    }
+    private property <bool> boite-ouverte: Boites.ouverte;
+    // Un menu ou une boîte : aucun onglet ne se glisse dessous.
+    out property <bool> interrompt: root.menu-ouvert || root.menu-actions-ouvert || root.boite-ouverte || ApercuUi.menu-texte;
+    // Ce qui passe au-dessus de l'aperçu : la vidéo, dans sa propre fenêtre, couvrirait tout.
+    out property <bool> recouvre-apercu: root.interrompt || Panneaux.onglet-glisse || ApercuUi.bulle-d-info || laterale.bulle-sur-l-apercu;
+    changed recouvre-apercu => {
+        ApercuUi.recouvert(self.recouvre-apercu);
+    }
+    // Une boîte ou un nom qui s'écrit retient un redémarrage. La page de réglages est une boîte, et ne le retient pas : passer
+    // d'elle à une autre compte.
+    private property <GenreBoite> genre-de-boite: Boites.genre;
+    changed genre-de-boite => {
+        MiseAJourUi.regarder();
+    }
+    private property <bool> retient: root.rang-edite >= 0 || ReglagesUi.nomme;
+    changed retient => {
+        MiseAJourUi.regarder();
+    }
+    private property <bool> apercu-montre: ApercuUi.ouvert && ApercuUi.place != PlaceVue.cachee;
+    private property <bool> apercu-en-bas: ApercuUi.place == PlaceVue.bas;
+
+    // La carte du panneau actif, où se pose la boîte ouverte.
+    private property <Rect> place-carte: root.second-actif ? Panneaux.place-carte-2 : Panneaux.place-carte-1;
+    // Le haut du menu du chemin, qui s'ouvre dans le panneau actif.
+    private property <length> haut-menu: root.second-actif ? second.haut-menu : premier.haut-menu;
+
+    // Public : le Rust la rappelle une fois son rappel branché. Une annonce faite dans `init`
+    // partirait avant (piège 6 de l'essai E1).
+    public function annoncer-zones() {
+        barre.annoncer();
+    }
+    // Public, pour la même raison : les zones de dépôt des listes, une fois leurs rappels
+    // branchés. Celles des onglets, segments, favoris et disques s'annoncent à leur création.
+    public function annoncer-depots() {
+        premier.annoncer-zones();
+        second.annoncer-zones();
+    }
+
+    // ---- Ce que le Rust demande au panneau d'un côté ----
+    // La vue de sa liste telle qu'elle est.
+    public pure function vue-de-la-liste(cote: CoteUi) -> VueUi {
+        return cote == CoteUi.second ? second.etat-de-la-vue : premier.etat-de-la-vue;
+    }
+    // Le pointeur dans cette vue.
+    public pure function pointeur-de-la-liste(cote: CoteUi) -> PointeurUi {
+        return cote == CoteUi.second ? second.pointeur : premier.pointeur;
+    }
+    // La bande de ses onglets, sans le coin des boutons de la fenêtre.
+    public pure function bande-des-onglets(cote: CoteUi) -> Rect {
+        return cote == CoteUi.second ? second.place-onglets : premier.place-onglets;
+    }
+    // Défile sa liste à `haut`, où un élément se montre.
+    public function defiler-la-liste(cote: CoteUi, haut: length) {
+        if cote == CoteUi.second {
+            second.aller-a(haut);
+        } else {
+            premier.aller-a(haut);
+        }
+    }
+    // Place la vue de sa liste à `haut` : onglet qui revient (son défilement), autre dossier (en
+    // haut), recherche dont le texte change (en haut), tri, recherche fermée, relecture et lots lus
+    // (le défilement de l'onglet, gardé), éléments arrivés ou partis au-dessus de la vue (elle les suit).
+    public function placer-liste(cote: CoteUi, haut: length) {
+        if cote == CoteUi.second {
+            second.placer(haut);
+        } else {
+            premier.placer(haut);
+        }
+    }
+    // Ouvre le champ de renommage du panneau actif (posé sur la ligne `rang-edite`) : il prend
+    // le focus, `debut`..`fin` choisis (en octets UTF-8).
+    public function commencer-edition(debut: int, fin: int) {
+        if root.second-actif {
+            second.commencer-edition(debut, fin);
+        } else {
+            premier.commencer-edition(debut, fin);
+        }
+    }
+    // Le nom saisi est refusé après un geste ailleurs : le champ reprend le focus.
+    public function reprendre-edition() {
+        if root.second-actif {
+            second.reprendre-edition();
+        } else {
+            premier.reprendre-edition();
+        }
+    }
+    private property <bool> second-actif: Panneaux.actif == CoteUi.second;
+    private property <bool> champ-a-le-focus: premier.champ-a-le-focus || second.champ-a-le-focus;
+    // Ni les raccourcis ni le champ de renommage n'ont le focus : il est dans la saisie d'un
+    // chemin, la recherche, un menu ou la boîte (ou la fenêtre est inactive). Un nom refusé ne
+    // reprend alors pas le focus (R150).
+    out property <bool> focus-ailleurs: !clavier.has-focus && !root.champ-a-le-focus;
+
+    // L'utilisateur tape, choisit dans un menu, répond à une boîte, regarde en grand ou emmène un onglet : une question qui
+    // arrive attend qu'il ait fini.
+    out property <bool> occupee: TextInputInterface.text-input-focused || root.champ-a-le-focus || root.interrompt || root.en-grand || Panneaux.onglet-glisse;
+    changed occupee => {
+        if !root.occupee {
+            Extraction.libre();
+        }
+    }
+
+    // `AboutSlint` choisit son dessin et la couleur de son texte selon le thème de Slint, qui ne sait rien du nôtre.
+    private property <bool> sombre: Balise.sombre;
+    function donner-le-theme-a-slint() {
+        Palette.color-scheme = root.sombre ? ColorScheme.dark : ColorScheme.light;
+    }
+    init => {
+        root.donner-le-theme-a-slint();
+    }
+    changed sombre => {
+        root.donner-le-theme-a-slint();
+    }
+
+    title: root.titre-fenetre;
+    // La fenêtre garde le cadre de winit (ombre, bords, accrochage), dont seule la barre de titre
+    // est retirée. Sans cadre, winit calculerait la zone non cliente à sa façon (piège 13).
+    no-frame: false;
+    background: Balise.boitier;
+    default-font-family: Balise.police;
+    default-font-size: Balise.t;
+    default-font-weight: 500;
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 640px;
+    min-height: 400px;
+    forward-focus: clavier;
+
+    // Vrai depuis le dernier geste au clavier dans la liste, faux depuis le dernier clic : l'anneau
+    // du focus ne se montre qu'au clavier (`:focus-visible` de la maquette).
+    private property <bool> focus-clavier;
+
+    // Taper un chemin dans le panneau actif.
+    public function taper-chemin() {
+        if root.second-actif {
+            second.taper-chemin();
+        } else {
+            premier.taper-chemin();
+        }
+    }
+
+    // Le clavier va à la liste ; l'anneau du focus se montre, ou s'efface après un geste de la souris.
+    public function clavier-a-la-liste(anneau: bool) {
+        root.focus-clavier = anneau;
+        clavier.focus();
+        ApercuUi.quitter-le-texte();
+    }
+
+    // Un clic dans le texte de l'aperçu : les touches arrivent à la fenêtre, qui les lui donne d'abord. En
+    // grand, la vue a déjà le clavier.
+    public function clavier-au-texte() {
+        if !root.en-grand {
+            root.focus-clavier = false;
+            clavier.focus();
+        }
+    }
+
+    // Le clavier revient à la fenêtre : au champ de renommage s'il est ouvert, sinon aux
+    // raccourcis. La vue en grand et la boîte le gardent tant qu'elles sont ouvertes : le menu qui a
+    // ouvert une boîte se ferme après qu'elle l'a pris.
+    public function rendre-le-clavier() {
+        if root.en-grand || root.boite-ouverte {
+            return;
+        }
+        if root.rang-edite >= 0 {
+            if root.second-actif {
+                second.focus-au-champ();
+            } else {
+                premier.focus-au-champ();
+            }
+        } else {
+            clavier.focus();
+        }
+    }
+
+    // Le champ de renommage va se fermer : s'il a le clavier, il le rend aux raccourcis avant
+    // de disparaître. Caché, Slint lui retirerait le focus sans le donner à personne, et les
+    // touches suivantes n'arriveraient plus nulle part (R164).
+    public function lacher-le-champ() {
+        if root.champ-a-le-focus {
+            clavier.focus();
+        }
+    }
+
+    // Un élément a le clavier : les raccourcis, un champ (renommage, chemin ou recherche, tous
+    // suivis par `TextInputInterface`), ou un menu, la boîte ou la vue en grand, qui le prennent
+    // en s'ouvrant et le rendent en se fermant (un clic hors d'un menu ou de la boîte les ferme).
+    // Faux tant que la fenêtre est inactive : Slint retire `has-focus` à la désactivation.
+    private property <bool> clavier-tenu: clavier.has-focus || TextInputInterface.text-input-focused || premier.bouton-a-le-focus || second.bouton-a-le-focus || root.menu-ouvert || root.menu-actions-ouvert || root.boite-ouverte || root.en-grand || ApercuUi.menu-texte;
+
+    // La fenêtre reprend le clavier (le Rust l'appelle au tour de boucle qui suit le
+    // `WM_SETFOCUS` de Windows, Slint l'ayant rendue active) : s'il n'est à personne, il revient.
+    // C'est le cas quand le champ de renommage s'est fermé fenêtre inactive : sans `has-focus`,
+    // `lacher-le-champ` n'a rien pu rendre, et Slint lui a retiré le focus en le cachant (R164).
+    public function reprendre-le-clavier() {
+        if !root.clavier-tenu {
+            root.rendre-le-clavier();
+        }
+    }
+
+    // Quand la saisie ou la recherche se ferme, son champ disparaît avec le focus : le clavier
+    // revient. De même quand un menu ou la
+    // boîte se ferme.
+    private property <ModeAdresse> mode-1: premier.mode;
+    private property <ModeAdresse> mode-2: second.mode;
+    changed mode-1 => {
+        root.mode-change(CoteUi.premier, root.mode-1);
+    }
+    changed mode-2 => {
+        root.mode-change(CoteUi.second, root.mode-2);
+    }
+    // Celle du panneau qu'on vient de quitter ne rend rien : le clavier est déjà en face.
+    function mode-change(cote: CoteUi, mode: ModeAdresse) {
+        if cote == Panneaux.actif && mode == ModeAdresse.chemin {
+            root.rendre-le-clavier();
+        }
+    }
+    changed menu-ouvert => {
+        if !root.menu-ouvert {
+            root.rendre-le-clavier();
+        }
+    }
+    changed menu-actions-ouvert => {
+        if !root.menu-actions-ouvert {
+            root.rendre-le-clavier();
+        }
+    }
+    private property <bool> menu-texte: ApercuUi.menu-texte;
+    changed menu-texte => {
+        if !root.menu-texte {
+            root.rendre-le-clavier();
+        }
+    }
+    changed boite-ouverte => {
+        if !root.boite-ouverte {
+            root.rendre-le-clavier();
+        }
+    }
+
+    // La vue en grand couvre la barre de titre, dont elle remplace les zones ; fermée, elles
+    // reviennent, et le clavier est à la liste.
+    private property <bool> en-grand: ApercuUi.en-grand;
+    changed en-grand => {
+        if !root.en-grand {
+            barre.annoncer();
+            root.rendre-le-clavier();
+        }
+    }
+
+    // Les raccourcis de la fenêtre. Ceux qui agissent de partout passent avant le champ qui a le focus, comme Ctrl+Tab
+    // et Alt+flèches, qui ne se changent pas (R2820) ; Retour arrière, seulement si aucun champ ne l'a pris.
+    clavier := FocusScope {
+        // Un champ, un menu ou une boîte le prend : le texte de l'aperçu ne l'a plus. Son propre menu et une
+        // autre appli le lui rendront.
+        focus-lost(raison) => {
+            if raison != FocusReason.window-activation && !ApercuUi.menu-texte {
+                ApercuUi.quitter-le-texte();
+            }
+        }
+        capture-key-pressed(e) => {
+            // Un onglet glisse, ou un rectangle se tire : Échap l'annule, et rien d'autre ne passe.
+            if Panneaux.onglet-glisse || Panneaux.rectangle-en-cours {
+                if e.text == Key.Escape {
+                    Panneaux.annuler-geste();
+                }
+                return accept;
+            }
+            if e.modifiers.control && !e.modifiers.alt {
+                if e.text == Key.Tab || e.text == Key.Backtab {
+                    if e.modifiers.shift || e.text == Key.Backtab {
+                        Panneaux.onglet-precedent(Panneaux.actif);
+                    } else {
+                        Panneaux.onglet-suivant(Panneaux.actif);
+                    }
+                    return accept;
+                }
+            }
+            if e.modifiers.alt && !e.modifiers.control {
+                // Sur une page, Alt+Maj+flèches range les fiches ; ailleurs, Maj n'y change rien. Les autres touches
+                // attendent les gardes d'un menu, d'un champ et du texte de l'aperçu.
+                if e.modifiers.shift && (e.text == Key.LeftArrow || e.text == Key.RightArrow || e.text == Key.UpArrow || e.text == Key.DownArrow)
+                    && root.touche-liste(e.text, false, true, true, !clavier.has-focus, e.repeat) {
+                    root.focus-clavier = true;
+                    return accept;
+                }
+                if e.text == Key.LeftArrow {
+                    Panneaux.precedent(Panneaux.actif);
+                    return accept;
+                }
+                if e.text == Key.RightArrow {
+                    Panneaux.suivant(Panneaux.actif);
+                    return accept;
+                }
+                if e.text == Key.UpArrow {
+                    Panneaux.parent(Panneaux.actif);
+                    return accept;
+                }
+            }
+            // Le champ qui a le focus garde celles qu'il partage avec tous (R2820) : le Rust sait lesquelles.
+            if root.raccourci(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt, !clavier.has-focus, e.repeat) {
+                return accept;
+            }
+            reject
+        }
+        // Les touches de la liste (et ses actions : Ctrl+X, Suppr…), puis Retour arrière, qui
+        // recule, sauf menu ouvert : il ne quitte pas le dossier derrière lui. Un champ qui a le
+        // focus les voit d'abord ; celles qu'il laisse passer ne déplacent pas la sélection en
+        // dessous (« Actualiser » agit).
+        key-pressed(e) => {
+            if root.menu-ouvert || root.menu-actions-ouvert {
+                return reject;
+            }
+            if clavier.has-focus && ApercuUi.touche-texte(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt, e.repeat) {
+                return accept;
+            }
+            // Maj+Tab, dans la liste : les boutons de l'avis gardé, qui est toujours dans le même des deux panneaux.
+            if clavier.has-focus && !e.modifiers.control && !e.modifiers.alt && Panneaux.avis-garde.rang != 0
+                && (e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift)) {
+                if root.second-actif && !Panneaux.double {
+                    second.clavier-a-l-avis();
+                } else {
+                    premier.clavier-a-l-avis();
+                }
+                return accept;
+            }
+            if root.touche-liste(e.text, e.modifiers.control, e.modifiers.shift, e.modifiers.alt, !clavier.has-focus, e.repeat) {
+                // Espace ne choisit rien (la vue en grand) : l'anneau reste comme il était.
+                if e.text != Key.Space {
+                    root.focus-clavier = true;
+                }
+                return accept;
+            }
+            if e.text == Key.Backspace && !e.modifiers.control && !e.modifiers.alt {
+                Panneaux.precedent(Panneaux.actif);
+                return accept;
+            }
+            reject
+        }
+
+        // L'aperçu, à droite des panneaux ou dessous, à `gap` des bords de la fenêtre (R263).
+        // Toujours là, caché quand il est fermé ou n'a pas la place : le Rust annonce sa zone dès
+        // le départ. Avant les panneaux : leurs onglets passent au-dessus de lui, et l'actif descend
+        // d'un pixel sur le trait du haut de sa carte.
+        apercu := PanneauApercu {
+            visible: root.apercu-montre && !root.en-grand;
+            en-bas: root.apercu-en-bas;
+            x: root.apercu-en-bas ? root.largeur-cote + Balise.gap : root.width - Balise.gap - self.width;
+            y: root.apercu-en-bas ? root.height - Balise.gap - self.height : Balise.h-titre;
+            width: root.apercu-en-bas ? root.width - root.largeur-cote - 2 * Balise.gap : ApercuUi.taille;
+            height: root.apercu-en-bas ? ApercuUi.taille : root.height - Balise.h-titre - Balise.gap;
+        }
+
+        // Les deux panneaux ; l'actif seul se montre s'il n'y a pas la place des deux. Statiques :
+        // les fonctions d'un élément né d'un `if` ne s'appellent pas (R601).
+        premier := Panneau {
+            cote: CoteUi.premier;
+            place-onglets: barre.avant-le-coin(Panneaux.place-onglets-1);
+            place-carte: Panneaux.place-carte-1;
+            visible: Panneaux.double || !root.second-actif;
+            anneau: root.focus-clavier && clavier.has-focus;
+            menu-segment: root.menu-ouvert ? root.menu-segment : -1;
+            menu-plis: root.menu-ouvert && root.menu-plis;
+            menu: root.menu-genre;
+            rang-edite: root.rang-edite;
+            texte-edite <=> root.texte-edite;
+            erreur-nom: root.erreur-nom;
+            avis: root.etat-avis;
+            boutons: root.actions-barre;
+            operation: root.operation;
+            operation-genre: root.operation-genre;
+            operation-part: root.operation-part;
+            operation-autres: root.operation-autres;
+            cible: root.cible-depot;
+            seuil-glisser: root.seuil-glisser;
+            anneau-efface => {
+                root.focus-clavier = false;
+            }
+            clavier-a-la-liste => {
+                root.clavier-a-la-liste(false);
+            }
+            rendre-le-clavier => {
+                root.clavier-a-la-liste(true);
+            }
+            ouvrir-l-assistant(a) => {
+                root.ouvrir-l-assistant(a);
+            }
+            choisir-action(a) => {
+                root.choisir-action(a);
+            }
+            ouvrir-plus(x, y) => {
+                root.ouvrir-plus(x, y);
+            }
+            arreter-operation => {
+                root.arreter-operation();
+            }
+        }
+        second := Panneau {
+            cote: CoteUi.second;
+            place-onglets: barre.avant-le-coin(Panneaux.place-onglets-2);
+            place-carte: Panneaux.place-carte-2;
+            visible: Panneaux.double || root.second-actif;
+            anneau: root.focus-clavier && clavier.has-focus;
+            menu-segment: root.menu-ouvert ? root.menu-segment : -1;
+            menu-plis: root.menu-ouvert && root.menu-plis;
+            menu: root.menu-genre;
+            rang-edite: root.rang-edite;
+            texte-edite <=> root.texte-edite;
+            erreur-nom: root.erreur-nom;
+            avis: root.etat-avis;
+            boutons: root.actions-barre;
+            operation: root.operation;
+            operation-genre: root.operation-genre;
+            operation-part: root.operation-part;
+            operation-autres: root.operation-autres;
+            cible: root.cible-depot;
+            seuil-glisser: root.seuil-glisser;
+            anneau-efface => {
+                root.focus-clavier = false;
+            }
+            clavier-a-la-liste => {
+                root.clavier-a-la-liste(false);
+            }
+            rendre-le-clavier => {
+                root.clavier-a-la-liste(true);
+            }
+            ouvrir-l-assistant(a) => {
+                root.ouvrir-l-assistant(a);
+            }
+            choisir-action(a) => {
+                root.choisir-action(a);
+            }
+            ouvrir-plus(x, y) => {
+                root.ouvrir-plus(x, y);
+            }
+            arreter-operation => {
+                root.arreter-operation();
+            }
+        }
+
+        if Panneaux.double: Pont {
+            agir(a) => {
+                root.choisir-action(a);
+            }
+        }
+        if ComparaisonProfonde.place.hauteur > 0: BandeauComparaison { }
+
+        // Sous la bande de titre, qui porte le haut de la colonne (le bouton de repli). Un clic
+        // y rend le focus à la liste, comme un clic dans la liste.
+        laterale := BarreLaterale {
+            x: 0;
+            y: Balise.h-titre;
+            width: root.largeur-cote;
+            height: root.height - self.y;
+            favoris: root.favoris;
+            disques: root.disques;
+            rail: root.rail;
+            place-a-droite: root.width - self.width - Balise.gap;
+            favori-cible: root.cible-depot.genre == GenreCible.favori ? root.cible-depot.rang : -1;
+            page-cible: root.cible-depot.genre == GenreCible.page ? root.cible-depot.rang : -1;
+            disque-cible: root.cible-depot.genre == GenreCible.disque ? root.cible-depot.rang : -1;
+            ouvrir-favori(i, nouvel) => {
+                root.clavier-a-la-liste(false);
+                root.ouvrir-favori(i, nouvel);
+            }
+            ouvrir-page(i, nouvel) => {
+                root.clavier-a-la-liste(false);
+                SectionPages.ouvrir(i, nouvel);
+            }
+            ouvrir-lieu(i, nouvel) => {
+                root.clavier-a-la-liste(false);
+                SectionLieux.ouvrir(i, nouvel);
+            }
+            ouvrir-disque(i, nouvel) => {
+                root.clavier-a-la-liste(false);
+                root.ouvrir-disque(i, nouvel);
+            }
+            ouvrir-hote(i, nouvel) => {
+                root.clavier-a-la-liste(false);
+                SectionAilleurs.ouvrir(i, nouvel);
+            }
+        }
+
+        barre := BarreTitre {
+            y: 0;
+            agrandie: root.maximized;
+            agrandir-survol: root.agrandir-survol;
+            agrandir-appui: root.agrandir-appui;
+            largeur-cote: root.largeur-cote;
+            rail: root.rail;
+            rangees: Panneaux.double
+                ? (Panneaux.place-onglets-2.y > 0 ? [premier.rangee-onglets] : [premier.rangee-onglets, second.rangee-onglets])
+                : [root.second-actif ? second.rangee-onglets : premier.rangee-onglets];
+            zones(agrandir, actives) => {
+                if !root.en-grand {
+                    root.zones-titre(self.height, agrandir, actives);
+                }
+            }
+        }
+
+        OngletGlisse {
+            interrompu: root.interrompt;
+        }
+
+        // Le menu du chemin flotte au-dessus de tout.
+        if root.menu-ouvert: VoileDeMenu {
+            fermer => {
+                root.fermer-menu();
+            }
+        }
+        if root.menu-ouvert: MenuChemin {
+            x: root.menu-x;
+            y: root.haut-menu;
+            largeur-max: root.width - root.menu-x - Balise.gap;
+            // Il s'arrête au-dessus du bas de la carte : son bord ne se confond pas avec le sien.
+            hauteur-max: root.height - root.haut-menu - 2 * Balise.gap;
+            lignes: root.menu-lignes;
+            noms-larges: root.menu-noms-larges;
+            message: root.menu-message;
+            ici: root.menu-ici;
+            choisir(i) => {
+                root.choisir-menu(i);
+            }
+            fermer => {
+                root.fermer-menu();
+            }
+        }
+
+        // Le menu d'actions, ou d'options, de même.
+        if root.menu-actions-ouvert: MenuFlottant {
+            genre: root.menu-genre;
+            actions: root.menu-actions;
+            options: root.menu-options;
+            place: root.menu-actions-place;
+            haut: root.menu-actions-haut;
+            curseur: root.menu-actions-curseur;
+            choisir(a) => {
+                root.choisir-action(a);
+            }
+            choisir-option(i) => {
+                root.choisir-option(i);
+            }
+            deplacer(depart, sens) => {
+                root.deplacer-menu-actions(depart, sens);
+            }
+            fermer => {
+                root.fermer-menu-actions();
+            }
+        }
+    }
+
+    // La vue en grand, au-dessus de tout et hors du `FocusScope` de la fenêtre. Sa tête déplace la
+    // fenêtre, sauf la croix ; aucun bouton Agrandir n'y est rendu à Windows.
+    if root.en-grand: VueEnGrand {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        avis: root.etat-avis;
+        zone-croix(r) => {
+            root.zones-titre(Balise.h-titre, { x: 0, y: 0, largeur: 0, hauteur: 0 }, [r]);
+        }
+    }
+
+    // Le menu du texte de l'aperçu, dans le panneau ou en grand, hors du `FocusScope` de la fenêtre.
+    if ApercuUi.menu-texte: MenuDuTexte {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+    }
+
+    // La boîte ouverte, au-dessus de tout et hors du `FocusScope` de la fenêtre : ses raccourcis ne
+    // voient aucune touche tant qu'elle est là.
+    if root.boite-ouverte: BoiteOuverte {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        carte: root.place-carte;
+    }
+}

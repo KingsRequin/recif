@@ -1,0 +1,4 @@
+Ctrl+, | boîte : Aucune ; clavier ailleurs : false
+Ctrl+Maj+, | boîte : Aucune ; clavier ailleurs : false
+Maj+Échap | boîte : Aucune ; clavier ailleurs : false
+Échap | boîte : Aucune ; clavier ailleurs : false

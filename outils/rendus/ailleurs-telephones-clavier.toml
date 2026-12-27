@@ -1,0 +1,10 @@
+# « Quel téléphone ? » au clavier : Bas vise le second, que le premier, prêt, laissait de côté.
+# Rendu par `just rendu ailleurs-telephones-clavier` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "Téléphone d'essai", serie = "SERIE-1", fichiers = ["sdcard/DCIM/"] },
+  { nom = "Ancien téléphone", serie = "SERIE-2", panne = "NonAutorise" },
+  { nom = "alpha" },
+]
+gestes = [{ clic = [70.0, 679.0] }, { survol = [800.0, 200.0] }, { touche = "Bas" }]

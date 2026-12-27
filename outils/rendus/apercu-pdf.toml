@@ -1,0 +1,11 @@
+# Un PDF dans l'aperçu (dessin G, R280) : ses pages l'une sous l'autre, chacune à sa forme, défilées
+# jusqu'à la deuxième, en paysage. Rendu par `just rendu apercu-pdf` (format :
+# app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "rapport.pdf", source = "medias/rapport.pdf" },
+]
+gestes = [{ choisir = "rapport.pdf" }, { molette = [1600, 400, -450] }]

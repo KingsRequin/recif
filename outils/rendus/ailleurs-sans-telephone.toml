@@ -1,0 +1,6 @@
+# Aucun téléphone joint.
+# Rendu par `just rendu ailleurs-sans-telephone` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [{ nom = "alpha" }]
+gestes = [{ clic = [70.0, 679.0] }]

@@ -1,0 +1,27 @@
+# La section Pages de la barre latérale avec plusieurs pages créées, la troisième ouverte, et « Nouvelle page »
+# survolée dessous ; puis le menu de Jeux, qui ne se supprime pas ; puis le rail et l'infobulle.
+# Rendu par `just rendu barre-pages` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "Vacances/", "budget.xlsx:24576", "notes.txt:2048"]
+pages = { projets = ["Captures/", "Musique/"], jeux = ["Vacances/"] }
+pages_creees = [
+  { nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/", "notes.txt"] },
+  { nom = "Photos à trier", picto = "camera", couleur = "ciel", elements = ["Vacances/"] },
+  { nom = "Maison", picto = "house", couleur = "sons" },
+  { nom = "Recettes de famille et menus de la semaine", picto = "utensils", couleur = "applis" },
+]
+gestes = [
+  { clic = [100.0, 361.0] },
+  { survol = [100.0, 481.0] },
+  { attendre = 300 },
+  { photo = "barre-pages-depliee.png" },
+  { clic = [100.0, 331.0], bouton = "droit" },
+  { attendre = 300 },
+  { photo = "barre-pages-menu-jeux.png" },
+  { touche = "Echap" },
+  { touche = "b", ctrl = true },
+  { survol = [28.0, 509.0] },
+  { attendre = 600 },
+]

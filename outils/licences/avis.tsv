@@ -1,0 +1,46 @@
+paquet	titulaire	suite	pourquoi
+*	Rust Project Developers	ligne	repris de la bibliothèque standard de Rust, sous MIT ou Apache-2.0 comme le dit l'en-tête
+*slint*	SixtyFPS	ligne	les auteurs de Slint : leur licence est celle du paquet
+const-field-offset	SixtyFPS	ligne	les auteurs de Slint : MIT ou Apache-2.0
+vtable	SixtyFPS	ligne	les auteurs de Slint : MIT ou Apache-2.0
+i-slint-*	Klarälvdalens	ligne	contribution à Slint, sous sa licence (SPDX de l'en-tête)
+i-slint-core	Flutter Authors	i-slint-core+.txt	BSD, dont l'en-tête renvoie à un texte absent du paquet
+i-slint-core	Android Open Source Project	i-slint-core+.txt	Apache-2.0 (SPDX de l'en-tête), texte absent du paquet
+i-slint-common	Inter-VariableFont.ttf.license	écarté	police compilée pour le web et QNX seulement
+unrar_sys	vendor/unrar/license.txt	écarté	cité à part, sous « UnRAR »
+unrar_sys	Intel Corporation	écarté	cité à part, avec les remerciements d'UnRAR
+symphonia*	Project Symphonia Developers	ligne	les auteurs du paquet, MPL-2.0
+ab_glyph_rasterizer	Google	ligne	font-rs, Apache-2.0 comme le paquet
+ab_glyph_rasterizer	Alex Butler	ligne	l'auteur du paquet
+accesskit	kurbo Authors	ligne	MIT ou Apache-2.0, comme le paquet
+bincode	Andrew Gallant	ligne	byteorder, MIT ou domaine public
+chrono	John Nagle	ligne	contribution, sous la licence du paquet
+color_quant	Piston Developers	en-tête	sa licence est dans le commentaire
+color_quant	Anthony Dekker	en-tête	NeuQuant : l'avis doit rester entier
+cpubits	Alex Crichton	ligne	cfg-if, MIT ou Apache-2.0
+cursor-icon	W3C	en-tête	licence du W3C, dans le commentaire
+cursor-icon	World Wide Web Consortium	en-tête	licence du W3C, dans le commentaire
+euclid	Servo Project Developers	ligne	les auteurs du paquet
+image	Guillaume Gomez	ligne	contribution, sous la licence du paquet
+image	Thomas G. Lane	en-tête	Independent JPEG Group : la licence est dans le commentaire
+kurbo	Kurbo Authors	ligne	les auteurs du paquet
+lazy_static	lazy-static.rs Developers	ligne	les auteurs du paquet
+libm	Sun Microsystems	en-tête	FreeBSD msun : l'avis doit rester entier
+libm	Alexei Sibidanov	ligne	CORE-MATH, MIT (SPDX de l'en-tête)
+libm	David Schultz	en-tête	FreeBSD msun, BSD : la licence est dans le commentaire
+linebender_resource_handle	Raw Resource Handle Authors	ligne	les auteurs du paquet
+memoffset	Gilad Naaman	ligne	les auteurs du paquet
+muda	winit contributors	ligne	Apache-2.0, comme le dit l'en-tête
+parley_emoji	Christian Hansen	ligne	MIT (SPDX de l'en-tête)
+polycool	Kurbo Authors	ligne	les auteurs du paquet
+pulldown-cmark	Google	en-tête	MIT, dans le commentaire
+simplecss	SimpleCSS Authors	ligne	les auteurs du paquet
+svgtypes	SVG Types Authors	ligne	les auteurs du paquet
+tiny-skia*	Android Open Source Project	ligne	Skia, BSD : le texte est celui du paquet
+toml	Serde Developers	ligne	MIT ou Apache-2.0, comme le paquet
+unicode-bidi	Servo Project Developers	ligne	les auteurs du paquet
+unicode-bidi	Mozilla Foundation	ligne	MIT ou Apache-2.0, comme le dit l'en-tête
+uuid	Uuid Project Developers	ligne	les auteurs du paquet
+uuid	rust-random	en-tête	getrandom, MIT : la licence est dans le commentaire
+winit	W3C	en-tête	licence du W3C, dans le commentaire
+winit	World Wide Web Consortium	en-tête	licence du W3C, dans le commentaire

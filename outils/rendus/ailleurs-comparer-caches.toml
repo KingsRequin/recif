@@ -1,0 +1,12 @@
+# Un dossier de ce PC comparé à un dossier de serveur : le bandeau compte les éléments cachés qui diffèrent.
+# Rendu par `just rendu ailleurs-comparer-caches` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/.env:120", "srv/jeux/.gitignore:40", "etc/a.conf:12", "root/bilan.txt:900" ] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+]
+fichiers = ["cartes/", "joueur.py:18432@-86399", "serveur.toml:900", "Carte du monde.png:2411724@-50000", "bilan 2026.pdf:845120", ".env:90"]
+caches = [".env"]
+gestes = [{ touche = "F10" }, { touche = "Tab" }, { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { clic = [833.0, 560.0] }, { attendre = 600 }]

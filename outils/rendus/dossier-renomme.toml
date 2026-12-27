@@ -1,0 +1,27 @@
+# Le dossier montré renommé par Récif (tâche 14) : le premier onglet montre « Captures » ; le
+# second remonte au dossier d'essai et renomme « Captures » en « Captures 2026 ». Le premier
+# onglet suit aussitôt : son titre devient « Captures 2026 ». Les opérations du rendu sont
+# simulées (rien ne change sur le disque) : seul le titre se voit, l'onglet suivi n'est pas
+# montré ; le journal du rendu dit son dossier (test `un_renommage_de_recif_suivi_par_l_onglet_cache`).
+# Rendu par `just rendu dossier-renomme` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "notes.txt:2048",
+]
+gestes = [
+  { choisir = "Captures" },
+  { touche = "Entree" },
+  { touche = "T", ctrl = true },
+  { touche = "Haut", alt = true },
+  { touche = "F2" },
+  { saisie = "Captures 2026" },
+  { touche = "Entree" },
+]

@@ -1,0 +1,256 @@
+// Ce qui manque à une copie venue d'ailleurs, un élément par ligne, et pourquoi. Un voile sur toute la fenêtre mange les clics.
+// Remplie et menée par `liaison::boites::details`.
+//
+// Le clavier fait tout : les flèches et les pages font défiler la liste, Tab passe d'un bouton à l'autre, Entrée ou Espace le
+// presse, Ctrl+C copie la liste, Échap ferme.
+
+import { ListView } from "std-widgets.slint";
+import { Balise } from "theme.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { BulleDUnRang } from "icone.slint";
+import { NomDuLot } from "nom-du-lot.slint";
+import { Rect } from "zones.slint";
+
+export struct LigneDeDetail {
+    // Le chemin depuis le dossier d'où il vient, en deux morceaux : trop long, seul le premier s'abrège.
+    debut: string,
+    fin: string,
+    raison: string,
+}
+
+export global Details {
+    // L'avis entier.
+    in property <string> avis;
+    in property <[LigneDeDetail]> lignes;
+    // Combien d'autres n'y sont pas ; vide : aucun.
+    in property <string> autres;
+    // Ce qu'a donné « Copier la liste ».
+    in property <string> message;
+    callback copier();
+}
+
+export component BoiteDetails inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Le bouton qui a le clavier : 0 « Copier la liste », 1 « Fermer ».
+    private property <int> zone: 1;
+    private property <int> nombre: Details.lignes.length;
+    private property <length> h-ligne: 44px;
+    private property <length> marge: 20px;
+    private property <length> largeur: min(720px, root.width - 16px);
+    private property <int> sous-le-pointeur: survol.has-hover && survol.mouse-x < vue.width ? floor((survol.mouse-y - vue.y - vue.content-y) / root.h-ligne) : -1;
+
+    background: Balise.ombre-menu;
+
+    function defiler-a(haut: length) {
+        vue.content-y = -clamp(haut, 0px, max(0px, root.nombre * root.h-ligne - vue.height));
+    }
+    function presser(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            Details.copier();
+        } else {
+            root.renoncer();
+        }
+    }
+
+    init => {
+        clavier.focus();
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        // Courte, la liste se montre entière ; longue, elle défile.
+        height: min(min(600px, root.height - 16px), colonne.min-height - 2 * root.h-ligne + max(2, root.nombre) * root.h-ligne);
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: "Détails de la copie";
+
+        colonne := VerticalLayout {
+            padding: root.marge;
+            Text {
+                height: 20px;
+                vertical-stretch: 0;
+                text: "Détails de la copie";
+                font-size: 15px;
+                font-weight: 700;
+                color: Balise.texte;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                height: 10px;
+            }
+            // Une largeur fixe : voir `BoiteConfirmation`.
+            Text {
+                width: root.largeur - 2 * root.marge;
+                vertical-stretch: 0;
+                text: Details.avis;
+                color: Balise.texte;
+                wrap: word-wrap;
+            }
+            Rectangle {
+                height: 12px;
+            }
+            Rectangle {
+                min-height: 2 * root.h-ligne + 4px;
+                vertical-stretch: 1;
+                background: Balise.ecran;
+                border-width: 1px;
+                border-color: Balise.trait;
+                border-radius: Balise.rayon-petit;
+                accessible-role: list;
+                accessible-label: "Éléments qui manquent";
+                accessible-item-count: root.nombre;
+
+                survol := TouchArea {
+                    vue := ListView {
+                        x: 2px;
+                        y: 2px;
+                        width: parent.width - 14px;
+                        height: parent.height - 4px;
+                        vertical-scrollbar-policy: always-off;
+                        horizontal-scrollbar-policy: always-off;
+
+                        for ligne[i] in Details.lignes: Rectangle {
+                            height: root.h-ligne;
+                            accessible-role: list-item;
+                            accessible-label: ligne.debut + ligne.fin + ", " + ligne.raison;
+                            accessible-item-index: i;
+
+                            NomDuLot {
+                                x: 10px;
+                                y: 4px;
+                                height: 19px;
+                                debut: ligne.debut;
+                                fin: ligne.fin;
+                                couleur: Balise.texte;
+                                place: parent.width - 20px;
+                            }
+                            Text {
+                                x: 10px;
+                                y: 23px;
+                                width: parent.width - 20px;
+                                height: 17px;
+                                text: ligne.raison;
+                                font-size: Balise.t-petit;
+                                color: Balise.texte-2;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                    BarreDefilement {
+                        x: parent.width - 12px;
+                        y: 2px;
+                        height: vue.height;
+                        hauteur-contenu: root.nombre * root.h-ligne;
+                        haut: -vue.content-y;
+                        aller(haut) => {
+                            root.defiler-a(haut);
+                        }
+                    }
+                }
+            }
+            if Details.autres != "": Text {
+                height: 26px;
+                text: Details.autres;
+                color: Balise.texte;
+                vertical-alignment: bottom;
+            }
+            Rectangle {
+                height: 16px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                spacing: 8px;
+                Text {
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                    text: Details.message;
+                    color: Balise.texte-2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    accessible-role: text;
+                    accessible-label: self.text;
+                    accessible-live-region: polite;
+                }
+                BoutonBoite {
+                    libelle: "Copier la liste";
+                    cible: root.zone == 0;
+                    clic => {
+                        root.presser(0);
+                    }
+                }
+                BoutonBoite {
+                    libelle: "Fermer";
+                    cible: root.zone == 1;
+                    clic => {
+                        root.presser(1);
+                    }
+                }
+            }
+        }
+    }
+
+    // La ligne survolée, entière, sous le pointeur, ou au-dessus sans place en bas.
+    BulleDUnRang {
+        private property <length> pointeur-x;
+        private property <length> pointeur-y;
+
+        x: max(8px, min(self.pointeur-x, root.width - self.width - 8px));
+        y: self.pointeur-y + 20px + self.height <= root.height ? self.pointeur-y + 20px : max(0px, self.pointeur-y - self.height - 8px);
+        rang: root.sous-le-pointeur < root.nombre ? root.sous-le-pointeur : -1;
+        largeur-max: root.width - 16px;
+        texte: self.rang >= 0 ? Details.lignes[self.rang].debut + Details.lignes[self.rang].fin + " : " + Details.lignes[self.rang].raison : "";
+        paraitre => {
+            self.pointeur-x = survol.absolute-position.x - root.absolute-position.x + survol.mouse-x;
+            self.pointeur-y = survol.absolute-position.y - root.absolute-position.y + survol.mouse-y;
+        }
+    }
+
+    // Tout le clavier va à la boîte : aucune touche ne passe à la fenêtre derrière elle.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.renoncer();
+            } else if e.text == Key.DownArrow {
+                root.defiler-a(-vue.content-y + root.h-ligne);
+            } else if e.text == Key.UpArrow {
+                root.defiler-a(-vue.content-y - root.h-ligne);
+            } else if e.text == Key.PageDown {
+                root.defiler-a(-vue.content-y + vue.height - root.h-ligne);
+            } else if e.text == Key.PageUp {
+                root.defiler-a(-vue.content-y - vue.height + root.h-ligne);
+            } else if e.text == Key.Home {
+                root.defiler-a(0px);
+            } else if e.text == Key.End {
+                root.defiler-a(root.nombre * root.h-ligne);
+            } else if e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.LeftArrow || e.text == Key.RightArrow {
+                root.zone = 1 - root.zone;
+            } else if !e.repeat && (e.text == Key.Return || e.text == " ") {
+                root.presser(root.zone);
+            } else if !e.repeat && e.modifiers.control && (e.text == "c" || e.text == "C") {
+                Details.copier();
+            }
+            accept
+        }
+    }
+}

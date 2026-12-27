@@ -1,0 +1,42 @@
+#pragma code_page(65001)
+// Les ressources de recif.exe. Fichier en UTF-8 (code_page 65001 ci-dessus), sans BOM.
+
+// L'icône (explorateur, menu Démarrer), aussi celle des fenêtres (fenetre.rs), dessinée par
+// outils/icone.
+1 ICON "recif.ico"
+
+// La version, que montrent l'explorateur et l'aperçu de Récif ; build.rs en donne les nombres.
+#define TEXTE_(x) #x
+#define TEXTE(x) TEXTE_(x)
+#define VERSION_LISIBLE TEXTE(VERSION_MAJEURE) "." TEXTE(VERSION_MINEURE) "." TEXTE(VERSION_CORRECTIF)
+
+1 VERSIONINFO
+FILEVERSION VERSION_MAJEURE, VERSION_MINEURE, VERSION_CORRECTIF, 0
+PRODUCTVERSION VERSION_MAJEURE, VERSION_MINEURE, VERSION_CORRECTIF, 0
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // Français, Unicode.
+        BLOCK "040c04b0"
+        BEGIN
+            VALUE "CompanyName", "Récif"
+            VALUE "ProductName", "Récif"
+            VALUE "FileDescription", "Récif, explorateur de fichiers"
+            VALUE "OriginalFilename", "recif.exe"
+            // Lu par scripts/versions.ps1 : cette version comprend les demandes de recif-porte.exe.
+            VALUE "Comments", "Connaît la porte"
+            // Lu par scripts/copies.ps1 : cette version comprend `--desinstaller`.
+            VALUE "SpecialBuild", "Se désinstalle"
+            // Lu par scripts/publication.ps1 : « publiee » ou « locale », puis « _ » et le commit s'il est connu.
+            VALUE "PrivateBuild", TEXTE(FABRICATION)
+            VALUE "FileVersion", VERSION_LISIBLE
+            VALUE "ProductVersion", VERSION_LISIBLE
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x40c, 1200
+    END
+END

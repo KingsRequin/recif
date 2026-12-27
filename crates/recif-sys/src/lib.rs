@@ -1,0 +1,50 @@
+//! Accès à Windows : liste des dossiers, surveillance, icônes et vignettes, opérations sur les
+//! fichiers, disques… Les tâches suivantes le remplissent module par module.
+
+pub mod affichette;
+pub mod attributs;
+pub mod chrome;
+pub mod clavier;
+mod com;
+pub mod contenu;
+pub mod copie_ouverte;
+pub mod coquille;
+pub mod corbeille;
+pub mod depot;
+pub mod disques;
+pub mod donnees;
+pub mod dossiers;
+pub mod enfant;
+mod erreurs;
+#[cfg(any(test, feature = "garde-essais"))]
+pub mod essais;
+pub mod etiquettes;
+pub mod everything;
+pub mod explorateur;
+pub mod fenetre_enfant;
+pub mod glisser;
+pub mod images;
+pub mod incidents;
+pub mod instance;
+mod jeton;
+pub mod jonction;
+pub mod liste;
+pub mod magasins;
+pub mod menu_windows;
+pub mod operations;
+pub mod ouvrir;
+pub mod patience;
+pub mod peripheriques;
+pub mod place;
+pub mod presse_papiers;
+pub mod projet;
+pub mod raccourci;
+pub mod reveil;
+pub mod signal;
+pub mod surveillance;
+pub mod systeme;
+pub mod temps;
+pub mod types;
+pub mod veille;
+pub mod verrou;
+pub mod win_e;

@@ -1,0 +1,55 @@
+// La barre de défilement d'une liste (maquette : 6 px, rayon 3, sans rail), quand tout ne tient pas.
+
+import { Balise } from "theme.slint";
+
+export component BarreDefilement inherits Rectangle {
+    // La hauteur du contenu, et où la vue, haute comme la barre, y est (vers le bas).
+    in property <length> hauteur-contenu;
+    in property <length> haut;
+    // Éteinte, elle se voit encore, mais ne se tire pas.
+    in property <bool> active: true;
+    // Un appui du bouton gauche ; puis la place où défiler la vue.
+    callback appui();
+    callback aller(length);
+
+    private property <length> debord: max(0px, root.hauteur-contenu - root.height);
+    private property <length> l-poignee: max(24px, root.height * root.height / max(1px, root.hauteur-contenu));
+    private property <length> course: max(1px, root.height - root.l-poignee);
+    private property <length> haut-poignee: root.debord > 0 ? root.course * (root.haut / root.debord) : 0px;
+    // Tire la poignée pour que son haut soit à `haut` dans la barre.
+    function tirer(haut: length) {
+        root.aller(max(0px, min(root.debord, haut / root.course * root.debord)));
+    }
+
+    width: 10px;
+
+    if root.debord > 0: Rectangle {
+        x: 2px;
+        y: root.haut-poignee;
+        width: 6px;
+        height: root.l-poignee;
+        border-radius: 3px;
+        background: Balise.defile;
+    }
+    // La poignée se tire ; un clic à côté d'elle l'y amène.
+    if root.debord > 0: TouchArea {
+        enabled: root.active;
+        property <length> prise;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                root.appui();
+                if self.mouse-y >= root.haut-poignee && self.mouse-y <= root.haut-poignee + root.l-poignee {
+                    self.prise = self.mouse-y - root.haut-poignee;
+                } else {
+                    self.prise = root.l-poignee / 2;
+                    root.tirer(self.mouse-y - self.prise);
+                }
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.tirer(self.mouse-y - self.prise);
+            }
+        }
+    }
+}

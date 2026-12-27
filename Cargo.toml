@@ -1,0 +1,107 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/recif-core",
+    "crates/recif-sys",
+    "crates/recif-apercu",
+    "crates/recif-lien",
+    "crates/recif-distant",
+    "crates/recif-porte",
+    "crates/recif-menu",
+    "crates/recif-pose",
+    "crates/essais-par-regles",
+    "crates/softbuffer",
+    "app",
+    "app/ui",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+
+[workspace.dependencies]
+recif-core = { path = "crates/recif-core" }
+recif-sys = { path = "crates/recif-sys" }
+recif-apercu = { path = "crates/recif-apercu" }
+recif-lien = { path = "crates/recif-lien" }
+recif-distant = { path = "crates/recif-distant" }
+recif-pose = { path = "crates/recif-pose" }
+recif-ui = { path = "app/ui" }
+# Une dépendance d'essai seulement : proptest et ses réglages communs.
+essais-par-regles = { path = "crates/essais-par-regles" }
+# Les fonctions par défaut, sauf le moteur FemtoVG et OpenGL : le moteur logiciel est retenu par l'essai E1.
+# L'option `femtovg` de l'exe les ajoute, pour comparer (R3029, app/src/fenetre.rs).
+slint = { version = "~1.19", default-features = false, features = ["std", "backend-default", "renderer-software", "accessibility", "compat-1-2", "system-tray"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+# Où est chaque clé d'un `reglages.toml` : la version que Slint compile déjà.
+toml_edit = { version = "0.25", default-features = false, features = ["parse"] }
+tempfile = "3"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+# Les magasins de jeux : le XML de Xbox et d'EA, et l'empreinte de l'éditeur d'un paquet.
+roxmltree = { version = "0.21", default-features = false, features = ["std"] }
+sha2 = { version = "0.11", default-features = false }
+# La signature des mises à jour (R3013) : aucune dépendance à lui.
+minisign-verify = "0.3"
+windows = "0.62"
+windows-core = "0.62"
+
+# Les lecteurs de l'aperçu (plan 3, tableau « Technique »). Un paquet ne se compile que quand un
+# membre le demande : ceux-ci s'ajoutent aux membres au fil des tâches. Ceux que Slint compile
+# déjà (resvg, gif, pulldown-cmark, flate2, libloading) gardent sa version et
+# ses fonctions : une fonction de plus recompilerait Slint.
+resvg = { version = "0.49", default-features = false, features = ["text", "raster-images", "svgz"] }
+gif = "0.14"
+pulldown-cmark = { version = "0.13", default-features = false }
+owned_ttf_parser = "0.25"
+flate2 = "1.1"
+# La taille d'une image liée dans un SVG, lue dans son en-tête, comme usvg la lit.
+imagesize = "0.15"
+libloading = "0.8"
+syntect = { version = "5.3", default-features = false, features = ["parsing", "regex-fancy"] }
+two-face = { version = "0.5", default-features = false, features = ["syntect-fancy"] }
+symphonia = { version = "0.6", default-features = false, features = ["mp3", "aac", "alac", "flac", "pcm", "vorbis", "isomp4", "ogg", "wav", "aiff", "mkv", "id3v2"] }
+lofty = "0.26"
+# La lecture entrée par entrée (`zip::unstable::read`) peut changer d'une version à l'autre : exacte.
+zip = { version = "=9.10.0", default-features = false, features = ["aes-crypto", "deflate-flate2", "deflate64"] }
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["aes256", "deflate"] }
+# Le mot de passe d'une archive s'efface de la mémoire : la version que ces paquets compilent déjà.
+zeroize = "1"
+unrar = "0.5"
+# Le mode `RAR_TEST` et ses octets au fil de la lecture (R1704), que `unrar` ne donne pas : la version qu'il embarque.
+unrar_sys = "=0.5.8"
+tar = { version = "0.4", default-features = false }
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "xz"] }
+ruzstd = "0.9"
+ab_glyph = "0.2"
+
+# La copie de l'image à l'écran, corrigée : elle tombait parfois 8 pixels à côté (R1106).
+[patch.crates-io]
+softbuffer = { path = "crates/softbuffer" }
+
+# Aucune LTO : entre paquets elle n'apporte rien de mesurable et coûte des
+# minutes d'édition de liens que rien ne met en cache.
+[profile.release]
+lto = "off"
+codegen-units = 1
+opt-level = 3
+strip = true
+# Une panique remonte son fil (R313, qui révise R12) : les `catch_unwind` des ouvriers, de la
+# barre latérale, de la surveillance et des incidents gardent Récif en vie.
+panic = "unwind"
+
+# Code généré par Slint : énorme, et froid. En une seule unité, il se compilerait sur un seul cœur.
+[profile.release.package.recif-ui]
+codegen-units = 16
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# Code généré par Slint : jamais débogué pas à pas, et ses informations de débogage pèsent
+# des centaines de Mo à écrire et à lier.
+[profile.dev.package.recif-ui]
+debug = false

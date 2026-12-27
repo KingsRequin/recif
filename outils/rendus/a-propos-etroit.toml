@@ -1,0 +1,24 @@
+# « À propos » dans une fenêtre étroite, une version prête.
+# Rendu par `just rendu a-propos-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+]
+apercu = false
+mise_a_jour = { etat = "prete", minutes = 12 }
+licences = "# Licences tierces"
+gestes = [
+  { touche = ",", ctrl = true },
+  { clic = [34.0, 338.0] },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+]

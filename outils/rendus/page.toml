@@ -1,0 +1,37 @@
+# La page Projets (plan 7) : une fiche par projet, avec sa sorte, sa branche si ce n'est pas la principale, et
+# « Claude Code ». « Ancien site » n'est plus là ; « Archives », sur un partage muet, attend ; « Boussole » est
+# choisi. Un nom et un chemin trop longs s'abrègent.
+# Rendu par `just rendu page` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Travaux/Récolte/Cargo.toml:320",
+  "Travaux/Boussole/app/build.gradle.kts:900",
+  "Travaux/Boussole/settings.gradle.kts:210",
+  "Travaux/Tri des photos/pyproject.toml:180",
+  "Travaux/Carnet de recettes/package.json:640",
+  "Jeux maison/Le phare/project.godot:1100",
+  "Travaux/Atelier/Outils/Vieux essais/Radio/CMakeLists.txt:400",
+  "Travaux/Plans de la serre/plan.txt:1536",
+  "Travaux/Un projet au nom vraiment très long qui ne tiendra jamais sur une seule ligne/go.mod:90",
+]
+medias = [
+  { nom = "Travaux/Récolte/.git/HEAD", source = "medias/branche.txt" },
+  { nom = "Travaux/Boussole/.git/HEAD", source = "medias/branche-principale.txt" },
+  { nom = "Jeux maison/Le phare/.git/HEAD", source = "medias/branche-detachee.txt" },
+]
+pages = { projets = [
+  "Travaux/Récolte/",
+  "Travaux/Boussole/",
+  "Jeux maison/Le phare/",
+  "Travaux/Tri des photos/",
+  "Travaux/Carnet de recettes/",
+  "Travaux/Ancien site/",
+  "Travaux/Atelier/Outils/Vieux essais/Radio/",
+  "\\\\nas\\partage\\Archives/",
+  "Travaux/Plans de la serre/",
+  "Travaux/Un projet au nom vraiment très long qui ne tiendra jamais sur une seule ligne/",
+] }
+session = [{ rangees = [{ onglets = ["Travaux", { page = "projets" }, { page = "jeux" }], actif = 1 }] }]
+gestes = [{ choisir = "Travaux/Boussole" }]

@@ -1,0 +1,117 @@
+// Ce qui se pose sur la fenêtre et attend une réponse : une seule à la fois, qui tient le clavier. Le Rust
+// l'ouvre et la ferme (`liaison::boites`).
+
+import { BoiteConflit } from "boite-conflit.slint";
+import { BoiteDetails } from "boite-details.slint";
+import { BoiteDoublons } from "boite-doublons.slint";
+import { BoiteExtraction } from "boite-extraction.slint";
+import { BoiteFavori } from "boite-favori.slint";
+import { BoiteLicences } from "boite-licences.slint";
+import { BoiteLot } from "boite-lot.slint";
+import { BoitePage } from "boite-page.slint";
+import { BoiteConfirmation, SigneDeBoite } from "confirmation.slint";
+import { PageDeReglages } from "reglages.slint";
+import { Rect } from "zones.slint";
+
+// `page` : en créer une, ou la modifier (`EditionDePage`). Les suivantes sont celles des outils
+// (`liaison::boites::outil`).
+export enum GenreBoite { aucune, confirmation, page, favori, lot, extraction, doublons, conflit, details, licences, reglages }
+
+export global Boites {
+    in property <GenreBoite> genre;
+    out property <bool> ouverte: root.genre != GenreBoite.aucune;
+
+    // Fermer sans rien faire : « Annuler », Échap.
+    callback renoncer();
+
+    // ---- La confirmation d'une suppression (dessin C), ou d'un vidage de la corbeille ----
+    in property <string> titre;
+    in property <string> message;
+    // Le bouton qui le fait : « Supprimer », « Vider ».
+    in property <string> bouton;
+    in property <SigneDeBoite> signe;
+    // Ce qu'elle laisse choisir (les disques d'un vidage), et le rang de ce qui l'est ; vide : rien.
+    in property <[string]> choix;
+    in property <int> choisi;
+    callback choisir(int);
+    callback confirmer();
+}
+
+// Sur toute la fenêtre.
+export component BoiteOuverte inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+
+    if Boites.genre == GenreBoite.confirmation: BoiteConfirmation {
+        titre: Boites.titre;
+        message: Boites.message;
+        bouton-qui-efface: Boites.bouton;
+        signe: Boites.signe;
+        choix: Boites.choix;
+        choisi: Boites.choisi;
+        carte: root.carte;
+        choisir(i) => {
+            Boites.choisir(i);
+        }
+        confirmer => {
+            Boites.confirmer();
+        }
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.page: BoitePage {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.favori: BoiteFavori {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.lot: BoiteLot {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.extraction: BoiteExtraction {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.conflit: BoiteConflit {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.details: BoiteDetails {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.licences: BoiteLicences {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.reglages: PageDeReglages {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+    if Boites.genre == GenreBoite.doublons: BoiteDoublons {
+        carte: root.carte;
+        renoncer => {
+            Boites.renoncer();
+        }
+    }
+}

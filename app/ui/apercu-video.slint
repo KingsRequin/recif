@@ -1,0 +1,38 @@
+// Une vidéo dans l'aperçu (dessin D) : son affiche, que la fenêtre enfant de mpv couvre dès la
+// première image, et sa barre de lecture dessous. Rien de Slint ne se voit au-dessus de cette
+// fenêtre : elle se cache quand quelque chose doit passer devant (`ApercuUi.recouvert`).
+
+import { Balise } from "theme.slint";
+import { BarreDeLecture } from "apercu-barre.slint";
+import { ApercuUi } from "apercu-vue.slint";
+
+export component VueVideo inherits Rectangle {
+    // Pourquoi elle ne se lit pas ; à la place de sa barre.
+    in property <string> message;
+
+    // L'affiche, à ses pixels. Ni coins ronds ni liseré : la vidéo, qui n'en a pas, prend sa place.
+    if ApercuUi.region.width > 0: Image {
+        x: ApercuUi.place-region.x;
+        y: ApercuUi.place-region.y;
+        width: ApercuUi.place-region.largeur;
+        height: ApercuUi.place-region.hauteur;
+        source: ApercuUi.region;
+        image-fit: fill;
+    }
+    if root.message == "": BarreDeLecture {
+        x: ApercuUi.place-barre.x;
+        y: ApercuUi.place-barre.y;
+        width: ApercuUi.place-barre.largeur;
+        height: ApercuUi.place-barre.hauteur;
+    }
+    if root.message != "": Text {
+        y: ApercuUi.place-barre.y;
+        width: root.width;
+        height: ApercuUi.place-barre.hauteur;
+        text: root.message;
+        color: Balise.texte-2;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}

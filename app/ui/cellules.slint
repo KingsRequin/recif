@@ -1,0 +1,299 @@
+// Les éléments d'une liste, dans les cellules que le Rust recycle (`liste/reserve.rs`) : une ligne, une
+// miniature, une ligne compacte, la fiche d'une page ou un jeu, selon la vue.
+
+import { AssistantUi } from "assistants.slint";
+import { Balise } from "theme.slint";
+import { BoutonDeJeu, CarteJeu, JeuUi } from "carte-jeu.slint";
+import { VueListe } from "choix-vue.slint";
+import { LigneUi } from "element-liste.slint";
+import { Colonnes } from "entete-liste.slint";
+import { Fiche, FicheUi } from "fiche.slint";
+import { LigneCompacte } from "ligne-compacte.slint";
+import { LigneListe } from "ligne-liste.slint";
+import { TirageUi } from "trace.slint";
+import { MesuresMiniatures, Tuile } from "tuile.slint";
+
+// Une cellule de la liste (`liste/reserve.rs`) : l'élément qu'elle montre, son rang dans toutes les
+// entrées du dossier, et sa place dans le contenu.
+export struct CelluleUi {
+    ligne: LigneUi,
+    rang: int,
+    x: length,
+    y: length,
+    largeur: length,
+    hauteur: length,
+    // La taille où son image se pose dans la case d'une miniature.
+    image-l: length,
+    image-h: length,
+    // Fausse, la cellule attend un élément et ne se voit pas.
+    montree: bool,
+    // Son élément est sous le pointeur ; et son voile vient ou part en fondu.
+    survolee: bool,
+    fondu: bool,
+    // Sur une page, ce que sa fiche dit de plus.
+    fiche: FicheUi,
+    // Sur la page Jeux, ce que sa carte dit de plus.
+    jeu: JeuUi,
+}
+
+export component Cellules inherits Rectangle {
+    in property <VueListe> vue-montree;
+    in property <[CelluleUi]> cellules;
+    // Où le contenu commence dans la fenêtre, défilement compris.
+    in property <length> gauche;
+    in property <length> haut;
+    // Les colonnes des Détails, et le côté de la case d'une image en miniatures.
+    in property <Colonnes> colonnes;
+    in property <length> cote-image;
+    in property <bool> anneau;
+    // De 0 à 1 quand le panneau d'en face prend la main.
+    in property <float> extinction;
+    // Un nom s'édite.
+    in property <bool> edition;
+    // L'élément qui recevrait le dépôt en cours (-1 : aucun).
+    in property <int> rang-cible: -1;
+    in property <length> seuil-glisser;
+    // Un bouton est tenu sur cette cellule (-1 : sur aucune).
+    callback tenir(int);
+    // Les gestes sur l'élément de ce rang.
+    callback cliquer(int, bool, bool);
+    callback ouvrir(int);
+    callback menu(int, length, length, bool);
+    callback glisser(int, bool);
+    callback rectangle(TirageUi);
+    callback molette-taille(length);
+    // Le bouton d'un assistant de la fiche de ce rang.
+    callback ouvrir-l-assistant(int, AssistantUi);
+    // Un bouton du jeu de ce rang. Ce que dit l'infobulle du bouton, de lui ou d'une fiche, sous le pointeur (vide : aucun), avec sa cellule
+    // et son rang.
+    callback bouton-de-jeu(int, BoutonDeJeu);
+    callback bulle(int, int, string);
+
+    // Un `for` par vue, sur les mêmes cellules : seul celui de la vue montrée existe.
+    if root.vue-montree == VueListe.details || root.vue-montree == VueListe.corbeille || root.vue-montree == VueListe.recents: Rectangle {
+        width: root.width;
+        height: root.height;
+        for cellule[i] in root.cellules: LigneListe {
+            x: cellule.x;
+            y: cellule.y;
+            width: cellule.largeur;
+            height: cellule.hauteur;
+            visible: cellule.montree;
+            ligne: cellule.ligne;
+            rang: cellule.rang;
+            survolee: cellule.survolee;
+            fondu: cellule.fondu;
+            anneau: root.anneau;
+            extinction: root.extinction;
+            colonnes: root.colonnes;
+            edition: root.edition;
+            cible: cellule.rang == root.rang-cible;
+            seuil-glisser: root.seuil-glisser;
+            tenir(oui) => {
+                root.tenir(oui ? i : -1);
+            }
+            appui(ctrl, maj) => {
+                root.cliquer(cellule.rang, ctrl, maj);
+            }
+            ouvrir => {
+                root.ouvrir(cellule.rang);
+            }
+            menu(x, y, maj) => {
+                root.menu(cellule.rang, x, y, maj);
+            }
+            glisser(droit) => {
+                root.glisser(cellule.rang, droit);
+            }
+            rectangle(tirage) => {
+                root.rectangle(tirage);
+            }
+        }
+    }
+    if root.vue-montree == VueListe.miniatures: Rectangle {
+        private property <length> gauche: root.gauche;
+        private property <length> haut: root.haut;
+
+        // Sur un pixel entier de l'écran : les images des cellules, qui le sont aussi, gardent
+        // les leurs où que la liste soit défilée.
+        x: round(root.gauche / 1phx) * 1phx - root.gauche;
+        y: round(root.haut / 1phx) * 1phx - root.haut;
+        width: root.width;
+        height: root.height;
+        // La hauteur d'une ligne de la police, pour toutes les tuiles.
+        ligne-naturelle := Text {
+            visible: false;
+            text: "x";
+            font-size: Balise.t-petit;
+        }
+        for cellule[i] in root.cellules: Tuile {
+            x: cellule.x;
+            y: cellule.y;
+            width: cellule.largeur;
+            height: cellule.hauteur;
+            visible: cellule.montree;
+            ligne: cellule.ligne;
+            cote-image: root.cote-image;
+            image-l: cellule.image-l;
+            image-h: cellule.image-h;
+            interligne: MesuresMiniatures.ligne / ligne-naturelle.preferred-height;
+            rang: cellule.rang;
+            survolee: cellule.survolee;
+            fondu: cellule.fondu;
+            anneau: root.anneau;
+            extinction: root.extinction;
+            edition: root.edition;
+            cible: cellule.rang == root.rang-cible;
+            seuil-glisser: root.seuil-glisser;
+            tenir(oui) => {
+                root.tenir(oui ? i : -1);
+            }
+            appui(ctrl, maj) => {
+                root.cliquer(cellule.rang, ctrl, maj);
+            }
+            ouvrir => {
+                root.ouvrir(cellule.rang);
+            }
+            menu(x, y, maj) => {
+                root.menu(cellule.rang, x, y, maj);
+            }
+            glisser(droit) => {
+                root.glisser(cellule.rang, droit);
+            }
+            molette-taille(delta) => {
+                root.molette-taille(delta);
+            }
+        }
+    }
+    if root.vue-montree == VueListe.fiches: Rectangle {
+        // Sur un pixel entier de l'écran, comme les miniatures.
+        x: round(root.gauche / 1phx) * 1phx - root.gauche;
+        y: round(root.haut / 1phx) * 1phx - root.haut;
+        width: root.width;
+        height: root.height;
+        for cellule[i] in root.cellules: Fiche {
+            x: cellule.x;
+            y: cellule.y;
+            width: cellule.largeur;
+            height: cellule.hauteur;
+            visible: cellule.montree;
+            ligne: cellule.ligne;
+            fiche: cellule.fiche;
+            image-l: cellule.image-l;
+            image-h: cellule.image-h;
+            rang: cellule.rang;
+            survolee: cellule.survolee;
+            fondu: cellule.fondu;
+            anneau: root.anneau;
+            extinction: root.extinction;
+            edition: root.edition;
+            cible: cellule.rang == root.rang-cible;
+            seuil-glisser: root.seuil-glisser;
+            tenir(oui) => {
+                root.tenir(oui ? i : -1);
+            }
+            appui(ctrl, maj) => {
+                root.cliquer(cellule.rang, ctrl, maj);
+            }
+            ouvrir => {
+                root.ouvrir(cellule.rang);
+            }
+            menu(x, y, maj) => {
+                root.menu(cellule.rang, x, y, maj);
+            }
+            glisser(droit) => {
+                root.glisser(cellule.rang, droit);
+            }
+            ouvrir-l-assistant(a) => {
+                root.ouvrir-l-assistant(cellule.rang, a);
+            }
+            bulle(texte) => {
+                root.bulle(i, cellule.rang, texte);
+            }
+        }
+    }
+    if root.vue-montree == VueListe.jeux: Rectangle {
+        // Sur un pixel entier de l'écran, comme les miniatures.
+        x: round(root.gauche / 1phx) * 1phx - root.gauche;
+        y: round(root.haut / 1phx) * 1phx - root.haut;
+        width: root.width;
+        height: root.height;
+        for cellule[i] in root.cellules: CarteJeu {
+            x: cellule.x;
+            y: cellule.y;
+            width: cellule.largeur;
+            height: cellule.hauteur;
+            visible: cellule.montree;
+            ligne: cellule.ligne;
+            jeu: cellule.jeu;
+            bouton(lequel) => {
+                root.bouton-de-jeu(cellule.rang, lequel);
+            }
+            bulle(texte) => {
+                root.bulle(i, cellule.rang, texte);
+            }
+            image-l: cellule.image-l;
+            image-h: cellule.image-h;
+            rang: cellule.rang;
+            survolee: cellule.survolee;
+            fondu: cellule.fondu;
+            anneau: root.anneau;
+            extinction: root.extinction;
+            edition: root.edition;
+            cible: cellule.rang == root.rang-cible;
+            seuil-glisser: root.seuil-glisser;
+            tenir(oui) => {
+                root.tenir(oui ? i : -1);
+            }
+            appui(ctrl, maj) => {
+                root.cliquer(cellule.rang, ctrl, maj);
+            }
+            ouvrir => {
+                root.ouvrir(cellule.rang);
+            }
+            menu(x, y, maj) => {
+                root.menu(cellule.rang, x, y, maj);
+            }
+            glisser(droit) => {
+                root.glisser(cellule.rang, droit);
+            }
+        }
+    }
+    if root.vue-montree == VueListe.compacte: Rectangle {
+        width: root.width;
+        height: root.height;
+        for cellule[i] in root.cellules: LigneCompacte {
+            x: cellule.x;
+            y: cellule.y;
+            width: cellule.largeur;
+            height: cellule.hauteur;
+            visible: cellule.montree;
+            ligne: cellule.ligne;
+            rang: cellule.rang;
+            survolee: cellule.survolee;
+            fondu: cellule.fondu;
+            anneau: root.anneau;
+            extinction: root.extinction;
+            edition: root.edition;
+            cible: cellule.rang == root.rang-cible;
+            seuil-glisser: root.seuil-glisser;
+            tenir(oui) => {
+                root.tenir(oui ? i : -1);
+            }
+            appui(ctrl, maj) => {
+                root.cliquer(cellule.rang, ctrl, maj);
+            }
+            ouvrir => {
+                root.ouvrir(cellule.rang);
+            }
+            menu(x, y, maj) => {
+                root.menu(cellule.rang, x, y, maj);
+            }
+            glisser(droit) => {
+                root.glisser(cellule.rang, droit);
+            }
+            rectangle(tirage) => {
+                root.rectangle(tirage);
+            }
+        }
+    }
+}

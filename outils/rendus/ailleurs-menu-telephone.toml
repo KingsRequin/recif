@@ -1,0 +1,10 @@
+# Le menu de ce qui est choisi sur un téléphone : ni terminal, ni assistant.
+# Rendu par `just rendu ailleurs-menu-telephone` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/Music/", "sdcard/recette.txt:1200"] },
+  { nom = "alpha" },
+]
+fichiers = ["cartes/", "joueur.py:18432@-86399", "serveur.toml:900", "Carte du monde.png:2411724@-50000", "bilan 2026.pdf:845120"]
+gestes = [{ clic = [70.0, 679.0] }, { attendre = 300 }, { choisir = "recette.txt" }, { touche = "Menu" }, { attendre = 600 }]

@@ -1,0 +1,14 @@
+[package]
+name = "icone"
+description = "Dessine app/recif.ico : la tuile Balise « dossier » sur fond noir"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Outil à part, hors du workspace de Récif : `cargo run --release -j 1` dans ce dossier.
+[workspace]
+
+[dependencies]
+# Sans texte ni images : seuls des tracés à dessiner.
+resvg = { version = "0.49", default-features = false }

@@ -1,0 +1,17 @@
+# L'avis gardé d'une copie, sur sa ligne : dessous, la liste coupée se dit toujours, un élément choisi ou non, au plus étroit.
+# Rendu par `just rendu ailleurs-avis-garde-coupe-etroite` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 480
+hotes = [
+  { nom = "alpha", aussi = ["atelier", "forge"], libre = 192415789056, coupe = 6, fichiers = [
+    "srv/jeux/", "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/sauvegardes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/archive 2025.zip:734003200@-20000000", "srv/jeux/.env:200", "srv/site/", "root/scripts/", "root/bilan.txt:900" ],
+    liens = [["srv/jeux/courant", "/srv/site"]] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+  { nom = "gamma" },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/Music/", "sdcard/recette.txt:1200"] },
+]
+gestes = [
+  { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" },
+  { manque = "4 éléments copiés dans « \u2068Bureau\u2069 ». 2 éléments n'ont pas pu être copiés : « \u2068serveur.toml\u2069 », ce lieu en refuse l'accès. 1 dossier est incomplet. 1 nom corrigé pour Windows.", manquants = [["serveur.toml", "Ce lieu en refuse l'accès."]] },
+  { choisir = "joueur.py" },
+]

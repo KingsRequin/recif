@@ -1,0 +1,62 @@
+# Un PC où rien n'est installé ni réglé : un seul disque, ni assistant, ni serveur, ni téléphone, ni Windows Terminal, ni VS Code, ni soundboard, ni
+# Everything, ni Office, ni le lecteur vidéo. Chaque phrase et chaque menu se relisent sur ses images : les menus, les aperçus, la
+# recherche, puis les rubriques.
+# Rendu par `just rendu pc-neuf` (format : app/src/rendu/scenario.rs).
+largeur = 1600
+hauteur = 900
+origine = true
+disques = 1
+sans_adb = true
+installes = []
+sans_vscode = true
+sans_terminal = true
+sans_everything = "pas_installe"
+lien = "eteint"
+fichiers = [
+  "Factures/", "Factures/facture de mars.pdf:88000", "Vacances/",
+  "budget.xlsx:24576", "extrait.mp4:9345000", "notes.txt:2210",
+]
+gestes = [
+  { attendre = 300 },
+  { photo = "pc-neuf-barre.png" },
+  { choisir = "Factures" },
+  { touche = "F10", maj = true },
+  { attendre = 300 },
+  { photo = "pc-neuf-menu-dossier.png" },
+  { touche = "Echap" },
+  { choisir = "notes.txt" },
+  { touche = "F10", maj = true },
+  { attendre = 300 },
+  { photo = "pc-neuf-menu-fichier.png" },
+  { touche = "Echap" },
+  { choisir = "budget.xlsx" },
+  { attendre = 300 },
+  { office = "aucun" },
+  { attendre = 300 },
+  { photo = "pc-neuf-sans-office.png" },
+  { choisir = "extrait.mp4" },
+  { attendre = 300 },
+  { lecteur = "absent" },
+  { attendre = 300 },
+  { photo = "pc-neuf-sans-lecteur.png" },
+  { touche = "f", ctrl = true },
+  { saisie = "facture" },
+  { attendre = 300 },
+  { photo = "pc-neuf-recherche.png" },
+  { touche = "Echap" },
+  { touche = "Echap" },
+  { touche = ",", ctrl = true },
+  { attendre = 300 },
+  { photo = "pc-neuf-reglages-general.png" },
+  { clic = [380.0, 296.0] },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+  { photo = "pc-neuf-reglages-barre.png" },
+  { clic = [380.0, 332.0] },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+  { photo = "pc-neuf-reglages-disques.png" },
+  { clic = [380.0, 404.0] },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+]

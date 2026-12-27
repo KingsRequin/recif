@@ -1,0 +1,29 @@
+# Une page dans la plus petite fenêtre, la barre latérale en rail : les fiches gardent leur hauteur, les textes
+# cèdent la place au bouton, et la liste défile.
+# Rendu par `just rendu page-etroite` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 480
+apercu = false
+fichiers = [
+  "Travaux/Récolte/Cargo.toml:320",
+  "Travaux/Tri des photos de vacances/pyproject.toml:180",
+  "Travaux/Carnet de recettes/package.json:640",
+  "Jeux maison/Le phare/project.godot:1100",
+  "Notes/budget.xlsx:24576",
+]
+medias = [
+  { nom = "Travaux/Récolte/.git/HEAD", source = "medias/branche.txt" },
+  { nom = "Jeux maison/Le phare/.git/HEAD", source = "medias/branche-detachee.txt" },
+  { nom = "Notes/affiche.png", source = "medias/affiche.png" },
+]
+pages = { projets = [
+  "Travaux/Récolte/",
+  "Jeux maison/Le phare/",
+  "Travaux/Tri des photos de vacances/",
+  "Travaux/Carnet de recettes/",
+  "Travaux/Ancien site/",
+  "Notes/affiche.png",
+  "Notes/budget.xlsx",
+] }
+session = [{ rangees = [{ onglets = [{ page = "projets" }], actif = 0 }] }]
+gestes = [{ choisir = "Jeux maison/Le phare" }]

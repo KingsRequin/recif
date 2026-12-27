@@ -1,0 +1,86 @@
+import { Balise, Famille } from "theme.slint";
+import { Icone } from "icone.slint";
+
+// Les pictogrammes des familles, par leur nom Lucide (`recif_core::famille::picto_de`) : le Rust
+// les prend ici une fois, et les pose dans les lignes. Et ceux des pages et des lieux.
+export global Pictos {
+    public pure function de(nom: string) -> image {
+        return nom == "folder" ? @image-url("../icones/lucide/folder.svg")
+            : nom == "image" ? @image-url("../icones/lucide/image.svg")
+            : nom == "file-image" ? @image-url("../icones/lucide/file-image.svg")
+            : nom == "film" ? @image-url("../icones/lucide/film.svg")
+            : nom == "file-video" ? @image-url("../icones/lucide/file-video.svg")
+            : nom == "audio-lines" ? @image-url("../icones/lucide/audio-lines.svg")
+            : nom == "file-music" ? @image-url("../icones/lucide/file-music.svg")
+            : nom == "file-text" ? @image-url("../icones/lucide/file-text.svg")
+            : nom == "file-spreadsheet" ? @image-url("../icones/lucide/file-spreadsheet.svg")
+            : nom == "file-type" ? @image-url("../icones/lucide/file-type.svg")
+            : nom == "file-code" ? @image-url("../icones/lucide/file-code.svg")
+            : nom == "file-cog" ? @image-url("../icones/lucide/file-cog.svg")
+            : nom == "file-json" ? @image-url("../icones/lucide/file-json.svg")
+            : nom == "file-terminal" ? @image-url("../icones/lucide/file-terminal.svg")
+            : nom == "file-archive" ? @image-url("../icones/lucide/file-archive.svg")
+            : nom == "package" ? @image-url("../icones/lucide/package.svg")
+            : nom == "app-window" ? @image-url("../icones/lucide/app-window.svg")
+            : nom == "gamepad-2" ? @image-url("../icones/lucide/gamepad-2.svg")
+            : nom == "box" ? @image-url("../icones/lucide/box.svg")
+            : nom == "folder-kanban" ? @image-url("../icones/lucide/folder-kanban.svg")
+            : nom == "bookmark" ? @image-url("../icones/lucide/bookmark.svg")
+            : nom == "star" ? @image-url("../icones/lucide/star.svg")
+            : nom == "heart" ? @image-url("../icones/lucide/heart.svg")
+            : nom == "house" ? @image-url("../icones/lucide/house.svg")
+            : nom == "briefcase" ? @image-url("../icones/lucide/briefcase.svg")
+            : nom == "graduation-cap" ? @image-url("../icones/lucide/graduation-cap.svg")
+            : nom == "book-open" ? @image-url("../icones/lucide/book-open.svg")
+            : nom == "camera" ? @image-url("../icones/lucide/camera.svg")
+            : nom == "clapperboard" ? @image-url("../icones/lucide/clapperboard.svg")
+            : nom == "music" ? @image-url("../icones/lucide/music.svg")
+            : nom == "palette" ? @image-url("../icones/lucide/palette.svg")
+            : nom == "code" ? @image-url("../icones/lucide/code.svg")
+            : nom == "wrench" ? @image-url("../icones/lucide/wrench.svg")
+            : nom == "archive" ? @image-url("../icones/lucide/archive.svg")
+            : nom == "plane" ? @image-url("../icones/lucide/plane.svg")
+            : nom == "utensils" ? @image-url("../icones/lucide/utensils.svg")
+            : nom == "car" ? @image-url("../icones/lucide/car.svg")
+            : nom == "sprout" ? @image-url("../icones/lucide/sprout.svg")
+            : nom == "paw-print" ? @image-url("../icones/lucide/paw-print.svg")
+            : nom == "wallet" ? @image-url("../icones/lucide/wallet.svg")
+            : nom == "trash-2" ? @image-url("../icones/lucide/trash-2.svg")
+            : nom == "history" ? @image-url("../icones/lucide/history.svg")
+            : nom == "container" ? @image-url("../icones/lucide/container.svg")
+            : nom == "server" ? @image-url("../icones/lucide/server.svg")
+            : nom == "smartphone" ? @image-url("../icones/lucide/smartphone.svg")
+            : @image-url("../icones/lucide/file.svg");
+    }
+}
+
+// Le signe d'une page, par les noms que `pages.json` en retient (`recif_core::pages::apparence`) ; vide pour
+// un dossier.
+export struct SigneUi {
+    picto: string,
+    couleur: string,
+}
+
+// Le pictogramme de la racine d'un chemin : le disque, à la couleur de son rôle, ou l'hôte distant.
+export component IconeDeRacine inherits Icone {
+    in property <SigneUi> signe;
+    in property <Famille> famille;
+    in property <float> extinction;
+    private property <color> couleur: root.signe.picto == "" ? Balise.couleur(root.famille) : Balise.de-page(root.signe.couleur);
+
+    source: root.signe.picto == "" ? @image-url("../icones/lucide/hard-drive.svg") : Pictos.de(root.signe.picto);
+    colorize: Balise.eteindre(root.couleur, Balise.icone, root.extinction);
+}
+
+// Le pictogramme d'un lieu : celui de la page ou de l'hôte distant à sa couleur, ou un dossier.
+export component IconeDeLieu inherits Icone {
+    in property <SigneUi> signe;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    // Sur le voile le plus marqué (`Balise.vive`).
+    in property <bool> vive;
+    private property <color> couleur: root.vive ? Balise.vive(Balise.de-page(root.signe.couleur)) : Balise.de-page(root.signe.couleur);
+
+    source: Pictos.de(root.signe.picto == "" ? "folder" : root.signe.picto);
+    colorize: root.signe.picto == "" ? Balise.icone : Balise.eteindre(root.couleur, Balise.icone, root.extinction);
+}

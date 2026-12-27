@@ -1,0 +1,797 @@
+// Les lignes de la page de réglages : un titre de groupe, une phrase, six sortes de réglages, et ce qui ne fait que se lire. Leurs textes et leur état
+// viennent du Rust (`liaison::reglages`), qui apprend un geste par le rang de la ligne. Le nom d'abord, ce qui le règle à
+// droite, puis une colonne pour le retour à l'origine. Une ligne garde sa hauteur sous le pointeur et sous le clavier :
+// les gestes d'un élément ont toujours leur place, et ne s'y montrent que si on le regarde.
+
+import { AboutSlint } from "std-widgets.slint";
+import { Balise } from "../theme.slint";
+import { Mesure, TexteCite } from "../citation.slint";
+import { BoutonIcone, Bulle, Icone, Touche } from "../icone.slint";
+import { FondDeMenu } from "../menu-actions.slint";
+import { PetitBouton } from "../petit-bouton.slint";
+import { Pictos } from "../pictos.slint";
+import { Champ } from "../recherche.slint";
+
+export enum SorteDeLigne {
+    // Ce qui réunit les lignes suivantes.
+    titre,
+    // Allumé ou éteint.
+    bascule,
+    // Une valeur parmi quelques-unes : côte à côte, ou en liste.
+    choix,
+    // Un dossier, et de quoi en changer.
+    chemin,
+    // Un favori, une page, un disque : ses gestes, et une valeur en liste s'il en a.
+    element,
+    // Une commande, et sa touche.
+    touche,
+    // Une phrase, et deux boutons au plus.
+    avis,
+    // Ce qui vaut pour toute la rubrique. Rien ne s'y joint.
+    propos,
+    // Ce qui se lit, et de quoi en faire quelque chose.
+    info,
+    // La mention que demande la licence de Slint, telle que Slint la dessine.
+    slint,
+}
+
+export struct ValeurDeReglage {
+    libelle: string,
+    // Celle d'une page (`Balise.de-page`) ; vide : aucune pastille.
+    couleur: string,
+}
+
+export struct GesteDeReglage {
+    libelle: string,
+    // Dans un élément, le geste est un pictogramme ; ailleurs, un bouton avec son libellé.
+    picto: string,
+    // Pourquoi il est éteint ; vide : il se fait. Un bouton n'a pas d'infobulle : la ligne le dit.
+    refus: string,
+}
+
+export struct LigneDeReglage {
+    // Ce qu'elle règle, que le Rust reconnaît quel que soit son rang.
+    cle: string,
+    sorte: SorteDeLigne,
+    // Un nom Lucide ; vide : aucun.
+    picto: string,
+    // Celle du pictogramme (`Balise.de-page`) ; vide : neutre.
+    couleur: string,
+    libelle: string,
+    // Ce que fait le réglage, où mène un élément ; vide si le nom suffit.
+    detail: string,
+    // Un chemin, à la place du détail : ses formes, de la plus courte à l'entière. Il tient sur une ligne.
+    chemin: [string],
+    // Ce qui ne va pas ; vide le plus souvent.
+    note: string,
+    // « Allumé », « Éteint », « En partie »…
+    etat: string,
+    allume: bool,
+    // Il ne se change pas du tout.
+    fige: bool,
+    // Ce qu'il règle n'est pas là en ce moment.
+    absent: bool,
+    valeurs: [ValeurDeReglage],
+    choisie: int,
+    // Ses valeurs sont dans une liste.
+    en-liste: bool,
+    // Vide : la commande n'en a pas.
+    touche: string,
+    // Il attend qu'on presse la touche voulue.
+    en-saisie: bool,
+    // Son nom s'écrit.
+    nomme: bool,
+    gestes: [GesteDeReglage],
+    // Il n'est plus d'origine, et peut y revenir.
+    change: bool,
+}
+
+export global Lignes {
+    out property <length> marge: 12px;
+    out property <length> commande: 28px;
+    // La colonne du retour à l'origine.
+    out property <length> remise: 32px;
+    out property <length> l-liste: 188px;
+
+    // Ce que le lecteur d'écran lit sous le clavier : le geste de cette ligne, par un numéro qui n'est qu'à lui.
+    public pure function lu(rang: int, geste: int) -> int {
+        100 + rang * 100 + geste
+    }
+
+    public pure function picto(nom: string) -> image {
+        return nom == "sliders-horizontal" ? @image-url("../../icones/lucide/sliders-horizontal.svg")
+            : nom == "panel-left" ? @image-url("../../icones/lucide/panel-left.svg")
+            : nom == "hard-drive" ? @image-url("../../icones/lucide/hard-drive.svg")
+            : nom == "keyboard" ? @image-url("../../icones/lucide/keyboard.svg")
+            : nom == "bot" ? @image-url("../../icones/lucide/bot.svg")
+            : nom == "square-terminal" ? @image-url("../../icones/lucide/square-terminal.svg")
+            : nom == "shield" ? @image-url("../../icones/lucide/shield.svg")
+            : nom == "folder-open" ? @image-url("../../icones/lucide/folder-open.svg")
+            : nom == "layout-grid" ? @image-url("../../icones/lucide/layout-grid.svg")
+            : nom == "maximize-2" ? @image-url("../../icones/lucide/maximize-2.svg")
+            : nom == "arrow-down-up" ? @image-url("../../icones/lucide/arrow-down-up.svg")
+            : nom == "list" ? @image-url("../../icones/lucide/list.svg")
+            : nom == "eye" ? @image-url("../../icones/lucide/eye.svg")
+            : nom == "arrow-up" ? @image-url("../../icones/lucide/arrow-up.svg")
+            : nom == "arrow-down" ? @image-url("../../icones/lucide/arrow-down.svg")
+            : nom == "pencil" ? @image-url("../../icones/lucide/pencil.svg")
+            : nom == "eraser" ? @image-url("../../icones/lucide/eraser.svg")
+            : nom == "x" ? @image-url("../../icones/lucide/x.svg")
+            : nom == "monitor" ? @image-url("../../icones/lucide/monitor.svg")
+            : nom == "download" ? @image-url("../../icones/lucide/download.svg")
+            : nom == "info" ? @image-url("../../icones/lucide/info.svg")
+            : nom == "rotate-cw" ? @image-url("../../icones/lucide/rotate-cw.svg")
+            : nom == "file-text" ? @image-url("../../icones/lucide/file-text.svg")
+            : nom == "code" ? @image-url("../../icones/lucide/code.svg")
+            : nom == "book-open" ? @image-url("../../icones/lucide/book-open.svg")
+            : nom == "triangle-alert" ? @image-url("../../icones/lucide/triangle-alert.svg")
+            : Pictos.de(nom);
+    }
+}
+
+// L'anneau du clavier, sur ce qui le contient.
+export component Anneau inherits Rectangle {
+    border-radius: Balise.rayon-petit;
+    border-width: 2px;
+    border-color: Balise.focus;
+}
+
+component Pastille inherits Rectangle {
+    in property <string> couleur;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: Balise.de-page(root.couleur);
+}
+
+// Un rail et son bouton : sa place dit l'état, sans la couleur.
+component Interrupteur inherits Rectangle {
+    in property <bool> allume;
+    in property <bool> fige;
+
+    private property <color> trait: root.fige ? Balise.icone-eteinte : Balise.jauge-trait;
+
+    width: 32px;
+    height: 18px;
+    border-radius: 9px;
+    border-width: root.allume ? 0px : 1px;
+    border-color: root.trait;
+    background: root.allume ? (root.fige ? Balise.voyant-eteint : Balise.voyant) : transparent;
+    animate background { duration: Balise.duree-picto; }
+    Rectangle {
+        x: root.allume ? root.width - self.width - 3px : 3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: root.allume ? Balise.encre : root.trait;
+        animate x { duration: Balise.duree-picto; }
+    }
+}
+
+// Une des valeurs côte à côte.
+component Segment inherits Rectangle {
+    in property <string> libelle;
+    in property <bool> choisi;
+    in property <bool> fige;
+    callback clic();
+
+    width: nom.preferred-width + 20px;
+    border-radius: Balise.rayon-petit;
+    border-width: root.choisi ? 1px : 0px;
+    border-color: Balise.selection-trait;
+    background: root.choisi ? Balise.selection : souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: radio-button;
+    accessible-checked: root.choisi;
+    accessible-enabled: !root.fige;
+    accessible-action-default => {
+        root.clic();
+    }
+    nom := Text {
+        text: root.libelle;
+        color: root.choisi || souris.has-hover ? Balise.texte : Balise.texte-2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    souris := TouchArea {
+        enabled: !root.fige;
+        clicked => {
+            root.clic();
+        }
+    }
+}
+
+component BoutonDeListe inherits Rectangle {
+    in property <ValeurDeReglage> valeur;
+    in property <bool> ouverte;
+    in property <bool> fige;
+    callback clic();
+
+    width: Lignes.l-liste;
+    height: Lignes.commande;
+    border-radius: Balise.rayon-petit;
+    border-width: 1px;
+    border-color: root.ouverte ? Balise.selection-trait : Balise.trait-net;
+    background: souris.pressed || root.ouverte ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: combobox;
+    accessible-value: root.valeur.libelle;
+    accessible-enabled: !root.fige;
+    accessible-expandable: true;
+    accessible-expanded: root.ouverte;
+    accessible-action-default => {
+        root.clic();
+    }
+    if root.valeur.couleur != "": Pastille {
+        x: 10px;
+        couleur: root.valeur.couleur;
+    }
+    Text {
+        x: root.valeur.couleur != "" ? 30px : 10px;
+        width: root.width - self.x - 32px;
+        height: root.height;
+        text: root.valeur.libelle;
+        color: Balise.texte;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    Icone {
+        x: root.width - 24px;
+        width: 14px;
+        height: 14px;
+        source: @image-url("../../icones/lucide/chevron-down.svg");
+    }
+    souris := TouchArea {
+        enabled: !root.fige;
+        clicked => {
+            root.clic();
+        }
+    }
+}
+
+component GesteEnPicto inherits BoutonIcone {
+    in property <GesteDeReglage> geste;
+    // De quoi parle le geste, pour le lecteur d'écran.
+    in property <string> de;
+    in property <bool> cible;
+
+    width: Lignes.commande;
+    height: Lignes.commande;
+    icone: Lignes.picto(root.geste.picto);
+    libelle: root.geste.libelle + " : " + root.de;
+    actif: root.geste.refus == "";
+    accessible-enabled: self.actif;
+    accessible-description: root.geste.refus;
+    if root.cible: Anneau { }
+    Tooltip {
+        Bulle {
+            texte: root.geste.refus == "" ? root.geste.libelle : root.geste.refus;
+        }
+    }
+}
+
+// Un réglage, quelle que soit sa sorte.
+component Reglage inherits Rectangle {
+    in property <LigneDeReglage> ligne;
+    in property <int> rang;
+    in property <length> largeur;
+    // La page est étroite : des valeurs côte à côte passent sous le nom.
+    in property <bool> etroit;
+    // Le clavier est sur elle, à ce geste.
+    in property <bool> cible;
+    in property <int> geste;
+    // Sa liste est ouverte.
+    in property <bool> ouverte;
+    // Le nom qui s'écrit.
+    in-out property <string> saisie;
+    callback choisir();
+    callback prendre(int);
+    callback faire(int);
+    callback remettre();
+    callback ouvrir-la-liste();
+    // Une touche que le champ du nom ne garde pas (texte, Maj, tenue depuis un moment).
+    callback taper(string, bool, bool);
+
+    private property <bool> avis: root.ligne.sorte == SorteDeLigne.avis;
+    private property <bool> element: root.ligne.sorte == SorteDeLigne.element;
+    // Toute la ligne est son bouton.
+    private property <bool> entiere: root.ligne.sorte == SorteDeLigne.bascule || root.ligne.sorte == SorteDeLigne.touche;
+    private property <bool> dessous: root.avis || (root.etroit && (root.ligne.sorte == SorteDeLigne.chemin || root.ligne.sorte == SorteDeLigne.info || (root.ligne.sorte == SorteDeLigne.choix && !root.ligne.en-liste)));
+    private property <bool> se-clique: !root.ligne.fige && root.entiere;
+    // Les gestes d'un élément attendent qu'on le regarde.
+    private property <bool> regardee: souris.has-hover || root.cible || root.ouverte;
+    private property <length> x-textes: Lignes.marge + (root.ligne.picto == "" ? 0px : 32px);
+    private property <length> l-commande: commande.preferred-width;
+    private property <length> l-remise: root.avis ? 0px : Lignes.remise;
+    private property <length> l-textes: root.largeur - root.x-textes - Lignes.marge - root.l-remise - (root.dessous ? 0px : root.l-commande + 16px);
+    // Le rang du retour à l'origine parmi les gestes : après eux, la liste, ou la ligne entière. Un choix se remet par Suppr :
+    // le clavier ne s'y pose pas.
+    private property <int> geste-de-remise: root.ligne.sorte == SorteDeLigne.choix ? 99 : root.entiere ? 1 : root.ligne.gestes.length + (root.element && root.ligne.en-liste ? 1 : 0);
+    private property <string> tout-dit: root.ligne.detail + (root.ligne.note == "" ? "" : " " + root.ligne.note);
+
+    height: max(root.ligne.sorte == SorteDeLigne.touche ? 34px : 40px, textes.preferred-height + (root.avis ? 24px : 16px))
+        + (root.dessous && root.l-commande > 0px ? Lignes.commande + (root.avis ? 12px : 6px) : 0px);
+    border-radius: Balise.rayon-petit;
+    border-width: root.avis ? 1px : 0px;
+    border-color: Balise.trait-net;
+    background: root.se-clique && souris.pressed ? Balise.appui : (root.se-clique || root.element) && souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+
+    // Le lecteur d'écran y trouve l'interrupteur, ou le bouton, qu'est toute la ligne.
+    if root.ligne.sorte == SorteDeLigne.bascule: Rectangle {
+        accessible-role: switch;
+        accessible-label: root.ligne.libelle;
+        accessible-value: root.ligne.etat;
+        accessible-description: root.tout-dit;
+        accessible-item-index: Lignes.lu(root.rang, 0);
+        accessible-enabled: !root.ligne.fige;
+        accessible-checkable: true;
+        accessible-checked: root.ligne.allume;
+        accessible-action-default => {
+            if root.se-clique {
+                root.choisir();
+            }
+        }
+    }
+    if root.ligne.sorte == SorteDeLigne.touche: Rectangle {
+        accessible-role: button;
+        accessible-label: root.ligne.libelle;
+        accessible-value: root.ligne.touche == "" ? "Aucun" : root.ligne.touche;
+        accessible-description: root.tout-dit;
+        accessible-item-index: Lignes.lu(root.rang, 0);
+        accessible-enabled: !root.ligne.fige;
+        accessible-action-default => {
+            if root.se-clique {
+                root.choisir();
+            }
+        }
+    }
+
+    souris := TouchArea {
+        clicked => {
+            if root.se-clique {
+                root.choisir();
+            }
+        }
+
+        if root.ligne.picto != "": Icone {
+            x: Lignes.marge;
+            y: textes.y + (root.avis ? 1px : (textes.height - self.height) / 2);
+            width: 18px;
+            height: 18px;
+            source: Lignes.picto(root.ligne.picto);
+            colorize: root.ligne.fige || root.ligne.absent ? Balise.texte-eteint : root.ligne.couleur == "" ? Balise.icone : Balise.de-page(root.ligne.couleur);
+        }
+        textes := VerticalLayout {
+            x: root.x-textes;
+            y: root.dessous ? (root.avis ? 12px : 10px) : (root.height - self.height) / 2;
+            width: root.l-textes;
+            height: self.preferred-height;
+            spacing: 2px;
+            visible: !root.ligne.nomme;
+            Text {
+                width: root.l-textes;
+                text: root.ligne.libelle;
+                color: root.ligne.fige || root.ligne.absent ? Balise.texte-2 : Balise.texte;
+                wrap: word-wrap;
+            }
+            if root.ligne.detail != "": Text {
+                width: root.l-textes;
+                text: root.ligne.detail;
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                wrap: word-wrap;
+                // Où en est la mise à jour change sans qu'on y touche.
+                accessible-live-region: root.ligne.sorte == SorteDeLigne.info ? polite : off;
+            }
+            if root.ligne.chemin.length > 0: Rectangle {
+                width: root.l-textes;
+                height: 16px;
+                entier := Mesure {
+                    text: root.ligne.chemin[root.ligne.chemin.length - 1];
+                    petit: true;
+                }
+                TexteCite {
+                    width: parent.width;
+                    height: parent.height;
+                    abreges: root.ligne.chemin;
+                    petit: true;
+                    jusqu-a-l-ellipse: true;
+                    bulle: false;
+                }
+                if entier.preferred-width > self.width: Tooltip {
+                    Bulle {
+                        texte: root.ligne.chemin[root.ligne.chemin.length - 1];
+                    }
+                }
+            }
+            if root.ligne.note != "": Text {
+                width: root.l-textes;
+                text: root.ligne.note;
+                font-size: Balise.t-petit;
+                color: Balise.texte;
+                wrap: word-wrap;
+                accessible-live-region: root.ligne.en-saisie || root.ligne.sorte == SorteDeLigne.info ? polite : off;
+            }
+        }
+        if root.ligne.nomme: Rectangle {
+            x: root.x-textes - 8px;
+            width: root.l-textes + 8px;
+            height: Lignes.commande;
+            background: Balise.ecran;
+            border-width: 1px;
+            border-color: Balise.focus;
+            border-radius: Balise.rayon-petit;
+            clip: true;
+            champ := Champ {
+                x: 8px;
+                width: parent.width - 16px;
+                height: parent.height;
+                text <=> root.saisie;
+                accessible-label: "Nouveau nom : " + root.ligne.libelle;
+                accessible-item-index: Lignes.lu(root.rang, root.geste);
+                init => {
+                    self.focus();
+                    self.select-all();
+                }
+                key-pressed(e) => {
+                    if e.text == Key.Return || e.text == Key.Escape || e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.UpArrow || e.text == Key.DownArrow {
+                        root.taper(e.text, e.modifiers.shift, e.repeat);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+        if root.ligne.change: BoutonIcone {
+            x: root.largeur - Lignes.marge - self.width;
+            y: root.dessous ? 6px : (root.height - self.height) / 2;
+            width: Lignes.commande;
+            height: Lignes.commande;
+            icone: @image-url("../../icones/lucide/undo-2.svg");
+            libelle: "Remettre d'origine : " + root.ligne.libelle;
+            accessible-item-index: Lignes.lu(root.rang, root.geste-de-remise);
+            clic => {
+                root.remettre();
+            }
+            if root.cible && root.geste == root.geste-de-remise: Anneau { }
+            Tooltip {
+                Bulle {
+                    texte: "Remettre d'origine (Suppr)";
+                }
+            }
+        }
+
+        commande := HorizontalLayout {
+            x: root.dessous ? root.x-textes : root.largeur - Lignes.marge - root.l-remise - self.width;
+            y: root.dessous ? root.height - self.height - (root.avis ? 12px : 8px) : (root.height - self.height) / 2;
+            width: self.preferred-width;
+            height: Lignes.commande;
+            spacing: root.element ? 2px : 8px;
+
+            // L'état en toutes lettres : ni la couleur ni la place du bouton ne le disent seules.
+            if root.ligne.sorte == SorteDeLigne.bascule: Text {
+                text: root.ligne.etat;
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                vertical-alignment: center;
+            }
+            if root.ligne.sorte == SorteDeLigne.bascule: VerticalLayout {
+                alignment: center;
+                Interrupteur {
+                    allume: root.ligne.allume;
+                    fige: root.ligne.fige;
+                }
+            }
+            if root.ligne.sorte == SorteDeLigne.choix && !root.ligne.en-liste: Rectangle {
+                border-width: 1px;
+                border-color: Balise.trait-net;
+                border-radius: Balise.rayon-petit;
+                HorizontalLayout {
+                    for valeur[i] in root.ligne.valeurs: Segment {
+                        libelle: valeur.libelle;
+                        choisi: i == root.ligne.choisie;
+                        fige: root.ligne.fige;
+                        accessible-label: root.ligne.libelle + " : " + valeur.libelle;
+                        accessible-item-index: i == root.ligne.choisie ? Lignes.lu(root.rang, 0) : -1;
+                        clic => {
+                            root.prendre(i);
+                        }
+                    }
+                }
+            }
+            for geste[i] in root.element ? root.ligne.gestes : []: GesteEnPicto {
+                opacity: root.regardee ? 1 : 0;
+                geste: geste;
+                de: root.ligne.libelle;
+                accessible-item-index: Lignes.lu(root.rang, i);
+                cible: root.cible && !root.ligne.nomme && root.geste == i;
+                clic => {
+                    root.faire(i);
+                }
+            }
+            if root.element && root.ligne.en-liste: Rectangle {
+                width: 6px;
+            }
+            if root.ligne.en-liste: BoutonDeListe {
+                valeur: root.ligne.valeurs[root.ligne.choisie];
+                ouverte: root.ouverte;
+                fige: root.ligne.fige;
+                accessible-label: root.element ? "Couleur : " + root.ligne.libelle : root.ligne.libelle;
+                accessible-item-index: Lignes.lu(root.rang, root.element ? root.ligne.gestes.length : 0);
+                clic => {
+                    root.ouvrir-la-liste();
+                }
+                if root.element && root.cible && root.geste == root.ligne.gestes.length: Anneau { }
+            }
+            // Dans une ligne qui est elle-même un bouton, ils viennent après elle.
+            for geste[i] in root.element ? [] : root.ligne.gestes: PetitBouton {
+                texte: geste.libelle;
+                dit: geste.libelle + " : " + root.ligne.libelle;
+                eteint: geste.refus != "";
+                accessible-description: root.tout-dit;
+                accessible-item-index: Lignes.lu(root.rang, i + (root.entiere ? 1 : 0));
+                anneau: root.cible && root.geste == i + (root.entiere ? 1 : 0);
+                clic => {
+                    root.faire(i);
+                }
+            }
+            if root.ligne.sorte == SorteDeLigne.touche && root.ligne.touche != "" && !root.ligne.en-saisie: VerticalLayout {
+                alignment: center;
+                Touche {
+                    texte: root.ligne.touche;
+                }
+            }
+            if root.ligne.sorte == SorteDeLigne.touche && (root.ligne.touche == "" || root.ligne.en-saisie): Text {
+                text: root.ligne.touche == "" ? "Aucun" : root.ligne.touche;
+                font-size: Balise.t-petit;
+                color: root.ligne.en-saisie ? Balise.texte : Balise.texte-2;
+                vertical-alignment: center;
+            }
+        }
+        // Au repos, l'élément dit qu'il a des gestes : à la place du dernier.
+        if root.element && root.ligne.gestes.length > 0 && !root.regardee: Icone {
+            x: commande.x + (root.ligne.gestes.length - 1) * (Lignes.commande + 2px) + (Lignes.commande - self.width) / 2;
+            source: @image-url("../../icones/lucide/ellipsis.svg");
+        }
+    }
+    // Celle qui n'a pas de gestes prend l'anneau tout entière.
+    if root.cible && !root.ligne.nomme && (root.entiere ? root.geste == 0 : root.ligne.gestes.length == 0 && !root.element): Anneau { }
+}
+
+// Ce qui réunit les lignes suivantes, et un bouton s'il y a quelque chose à y ajouter.
+component Titre inherits Rectangle {
+    in property <LigneDeReglage> ligne;
+    in property <int> rang;
+    in property <length> largeur;
+    in property <bool> premier;
+    in property <bool> cible;
+    in property <int> geste;
+    callback faire(int);
+
+    private property <length> haut: root.premier ? 0px : 18px;
+    private property <length> l-textes: root.largeur - 2 * Lignes.marge - (boutons.preferred-width > 0px ? boutons.preferred-width + Lignes.remise + 16px : 0px);
+
+    height: root.haut + max(28px, textes.preferred-height) + 4px;
+    textes := VerticalLayout {
+        x: Lignes.marge;
+        y: root.haut + (root.height - root.haut - 4px - self.height) / 2;
+        width: root.l-textes;
+        height: self.preferred-height;
+        spacing: 2px;
+        Text {
+            width: root.l-textes;
+            text: root.ligne.libelle;
+            font-weight: 700;
+            color: Balise.texte;
+            wrap: word-wrap;
+        }
+        if root.ligne.detail != "": Text {
+            width: root.l-textes;
+            text: root.ligne.detail;
+            font-size: Balise.t-petit;
+            color: Balise.texte-2;
+            wrap: word-wrap;
+        }
+    }
+    boutons := HorizontalLayout {
+        x: root.largeur - Lignes.marge - Lignes.remise - self.width;
+        y: root.haut + (root.height - root.haut - 4px - self.height) / 2;
+        width: self.preferred-width;
+        height: Lignes.commande;
+        for geste[i] in root.ligne.gestes: PetitBouton {
+            texte: geste.libelle;
+            dit: geste.libelle + " : " + root.ligne.libelle;
+            accessible-item-index: Lignes.lu(root.rang, i);
+            anneau: root.cible && root.geste == i;
+            clic => {
+                root.faire(i);
+            }
+        }
+    }
+}
+
+export component LigneDeLaPage inherits Rectangle {
+    in property <LigneDeReglage> ligne;
+    in property <int> rang;
+    in property <length> largeur;
+    in property <bool> etroit;
+    in property <bool> premier;
+    in property <bool> cible;
+    in property <int> geste;
+    // Combien de touches la page a reçues.
+    in property <int> frappes;
+    in property <bool> ouverte;
+    in-out property <string> saisie;
+    callback choisir();
+    callback prendre(int);
+    callback faire(int);
+    callback remettre();
+    callback ouvrir-la-liste();
+    callback taper(string, bool, bool);
+    // Le clavier arrive, ou agit : la ligne se montre en entier.
+    callback vise();
+    // Sa liste s'ouvre : où est ce qui l'ouvre, dans la fenêtre.
+    callback placer(Point);
+
+    private property <int> appel: root.cible ? root.frappes + 1 : 0;
+    changed appel => {
+        if root.cible {
+            root.vise();
+        }
+    }
+    changed ouverte => {
+        if root.ouverte {
+            root.placer({ x: root.absolute-position.x + root.largeur - Lignes.marge - Lignes.remise, y: root.absolute-position.y + root.height / 2 });
+        }
+    }
+    height: contenu.preferred-height;
+    contenu := VerticalLayout {
+        if root.ligne.sorte == SorteDeLigne.titre: Titre {
+            ligne: root.ligne;
+            rang: root.rang;
+            largeur: root.largeur;
+            premier: root.premier;
+            cible: root.cible;
+            geste: root.geste;
+            faire(i) => {
+                root.faire(i);
+            }
+        }
+        if root.ligne.sorte == SorteDeLigne.propos: HorizontalLayout {
+            padding-left: Lignes.marge;
+            padding-right: Lignes.marge;
+            padding-bottom: 12px;
+            Text {
+                text: root.ligne.libelle;
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                wrap: word-wrap;
+            }
+        }
+        if root.ligne.sorte == SorteDeLigne.slint: HorizontalLayout {
+            alignment: start;
+            // Avec sa marge de 12 px, son dessin commence là où commencent les textes.
+            padding-left: Lignes.marge + 20px;
+            AboutSlint {
+                width: 128px;
+                height: self.min-height;
+            }
+        }
+        if root.ligne.sorte != SorteDeLigne.titre && root.ligne.sorte != SorteDeLigne.propos && root.ligne.sorte != SorteDeLigne.slint: VerticalLayout {
+            padding-top: root.ligne.sorte == SorteDeLigne.avis && !root.premier ? 14px : 0px;
+            padding-bottom: root.ligne.sorte == SorteDeLigne.avis ? 14px : 0px;
+            Reglage {
+                ligne: root.ligne;
+                rang: root.rang;
+                largeur: root.largeur;
+                etroit: root.etroit;
+                cible: root.cible;
+                geste: root.geste;
+                ouverte: root.ouverte;
+                saisie <=> root.saisie;
+                choisir => {
+                    root.choisir();
+                }
+                prendre(i) => {
+                    root.prendre(i);
+                }
+                faire(i) => {
+                    root.faire(i);
+                }
+                remettre => {
+                    root.remettre();
+                }
+                ouvrir-la-liste => {
+                    root.ouvrir-la-liste();
+                }
+                taper(texte, maj, repetee) => {
+                    root.taper(texte, maj, repetee);
+                }
+            }
+        }
+    }
+}
+
+// La liste ouverte des valeurs d'une ligne. Elle a le clavier, et laisse ses touches à la page.
+export component ListeDeValeurs inherits FondDeMenu {
+    in property <string> nom;
+    in property <[ValeurDeReglage]> valeurs;
+    in property <int> choisie;
+    // La ligne du clavier.
+    in property <int> curseur;
+    in property <length> hauteur-max;
+    callback prendre(int);
+
+    private property <length> pas: 28px;
+
+    width: Lignes.l-liste;
+    height: min(root.hauteur-max, root.valeurs.length * root.pas + 2 * root.marge);
+    accessible-role: list;
+    accessible-label: root.nom;
+    accessible-item-count: root.valeurs.length;
+    accessible-delegate-focus: root.curseur;
+
+    function suivre() {
+        vue.content-y = max(-root.curseur * root.pas, min(vue.content-y, vue.height - (root.curseur + 1) * root.pas));
+    }
+    init => {
+        root.suivre();
+        clavier.focus();
+    }
+    changed curseur => {
+        root.suivre();
+    }
+
+    clavier := FocusScope {
+        width: 0px;
+        height: 0px;
+        focus-on-click: false;
+    }
+    vue := Flickable {
+        x: root.marge;
+        y: root.marge;
+        width: root.width - 2 * root.marge;
+        height: root.height - 2 * root.marge;
+        content-width: self.width;
+        content-height: root.valeurs.length * root.pas;
+        for valeur[i] in root.valeurs: Rectangle {
+            y: i * root.pas;
+            width: vue.width;
+            height: root.pas;
+            border-radius: Balise.rayon-petit;
+            background: souris.pressed ? Balise.appui : souris.has-hover || i == root.curseur ? Balise.survol : transparent;
+            accessible-role: list-item;
+            accessible-label: valeur.libelle;
+            accessible-item-index: i;
+            accessible-item-selectable: true;
+            accessible-item-selected: i == root.choisie;
+            accessible-action-default => {
+                root.prendre(i);
+            }
+            if valeur.couleur != "": Pastille {
+                x: 8px;
+                couleur: valeur.couleur;
+            }
+            Text {
+                x: valeur.couleur != "" ? 28px : 8px;
+                width: parent.width - self.x - 28px;
+                height: parent.height;
+                text: valeur.libelle;
+                color: Balise.texte;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            if i == root.choisie: Icone {
+                x: parent.width - 24px;
+                source: @image-url("../../icones/lucide/check.svg");
+                colorize: Balise.texte;
+            }
+            souris := TouchArea {
+                clicked => {
+                    root.prendre(i);
+                }
+            }
+        }
+    }
+}

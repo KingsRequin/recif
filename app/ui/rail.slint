@@ -1,0 +1,26 @@
+// La barre latérale repliée en rail d'icônes (maquette : `@container cote (max-width: 120px)`) : la
+// lettre d'un disque et le trait entre deux sections. Son infobulle, qui remplace les libellés cachés,
+// est une `BulleDUnRang` (`icone.slint`).
+
+import { Balise } from "theme.slint";
+
+// La lettre d'un disque, sur 18 px au-dessus de sa jauge.
+export component LettreDuRail inherits Text {
+    y: 5px;
+    height: 18px;
+    font-weight: 700;
+    color: Balise.texte;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+// Ce qui sépare deux sections : un trait, puis les 6 px du haut de la seconde.
+export component TraitDuRail inherits Rectangle {
+    height: 7px;
+
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

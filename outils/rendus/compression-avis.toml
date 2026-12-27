@@ -1,0 +1,12 @@
+# La fin d'une compression que Récif ne saura pas extraire : le plus long des avis.
+# Rendu par `just rendu compression-avis` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "trop_grande" },
+  { choisir = "Photos" },
+  { action = "compresser" },
+  { attendre = 300 },
+]

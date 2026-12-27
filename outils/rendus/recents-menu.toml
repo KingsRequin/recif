@@ -1,0 +1,11 @@
+# Le clic droit sur un fichier des Récents : « Retirer des Récents » porte une croix, et « Plus d'options » n'y est pas.
+# Rendu par `just rendu recents-menu` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "C:/Vacances/Bretagne/", minutes = 11 },
+]
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]
+gestes = [{ clic = [330.0, 202.0], bouton = "droit" }, { attendre = 300 }]

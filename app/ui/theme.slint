@@ -1,0 +1,213 @@
+// Le thème Balise : seul endroit où une couleur s'écrit en dur.
+//
+// Chaque texte atteint Lc 75 sur son fond, et chaque pictogramme seul Lc 60, mesurés avec outils/apca.py.
+
+// La famille d'un élément : mêmes valeurs que `recif_core::famille::Famille`.
+export enum Famille { dossier, image, video, son, document, code, archive, executable, jeu, modele3d, autre }
+
+export global Balise {
+    // Le thème suivi : sombre, ou clair.
+    in property <bool> sombre: true;
+    // Windows anime ses fenêtres ; sinon, rien ne glisse ici non plus : les durées sont nulles.
+    in property <bool> anime: true;
+    // Le thème vient de changer : rien ne se fond le temps qu'il prenne partout.
+    in property <bool> fige: false;
+
+    // ---- Les deux noirs (le papier et l'enveloppe en clair) ----
+    // Liste, aperçu, champ d'adresse : l'écran noir des touches du pad.
+    out property <color> ecran: sombre ? #101113 : #FFFFFF;
+    // Fenêtre, barre latérale, onglets, barres : le boîtier autour des touches.
+    out property <color> boitier: sombre ? #16171A : #F1F2F4;
+
+    // ---- États de surface : des voiles neutres, jamais de couleur ----
+    out property <color> survol: sombre ? #FFFFFF0E : #00000011;
+    // Bouton enfoncé ; choix en cours d'une rangée de choix.
+    out property <color> appui: sombre ? #FFFFFF14 : #00000018;
+    out property <color> selection: sombre ? #282B31 : #E3E6EA;
+    out property <color> selection-trait: sombre ? #C6CCD4 : #5A616B;
+    // Sélection du panneau inactif.
+    out property <color> selection-repos: sombre ? #22252A : #F4F5F6;
+    // Texte choisi dans un champ.
+    out property <color> selection-texte: sombre ? #3B4048 : #CDD3DB;
+    out property <color> menu: sombre ? #1A1C1F : #FFFFFF;
+    // La seule ombre : sous les menus flottants.
+    out property <color> ombre-menu: sombre ? #00000099 : #00000033;
+
+    // ---- Traits fins ----
+    out property <color> trait: sombre ? #26292E : #DADDE2;
+    // Contours de ce qu'on peut presser : boutons, touches de raccourci, champ.
+    out property <color> trait-net: sombre ? #33373D : #C9CDD3;
+    out property <color> cadre-actif: sombre ? #7A828D : #ACB1B8;
+    // Anneau du focus clavier : 2 px, le seul trait épais de la fenêtre.
+    out property <color> focus: sombre ? #E8ECF2 : #1B1D21;
+    out property <color> defile: sombre ? #525962 : #D9DCE0;
+
+    // ---- Texte, toujours neutre ----
+    out property <color> texte: sombre ? #E1E5EA : #1B1D21;
+    out property <color> texte-2: sombre ? #CFD4DA : #353A42;
+
+    // Le texte d'un geste éteint qui est déjà en `texte-2` allumé : à Lc 60 au moins, et son infobulle dit pourquoi. Ce qui
+    // est allumé en `texte` s'éteint en `texte-2`.
+    out property <color> texte-eteint: sombre ? #B4BAC2 : #666D78;
+
+    // ---- Pictogrammes neutres ----
+    out property <color> icone: sombre ? #BCC2CA : #5A616B;
+    // Bouton désactivé : éteint, comme une touche du pad.
+    out property <color> icone-eteinte: sombre ? #5A616B : #C6CAD0;
+
+    // ---- Voyants et jauges ----
+    out property <color> voyant: sombre ? #E8ECF2 : #1B1D21;
+    out property <color> voyant-eteint: sombre ? #454A52 : #C4C8CE;
+    // Le dedans d'une jauge : chaque remplissage y garde Lc 60.
+    out property <color> jauge-fond: sombre ? #26292F : #FFFFFF;
+    // Le bord de 1 px d'une jauge : sa piste à Lc 33 au moins sur le boîtier, le survol et
+    // l'appui (le dedans, lui, s'y perd).
+    out property <color> jauge-trait: sombre ? #7E8691 : #8E949D;
+    // La piste de la barre de lecture : à Lc 30 au moins sur le boîtier et l'écran, et la part lue à
+    // Lc 27 au moins sur elle (R498).
+    out property <color> piste-lecture: sombre ? #7E8691 : #B4B9C0;
+    // Pictogramme posé sur une tuile pleine (aller sur une page).
+    out property <color> encre: sombre ? #0B0C0E : #FFFFFF;
+
+    // ---- La charte : une couleur par famille, à Lc 60 au moins sur chaque fond, survolé compris, et à 0,077 au moins
+    // (OKLab) de chaque autre ; sur un fond plus marqué, `vive` (`app/tests/rendu/contraste/palette.rs`) ----
+    out property <color> c-voix: sombre ? #98BAFF : #4B66A5;
+    out property <color> c-musique: sombre ? #FF9CC6 : #9F4976;
+    out property <color> c-sons: sombre ? #FFB020 : #7F4F00;
+    out property <color> c-applis: sombre ? #22D3C5 : #017367;
+    out property <color> c-mixage: sombre ? #47D180 : #007632;
+    out property <color> c-systeme: sombre ? #B0BAC9 : #616876;
+    out property <color> c-jeux: sombre ? #D3A7FF : #7C55A6;
+    out property <color> c-lumiere: sombre ? #E2DC5E : #6C6A00;
+    out property <color> c-ciel: sombre ? #3FC8EE : #005D78;
+    out property <color> c-anis: sombre ? #ACC832 : #435800;
+    // La matière d'un modèle 3D dans l'aperçu : l'anis, sans la clarté qu'un pictogramme de 16 px demande en clair, où son
+    // relief se perdait dans l'ombre.
+    out property <color> modele-3d: sombre ? #ACC832 : #6D8103;
+    out property <color> c-neutre: sombre ? #E3E7EC : #454A52;
+    out property <color> c-rouge: sombre ? #FFA185 : #A34D33;
+
+    // ---- Le code de l'aperçu, sur `ecran` seulement, à Lc 75 au moins (dessin C du plan 3) ----
+    out property <color> code-mot-cle: sombre ? #AED1FF : #4D6BAA;
+    out property <color> code-chaine: sombre ? #5FE693 : #007C3E;
+    out property <color> code-nombre: sombre ? #FFC43F : #966100;
+    out property <color> code-type: sombre ? #40E4D5 : #007971;
+    out property <color> code-fonction: sombre ? #58DCFF : #007593;
+    out property <color> code-constante: sombre ? #EBBEFF : #835AAB;
+    out property <color> code-attribut: sombre ? #FFB7E2 : #A74E77;
+    out property <color> code-commentaire: sombre ? #C5CFDE : #646D7B;
+    // Un lien d'un Markdown.
+    out property <color> lien: code-fonction;
+
+    // ---- Danger et fenêtre ----
+    // Fond de Supprimer survolé ou enfoncé.
+    out property <color> danger-fond: sombre ? #2A1618 : #FCECE9;
+    // Bouton Fermer de la fenêtre survolé, rouge comme celui de Windows dans les deux thèmes.
+    out property <color> fermer-fond: #C42B1C;
+    out property <color> fermer-icone: #FFFFFF;
+
+    // ---- Mesures (balise-fragment.html) ----
+    // Hauteur de la bande de titre : rangée d'onglets, haut de la barre latérale.
+    out property <length> h-titre: 40px;
+    // Hauteur de la barre d'adresse, son trait du bas compris.
+    out property <length> h-adr: 46px;
+    // Écart entre les colonnes et sous les cartes.
+    out property <length> gap: 8px;
+    // Rayon des cartes, menus, champs et boutons-icônes.
+    out property <length> rayon: 6px;
+    // Rayon des petits boutons : segments du chemin, croix d'onglet, lignes de menu, touches.
+    out property <length> rayon-petit: 4px;
+    // Tailles du texte (balise-notes, « Typographie ») : 13 px de base, 12 px pour le
+    // secondaire (touches de raccourci, compteurs).
+    out property <length> t: 13px;
+    out property <length> t-petit: 12px;
+    // Le nom en tête de l'aperçu (dessin A du plan 3).
+    out property <length> t-moyen: 15px;
+    // Sa ligne d'origine à deux panneaux, son trait du bas compris (`LIGNE_D_ORIGINE` de
+    // `place.rs`).
+    out property <length> h-origine: 32px;
+    // Le pied de l'aperçu (Ouvrir, En grand), son trait du haut compris.
+    out property <length> h-pied: 40px;
+    // Le code et les textes de l'aperçu (R270) : une chasse fixe de 1200 / 2048 de la taille,
+    // celle de tous les signes de Cascadia Mono.
+    out property <string> police-code: "Cascadia Mono";
+    // Celle de tout le reste.
+    out property <string> police: "KingsRequin";
+    // La chasse de ses chiffres, tous égaux, à la taille `t` (505 / 1000 em).
+    out property <length> chasse-chiffre: 0.505 * t;
+    out property <length> t-code: 13px;
+    out property <length> chasse-code: t-code * 1200 / 2048;
+    out property <length> h-code: 20px;
+    // Une ligne des infos de l'aperçu, sur une seule ligne de texte à 13 px (18,5 px de haut
+    // dans KingsRequin) : leur hauteur est connue du Rust, qui place l'aperçu (R328).
+    out property <length> h-info: 19px;
+    // Fonds et cadres qui changent en réponse à un geste.
+    out property <duration> duree-fond: anime && !fige ? 120ms : 0ms;
+    // Les pictogrammes d'un panneau qui s'éteint ou se rallume.
+    out property <duration> duree-picto: anime && !fige ? 150ms : 0ms;
+
+    // La couleur entre `allumee` (`part` 0) et `eteinte` (1).
+    public pure function eteindre(allumee: color, eteinte: color, part: float) -> color {
+        return part <= 0 ? allumee : part >= 1 ? eteinte : eteinte.mix(allumee, part);
+    }
+
+    // Une couleur de famille sur un voile appuyé, ou sur deux voiles : un cinquième de celle du texte lui rend Lc 60.
+    public pure function vive(couleur: color) -> color {
+        return couleur.mix(texte, 0.8);
+    }
+
+    // La couleur de l'étiquette de ce numéro (`recif_core::etiquettes::Couleur`) ; transparente sans étiquette.
+    public pure function d-etiquette(numero: int) -> color {
+        return numero == 1 ? root.c-rouge
+            : numero == 2 ? root.c-sons
+            : numero == 3 ? root.c-lumiere
+            : numero == 4 ? root.c-mixage
+            : numero == 5 ? root.c-applis
+            : numero == 6 ? root.c-voix
+            : numero == 7 ? root.c-jeux
+            : numero == 8 ? root.c-musique
+            : transparent;
+    }
+
+    // La couleur d'une page, par le nom qu'en retient `pages.json` (`recif_core::pages::Couleur`).
+    public pure function de-page(nom: string) -> color {
+        return nom == "voix" ? root.c-voix
+            : nom == "musique" ? root.c-musique
+            : nom == "sons" ? root.c-sons
+            : nom == "applis" ? root.c-applis
+            : nom == "mixage" ? root.c-mixage
+            : nom == "systeme" ? root.c-systeme
+            : nom == "jeux" ? root.c-jeux
+            : nom == "lumiere" ? root.c-lumiere
+            : nom == "anis" ? root.c-anis
+            : root.c-ciel;
+    }
+
+    // La couleur d'un morceau de code, par son rôle (`recif_apercu::texte::Role`, même ordre).
+    public pure function code(role: int) -> color {
+        return role == 1 ? code-mot-cle
+            : role == 2 ? code-chaine
+            : role == 3 ? code-nombre
+            : role == 4 ? code-type
+            : role == 5 ? code-fonction
+            : role == 6 ? code-constante
+            : role == 7 ? code-attribut
+            : role == 8 ? code-commentaire
+            : texte;
+    }
+
+    // La couleur d'une famille.
+    public pure function couleur(f: Famille) -> color {
+        return f == Famille.dossier ? root.c-neutre
+             : f == Famille.image ? root.c-lumiere
+             : f == Famille.video ? root.c-musique
+             : f == Famille.son ? root.c-sons
+             : f == Famille.document ? root.c-voix
+             : f == Famille.code ? root.c-mixage
+             : f == Famille.archive ? root.c-ciel
+             : f == Famille.executable ? root.c-applis
+             : f == Famille.jeu ? root.c-jeux
+             : f == Famille.modele3d ? root.c-anis
+             : root.c-systeme;
+    }
+}

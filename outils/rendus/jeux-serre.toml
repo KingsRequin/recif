@@ -1,0 +1,17 @@
+# La page Jeux serrée par l'aperçu : son en-tête ne garde que le nombre de jeux masqués et le « + ».
+# L'infobulle de « + » dit ce qu'il fait.
+# Rendu par `just rendu jeux-serre` (format : app/src/rendu/scenario.rs).
+largeur = 860
+hauteur = 600
+fichiers = ["Jeux/Le phare/", "Jeux/Les cimes/", "Jeux/Orbite/"]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+]
+jeux_trouves = [
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png" },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", masque = true },
+]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ survol = [518.0, 103.0] }, { attendre = 900 }]

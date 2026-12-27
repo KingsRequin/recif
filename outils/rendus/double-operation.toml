@@ -1,0 +1,28 @@
+# Une copie en cours dans un panneau de 581 px : sa ligne tient dans la barre de l'actif, celle
+# d'en face ne la montre pas.
+# Rendu par `just rendu double-operation` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { choisir = "notes.txt" },
+  { touche = "F10" },
+  { operation = "Copie de 1 240 éléments", genre = "copie", part = 0.45, autres = 2 },
+]

@@ -1,0 +1,24 @@
+# Un clic sur « Redémarrer Récif » qui n'a rien changé : « À propos » dit pourquoi.
+# Rendu par `just rendu a-propos-reponse` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+]
+apercu = false
+mise_a_jour = { etat = "prete", minutes = 12, reponse = "La version 0.9.0 n'a pas pu s'installer : un autre programme, un antivirus peut-être, la bloque. Redémarre le PC si ça continue. Récif réessaiera" }
+licences = "# Licences tierces"
+gestes = [
+  { touche = ",", ctrl = true },
+  { clic = [382.0, 386.0] },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+]

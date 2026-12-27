@@ -1,0 +1,12 @@
+# Une photo en portrait (R266) : stockée en 1200 × 800 avec l'orientation EXIF 6, elle se montre
+# debout (800 × 1200), ses quarts à leur place vue : bleu en haut à gauche, rouge en haut à
+# droite, blanc en bas à gauche, vert en bas à droite ; ses dimensions telles qu'on la voit.
+# Rendu par `just rendu apercu-portrait` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "carte postale.jpg" }]

@@ -1,0 +1,219 @@
+// Renommer un favori : le nom que montre la barre latérale, jamais celui du dossier. Un voile sur toute la fenêtre
+// mange les clics ; il ne ferme rien, un nom commencé se perdrait.
+//
+// Tab et Maj+Tab passent du nom aux boutons ; Entrée valide, sauf sur « Annuler » ; Échap renonce.
+
+import { Balise } from "theme.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { TexteCite } from "citation.slint";
+import { Icone } from "icone.slint";
+import { Champ } from "recherche.slint";
+import { Rect } from "zones.slint";
+
+// Ce que la boîte montre et ce qu'on y écrit (`liaison::menus::favoris`).
+export global NomDuFavori {
+    // Les formes du chemin de son dossier, de la plus courte à la plus longue.
+    in property <[string]> dossier;
+    in-out property <string> nom;
+    // Ce qui ne va pas dans le nom ; il part à la frappe suivante.
+    in-out property <string> erreur;
+    callback valider();
+}
+
+export component BoiteFavori inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Où est le clavier : 0 le nom, 1 « Annuler », 2 « Renommer ».
+    private property <int> zone;
+
+    background: Balise.ombre-menu;
+
+    function aller(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            champ.focus();
+            champ.select-all();
+        } else {
+            clavier.focus();
+        }
+    }
+    // Un nom refusé reprend le clavier, s'il l'avait quitté.
+    function valider() {
+        NomDuFavori.valider();
+        if NomDuFavori.erreur != "" && root.zone != 0 {
+            root.aller(0);
+        }
+    }
+
+    init => {
+        root.aller(0);
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: 420px;
+        height: colonne.preferred-height;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: titre.text;
+
+        colonne := VerticalLayout {
+            padding: 20px;
+            titre := Text {
+                text: "Renommer le favori";
+                font-size: 15px;
+                font-weight: 700;
+                color: Balise.texte;
+            }
+            Rectangle {
+                height: 6px;
+            }
+            Rectangle {
+                height: 18px;
+                TexteCite {
+                    width: parent.width;
+                    height: parent.height;
+                    abreges: NomDuFavori.dossier;
+                    petit: true;
+                    jusqu-a-l-ellipse: true;
+                }
+            }
+            Rectangle {
+                height: 12px;
+            }
+            Rectangle {
+                height: 34px;
+                background: Balise.ecran;
+                border-width: 1px;
+                border-color: champ.has-focus ? Balise.focus : Balise.trait-net;
+                border-radius: Balise.rayon-petit;
+
+                // Le nom plus long que le champ y défile, son curseur toujours visible.
+                Rectangle {
+                    x: 9px;
+                    width: parent.width - 18px;
+                    clip: true;
+
+                    champ := Champ {
+                        width: 100%;
+                        height: 100%;
+                        text <=> NomDuFavori.nom;
+                        accessible-label: "Nom du favori";
+                        edited => {
+                            NomDuFavori.erreur = "";
+                        }
+                        changed has-focus => {
+                            if self.has-focus {
+                                root.zone = 0;
+                            }
+                        }
+                        key-pressed(e) => {
+                            if e.text == Key.Escape {
+                                root.renoncer();
+                                return accept;
+                            }
+                            if e.text == Key.Return {
+                                // Tenue depuis le menu qui a ouvert la boîte, elle ne valide pas.
+                                if !e.repeat {
+                                    root.valider();
+                                }
+                                return accept;
+                            }
+                            if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+                                root.aller(2);
+                                return accept;
+                            }
+                            if e.text == Key.Tab {
+                                root.aller(1);
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+                }
+            }
+            // Toujours une ligne : rien ne bouge quand un nom est refusé.
+            HorizontalLayout {
+                height: 24px;
+                spacing: 6px;
+                if NomDuFavori.erreur != "": VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        width: 14px;
+                        height: 14px;
+                        source: @image-url("../icones/lucide/circle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                Text {
+                    text: NomDuFavori.erreur != "" ? NomDuFavori.erreur : "Seul ce nom change dans Récif : le dossier garde le sien.";
+                    font-size: Balise.t-petit;
+                    color: NomDuFavori.erreur != "" ? Balise.texte : Balise.texte-2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+            }
+            Rectangle {
+                height: 14px;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                BoutonBoite {
+                    libelle: "Annuler";
+                    cible: root.zone == 1;
+                    clic => {
+                        root.renoncer();
+                    }
+                }
+                BoutonBoite {
+                    libelle: "Renommer";
+                    cible: root.zone == 2;
+                    clic => {
+                        root.valider();
+                    }
+                }
+            }
+        }
+    }
+
+    // Le clavier des boutons : aucune touche ne passe à la fenêtre derrière la boîte. Un clic ne le lui donne pas de
+    // lui-même : il le prendrait au champ.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.renoncer();
+            } else if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+                root.aller(root.zone - 1);
+            } else if e.text == Key.Tab {
+                root.aller(root.zone == 2 ? 0 : 2);
+            } else if e.text == Key.LeftArrow || e.text == Key.RightArrow {
+                root.zone = 3 - root.zone;
+            } else if (e.text == Key.Return || e.text == Key.Space) && !e.repeat {
+                if root.zone == 1 {
+                    root.renoncer();
+                } else {
+                    root.valider();
+                }
+            }
+            accept
+        }
+    }
+}

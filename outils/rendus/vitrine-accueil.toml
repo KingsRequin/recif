@@ -1,0 +1,37 @@
+# La fenêtre ordinaire : la liste en Détails, et une photo dans l'aperçu. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-accueil sombre` (format : app/src/rendu/scenario.rs).
+montre = 'C:\'
+largeur = 1600
+hauteur = 800
+theme = "sombre"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+fichiers = [
+  "Vacances/Affiches/", "Vacances/Affiches/brouillon.txt:900", "Vacances/Affiches/essai 1.txt:900",
+  "Vacances/Randonnées/", "Vacances/Randonnées/itinéraire.txt:1400",
+  "Vacances/Recettes/", "Vacances/Recettes/tarte aux prunes.txt:1100", "Vacances/Recettes/soupe.txt:800", "Vacances/Recettes/pain.txt:950",
+  "Vacances/budget du voyage.xlsx:24576@-86400",
+  "Vacances/carnet de route.docx:58200@-3600",
+  "Vacances/enregistrement du port.wav:10485760@-172800",
+  "Vacances/liste des oiseaux.csv:4300@-259200",
+]
+medias = [
+  { nom = "Vacances/affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "Vacances/calculs.rs", source = "medias/main.rs" },
+  { nom = "Vacances/coucher de soleil.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "Vacances/plan de la cabane.pdf", source = "medias/bilan.pdf" },
+  { nom = "Vacances/sauvegarde.zip", source = "medias/sauvegarde.zip" },
+  { nom = "Vacances/vase.obj", source = "medias/vase.obj" },
+]
+gestes = [{ choisir = "coucher de soleil.jpg" }]
+session = [{ rangees = [{ onglets = ["Vacances"], actif = 0 }] }]

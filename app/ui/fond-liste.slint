@@ -1,0 +1,91 @@
+// Le fond d'une liste, sous ses éléments (`liste.slint`) : un appui y prend le panneau, le bouton gauche
+// y tire un rectangle de sélection, ou vide le choix d'un clic (R835) ; le clic droit y ouvre le menu du
+// fond, au relâché comme sur un élément, au point de son appui.
+
+import { EtapeUi, TirageUi } from "trace.slint";
+
+export component FondListe inherits TouchArea {
+    // Un nom s'édite dans la liste : la molette n'y fait rien (R151).
+    in property <bool> edition;
+    // Voir `prise.slint`.
+    in property <length> seuil-glisser;
+    callback tenir(bool);
+    callback rectangle(TirageUi);
+    // Le menu, au point (x, y) de la fenêtre, avec Maj.
+    callback menu(length, length, bool);
+    // Ctrl+molette, de cette hauteur : la taille des miniatures.
+    callback molette-taille(length);
+
+    // L'appui en cours, comme dans `prise.slint` : son bouton, son point et ses touches, et s'il tire un
+    // rectangle.
+    private property <int> tenu;
+    private property <length> appui-x;
+    private property <length> appui-y;
+    private property <bool> appui-ctrl;
+    private property <bool> appui-maj;
+    private property <bool> tire;
+
+    function dire(etape: EtapeUi, x: length, y: length) {
+        root.rectangle({
+            etape: etape,
+            x: root.absolute-position.x + x,
+            y: root.absolute-position.y + y,
+            ctrl: root.appui-ctrl,
+            maj: root.appui-maj,
+        });
+    }
+
+    pointer-event(e) => {
+        if e.kind == PointerEventKind.down {
+            // Un autre bouton pressé pendant le geste le finit, et ne fait rien d'autre.
+            if root.tire {
+                root.tire = false;
+                root.tenu = 0;
+                root.dire(EtapeUi.fin, root.mouse-x, root.mouse-y);
+                return;
+            }
+            root.tenir(true);
+            root.tenu = e.button == PointerEventButton.left ? 1 : e.button == PointerEventButton.right ? 2 : 0;
+            root.appui-x = root.mouse-x;
+            root.appui-y = root.mouse-y;
+            root.appui-ctrl = e.modifiers.control;
+            root.appui-maj = e.modifiers.shift;
+            root.dire(EtapeUi.appui, root.mouse-x, root.mouse-y);
+        } else if e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel {
+            if root.tire {
+                root.dire(EtapeUi.fin, root.mouse-x, root.mouse-y);
+            } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && root.tenu == 1 {
+                root.dire(EtapeUi.clic, root.mouse-x, root.mouse-y);
+            } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.right && root.tenu == 2 {
+                root.menu(root.absolute-position.x + root.appui-x, root.absolute-position.y + root.appui-y, e.modifiers.shift);
+            }
+            root.tenu = 0;
+            root.tire = false;
+            root.tenir(false);
+        }
+    }
+    moved => {
+        if root.tenu == 1 && !root.tire && (abs(root.mouse-x - root.appui-x) > root.seuil-glisser || abs(root.mouse-y - root.appui-y) > root.seuil-glisser) {
+            root.tire = true;
+            root.dire(EtapeUi.depart, root.appui-x, root.appui-y);
+        }
+        if root.tire {
+            root.dire(EtapeUi.suite, root.mouse-x, root.mouse-y);
+        }
+    }
+    // Comme sur un élément (`prise.slint`).
+    scroll-event(e) => {
+        if root.tire {
+            root.rectangle({ etape: EtapeUi.molette, y: e.delta-y });
+            return accept;
+        }
+        if root.edition {
+            return accept;
+        }
+        if e.modifiers.control {
+            root.molette-taille(e.delta-y);
+            return accept;
+        }
+        reject
+    }
+}

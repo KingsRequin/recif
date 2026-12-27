@@ -1,0 +1,207 @@
+// Le menu du chemin (maquette : `.ep-menu`) : les sous-dossiers d'un segment, ou les segments
+// repliés derrière « … ». Le seul élément qui flotte, donc le seul à porter une ombre. Ses lignes
+// passent par une `ListView` : d'un dossier aux milliers de sous-dossiers, seules les lignes
+// visibles existent.
+
+import { ListView } from "std-widgets.slint";
+import { Balise, Famille } from "theme.slint";
+import { Icone } from "icone.slint";
+import { IconeDeRacine, SigneUi } from "pictos.slint";
+
+// Une ligne du menu du chemin.
+export struct LigneMenu {
+    nom: string,
+    // Le dossier qui suit dans le chemin, marqué comme la sélection.
+    ici: bool,
+    // Une racine (dans le menu « … ») : pictogramme du disque, à la couleur de son rôle, ou celui de l'hôte.
+    disque: bool,
+    signe: SigneUi,
+    famille: Famille,
+}
+
+export component MenuChemin inherits Rectangle {
+    in property <[LigneMenu]> lignes;
+    // Les noms les plus longs : le menu prend la largeur du plus large (les lignes hors de la
+    // vue n'existent pas, elles ne se mesurent donc pas).
+    in property <[string]> noms-larges;
+    // Ce qui remplace les lignes : « Lecture… », une erreur, « Aucun sous-dossier ».
+    in property <string> message;
+    // La ligne marquée « ici » (-1 : aucune) : le menu s'ouvre centré sur elle.
+    in property <int> ici: -1;
+    // La place jusqu'au bord droit et jusqu'au bas de la fenêtre.
+    in property <length> largeur-max;
+    in property <length> hauteur-max;
+    callback choisir(int);
+    callback fermer();
+
+    private property <length> h-ligne: 30px;
+    // Marge intérieure : celle de la maquette (6 px) et la bordure.
+    private property <length> marge: 7px;
+    // La ligne du curseur clavier.
+    private property <int> curseur: root.ici;
+    private property <length> contenu: root.message != "" ? root.h-ligne : root.lignes.length * root.h-ligne;
+    // Une ligne : marges 10 + 10, pictogramme 16 et son écart 10, puis le nom.
+    private property <length> l-ligne: 46px + mesure.preferred-width;
+
+    width: min(root.largeur-max, max(240px, root.l-ligne + 2 * root.marge));
+    // Au plus 420 px (maquette), et jamais au-delà du bas de la fenêtre.
+    height: min(420px, root.hauteur-max, root.contenu + 2 * root.marge);
+    background: Balise.menu;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-blur: 32px;
+    drop-shadow-color: Balise.ombre-menu;
+
+    // Centre la ligne « ici » dans la partie visible.
+    function centrer() {
+        if root.ici >= 0 {
+            liste.content-y = -max(0px, min(root.ici * root.h-ligne + root.h-ligne / 2 - liste.visible-height / 2, root.contenu - liste.visible-height));
+        }
+        root.curseur = root.ici;
+    }
+    // Fait défiler juste assez pour montrer la ligne `i`, puis y pose le curseur.
+    function aller(i: int) {
+        root.curseur = i;
+        if i * root.h-ligne < -liste.content-y {
+            liste.content-y = -i * root.h-ligne;
+        } else if (i + 1) * root.h-ligne > liste.visible-height - liste.content-y {
+            liste.content-y = liste.visible-height - (i + 1) * root.h-ligne;
+        }
+    }
+    init => {
+        clavier.focus();
+    }
+    changed ici => {
+        root.centrer();
+    }
+    // La ListView ne connaît la hauteur de ses lignes qu'à sa mise en page ; centrer avant
+    // serait défait (son Flickable revient dans ses bornes) : le menu se centre quand elle la
+    // connaît.
+    private property <length> hauteur-lignes: liste.content-height;
+    changed hauteur-lignes => {
+        root.centrer();
+    }
+
+    // Un clic sur le cadre ne traverse pas jusqu'au fond qui ferme le menu.
+    TouchArea { }
+
+    clavier := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.fermer();
+                return accept;
+            }
+            if root.lignes.length == 0 {
+                return reject;
+            }
+            if e.text == Key.DownArrow {
+                root.aller(min(root.curseur + 1, root.lignes.length - 1));
+                return accept;
+            }
+            if e.text == Key.UpArrow {
+                root.aller(max(root.curseur - 1, 0));
+                return accept;
+            }
+            if e.text == Key.Home {
+                root.aller(0);
+                return accept;
+            }
+            if e.text == Key.End {
+                root.aller(root.lignes.length - 1);
+                return accept;
+            }
+            if e.text == Key.Return && root.curseur >= 0 {
+                root.choisir(root.curseur);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // Mesure les noms les plus longs, à la police des lignes.
+    mesure := VerticalLayout {
+        visible: false;
+        for nom in root.noms-larges: Text {
+            text: nom;
+        }
+    }
+
+    if root.message != "": Text {
+        x: root.marge + 10px;
+        y: root.marge;
+        width: parent.width - 2 * root.marge - 20px;
+        height: root.h-ligne;
+        text: root.message;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    liste := ListView {
+        x: root.marge;
+        y: root.marge;
+        width: parent.width - 2 * root.marge;
+        height: parent.height - 2 * root.marge;
+        visible: root.message == "";
+        // La barre de défilement est celle de la maquette, dessinée ci-dessous.
+        vertical-scrollbar-policy: always-off;
+        horizontal-scrollbar-policy: always-off;
+
+        for ligne[i] in root.lignes: Rectangle {
+            height: root.h-ligne;
+            border-radius: Balise.rayon-petit;
+            background: ligne.ici ? Balise.selection : souris.has-hover || i == root.curseur ? Balise.survol : transparent;
+            border-width: ligne.ici ? 1px : 0px;
+            border-color: Balise.selection-trait;
+            accessible-role: button;
+            accessible-label: ligne.nom;
+            accessible-action-default => {
+                root.choisir(i);
+            }
+
+            souris := TouchArea {
+                clicked => {
+                    root.choisir(i);
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    if ligne.disque: IconeDeRacine {
+                        signe: ligne.signe;
+                        famille: ligne.famille;
+                    }
+                    if !ligne.disque: Icone {
+                        source: @image-url("../icones/lucide/folder.svg");
+                        colorize: Balise.couleur(Famille.dossier);
+                    }
+                }
+                Text {
+                    text: ligne.nom;
+                    color: Balise.texte;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                }
+            }
+        }
+    }
+
+    // La barre de défilement fine de la maquette (`scrollbar-width: thin`), quand tout ne tient
+    // pas.
+    if root.message == "" && root.contenu > liste.visible-height: Rectangle {
+        x: root.width - 5px;
+        width: 3px;
+        height: max(24px, liste.visible-height * liste.visible-height / root.contenu);
+        y: root.marge + (liste.visible-height - self.height) * (-liste.content-y / (root.contenu - liste.visible-height));
+        border-radius: 1.5px;
+        background: Balise.defile;
+    }
+}

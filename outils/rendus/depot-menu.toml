@@ -1,0 +1,21 @@
+# Un glissé de fichiers d'un autre disque, déposé au bouton droit sur la ligne du dossier
+# « Photos » : le menu de Récif s'ouvre au point du dépôt (R217). « Déplacer ici », « Copier
+# ici » (en gras : l'effet du bouton gauche, une copie), un séparateur, « Annuler ».
+# Rendu par `just rendu depot-menu` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "Photos/plage.jpg:2516582",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "notes.txt:2048",
+]
+gestes = [
+  { depot_droit = [600.0, 197.0] },
+  { attendre = 300 },
+]

@@ -1,0 +1,161 @@
+// Le renommage sur place (dessin B) : le champ posé sur le nom de son élément, et la bulle de ce qui
+// ne va pas dans le nom saisi. Il couvre toute la liste, par-dessus elle, et n'y prend que le champ.
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { Rect } from "zones.slint";
+
+export component ChampRenommage inherits Rectangle {
+    // Un nom s'édite.
+    in property <bool> ouvert;
+    // La vue des éléments, dans la liste : le champ est coupé à ses bords.
+    in property <Rect> vue;
+    // La place de l'élément dans la liste, telle qu'elle est défilée ; et celle du champ dans
+    // l'élément.
+    in property <Rect> element;
+    in property <Rect> place;
+    // Le pictogramme, depuis le bord de l'élément.
+    in property <length> debut-bulle;
+    in-out property <string> texte;
+    // Ce qui ne va pas dans le nom saisi (vide : rien).
+    in property <string> erreur;
+    out property <bool> a-le-focus: champ.has-focus;
+    // Entrée (avec le texte saisi) et Échap dans le champ.
+    callback valider(string);
+    callback abandonner();
+
+    // La bulle d'erreur part à la frappe suivante, et revient à la validation suivante.
+    private property <bool> bulle-cachee;
+
+    // Ouvre le champ : il prend le focus, `debut`..`fin` choisis (en octets UTF-8).
+    public function commencer(debut: int, fin: int) {
+        root.bulle-cachee = false;
+        champ.decalage = 0px;
+        champ.focus();
+        champ.set-selection-offsets(debut, fin);
+    }
+    // Le nom saisi vient d'être refusé après un geste ailleurs : le champ reprend le focus et
+    // sa bulle se montre.
+    public function reprendre() {
+        root.bulle-cachee = false;
+        champ.focus();
+    }
+    // Le clavier revient au champ ouvert (un menu ou la boîte s'est fermé), sa bulle telle
+    // quelle.
+    public function prendre-le-clavier() {
+        champ.focus();
+    }
+
+    // Le champ suit le défilement de son élément, coupé aux bords de la vue comme lui. Rien ne fait
+    // défiler la liste pendant l'édition (ni la molette, ni la barre), et le Rust ramène
+    // l'élément dans la vue quand la taille change : Slint retirerait le focus à un champ qu'on
+    // ne voit plus (R151).
+    Rectangle {
+        x: root.vue.x;
+        y: root.vue.y;
+        width: root.vue.largeur;
+        height: root.vue.hauteur;
+        clip: true;
+
+        Rectangle {
+            visible: root.ouvert;
+            x: root.element.x - root.vue.x + root.place.x;
+            y: root.element.y - root.vue.y + root.place.y;
+            width: root.place.largeur;
+            height: root.place.hauteur;
+            background: Balise.ecran;
+            border-width: 1px;
+            border-color: Balise.focus;
+            border-radius: Balise.rayon-petit;
+
+            // Le texte plus long que le champ y défile, le curseur toujours visible (comme
+            // `LineEdit`).
+            Rectangle {
+                x: 7px;
+                width: max(1px, parent.width - 14px);
+                height: parent.height;
+                clip: true;
+
+                champ := TextInput {
+                    property <length> decalage;
+
+                    x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.decalage));
+                    width: max(parent.width - self.text-cursor-width, self.preferred-width);
+                    height: 100%;
+                    text <=> root.texte;
+                    color: Balise.texte;
+                    selection-background-color: Balise.selection-texte;
+                    selection-foreground-color: Balise.texte;
+                    vertical-alignment: center;
+                    single-line: true;
+                    accessible-label: "Nouveau nom";
+
+                    cursor-position-changed(position) => {
+                        if position.x + self.decalage < 0px {
+                            self.decalage = -position.x;
+                        } else if position.x + self.decalage > parent.width - self.text-cursor-width {
+                            self.decalage = parent.width - position.x - self.text-cursor-width;
+                        }
+                    }
+                    accepted => {
+                        root.bulle-cachee = false;
+                        root.valider(self.text);
+                    }
+                    edited => {
+                        root.bulle-cachee = true;
+                    }
+                    // Échap abandonne. Tab reste au champ : le focus ne le quitte pas sans que
+                    // le nom soit validé ou abandonné.
+                    key-pressed(e) => {
+                        if e.text == Key.Escape {
+                            root.abandonner();
+                            return accept;
+                        }
+                        if e.text == Key.Tab || e.text == Key.Backtab {
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+            }
+        }
+    }
+
+    // L'erreur du nom saisi : 4 px sous l'élément, par-dessus les suivants sans les pousser ;
+    // au-dessus de lui quand la vue n'a plus la place en bas. Elle part de son pictogramme, ou d'aussi
+    // près que sa longueur le permet.
+    if root.ouvert && root.erreur != "" && !root.bulle-cachee: Rectangle {
+        private property <length> dessous: root.element.y + root.element.hauteur + 4px;
+
+        x: max(8px, min(root.element.x + root.debut-bulle, root.width - self.preferred-width - 8px));
+        y: self.dessous + self.height <= root.vue.y + root.vue.hauteur ? self.dessous : root.element.y - 4px - self.height;
+        width: min(self.preferred-width, root.width - self.x - 8px);
+        height: 26px;
+        background: Balise.danger-fond;
+        border-width: 1px;
+        border-color: Balise.c-rouge;
+        border-radius: Balise.rayon-petit;
+
+        HorizontalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                Icone {
+                    width: 14px;
+                    height: 14px;
+                    source: @image-url("../icones/lucide/circle-alert.svg");
+                    colorize: Balise.c-rouge;
+                }
+            }
+            Text {
+                text: root.erreur;
+                font-size: Balise.t-petit;
+                color: Balise.texte;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+}

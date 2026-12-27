@@ -1,0 +1,238 @@
+// Les licences de tout ce que Récif contient, à lire. Un voile sur toute la fenêtre mange les clics. Remplie par
+// `liaison::boites::licences`, une ligne de texte par ligne : seules celles qui se voient existent.
+//
+// Le clavier fait tout, sauf ouvrir une adresse : les flèches et les pages font défiler, Tab passe d'un bouton à l'autre, Entrée
+// ou Espace le presse, Ctrl+C copie tout le texte, Échap ferme.
+
+import { ListView } from "std-widgets.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { Balise } from "theme.slint";
+import { Rect } from "zones.slint";
+
+export struct LigneDeLicence {
+    texte: string,
+    titre: bool,
+    // L'adresse qui s'y trouve entière, et combien de signes la précèdent ; vide : aucune.
+    adresse: string,
+    retrait: int,
+}
+
+export global LicencesUi {
+    in property <[LigneDeLicence]> lignes;
+    // Combien de signes tiennent sur une ligne.
+    callback couper(int);
+    // Ce qu'a donné « Copier le texte ».
+    in property <string> message;
+    callback copier();
+    callback ouvrir(string);
+}
+
+export component BoiteLicences inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Le bouton qui a le clavier : 0 « Copier le texte », 1 « Fermer ».
+    private property <int> zone: 1;
+    private property <length> marge: 20px;
+    private property <length> h-ligne: 18px;
+    private property <int> nombre: LicencesUi.lignes.length;
+    // Quatre-vingts signes, et la barre de défilement.
+    private property <length> chasse: Balise.t-petit * 1200 / 2048;
+    private property <length> largeur: min(80 * root.chasse + 2 * root.marge + 40px, root.width - 16px);
+    private property <int> colonnes: min(80, floor((vue.width - 12px) / root.chasse));
+
+    background: Balise.ombre-menu;
+
+    function defiler-a(haut: length) {
+        vue.content-y = -clamp(haut, 0px, max(0px, root.nombre * root.h-ligne - vue.height));
+    }
+
+    function presser(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            LicencesUi.copier();
+        } else {
+            root.renoncer();
+        }
+    }
+
+    // Recoupées, les lignes sont plus ou moins nombreuses : on reste au même endroit du texte.
+    private property <int> nombre-d-avant;
+    changed nombre => {
+        if root.nombre-d-avant > 0 {
+            root.defiler-a(-vue.content-y * root.nombre / root.nombre-d-avant);
+        }
+        root.nombre-d-avant = root.nombre;
+    }
+
+    init => {
+        root.nombre-d-avant = root.nombre;
+        clavier.focus();
+        LicencesUi.couper(root.colonnes);
+    }
+    changed colonnes => {
+        LicencesUi.couper(root.colonnes);
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        height: min(600px, root.height - 16px);
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: "Licences";
+
+        VerticalLayout {
+            padding: root.marge;
+            Text {
+                height: 20px;
+                vertical-stretch: 0;
+                text: "Licences";
+                font-size: Balise.t-moyen;
+                font-weight: 700;
+                color: Balise.texte;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                height: 12px;
+            }
+            Rectangle {
+                min-height: 4 * root.h-ligne;
+                vertical-stretch: 1;
+                background: Balise.ecran;
+                border-width: 1px;
+                border-color: Balise.trait;
+                border-radius: Balise.rayon-petit;
+                accessible-role: list;
+                accessible-label: "Le texte des licences";
+                accessible-item-count: root.nombre;
+
+                vue := ListView {
+                    x: 2px;
+                    y: 6px;
+                    width: parent.width - 14px;
+                    height: parent.height - 12px;
+                    vertical-scrollbar-policy: always-off;
+                    horizontal-scrollbar-policy: always-off;
+
+                    for ligne[i] in LicencesUi.lignes: Rectangle {
+                        height: root.h-ligne;
+                        accessible-role: list-item;
+                        accessible-label: ligne.texte;
+                        accessible-item-index: i;
+                        Text {
+                            x: 10px;
+                            width: parent.width - self.x;
+                            height: parent.height;
+                            text: ligne.texte;
+                            font-family: Balise.police-code;
+                            font-size: Balise.t-petit;
+                            font-weight: ligne.titre ? 700 : 400;
+                            color: ligne.titre ? Balise.texte : Balise.texte-2;
+                            vertical-alignment: center;
+                        }
+                        if ligne.adresse != "": lien := TouchArea {
+                            x: 10px + ligne.retrait * root.chasse;
+                            width: ligne.adresse.character-count * root.chasse;
+                            mouse-cursor: pointer;
+                            clicked => {
+                                LicencesUi.ouvrir(ligne.adresse);
+                            }
+                            Rectangle {
+                                y: parent.height - 2px;
+                                height: 1px;
+                                background: lien.has-hover ? Balise.texte : Balise.texte-2;
+                            }
+                        }
+                    }
+                }
+                BarreDefilement {
+                    x: parent.width - 12px;
+                    y: 2px;
+                    height: parent.height - 4px;
+                    hauteur-contenu: root.nombre * root.h-ligne;
+                    haut: -vue.content-y;
+                    aller(haut) => {
+                        root.defiler-a(haut);
+                    }
+                }
+            }
+            Rectangle {
+                height: 16px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                spacing: 8px;
+                Text {
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                    text: LicencesUi.message;
+                    color: Balise.texte-2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    accessible-role: text;
+                    accessible-label: self.text;
+                    accessible-live-region: polite;
+                }
+                BoutonBoite {
+                    libelle: "Copier le texte";
+                    cible: root.zone == 0;
+                    clic => {
+                        root.presser(0);
+                    }
+                }
+                BoutonBoite {
+                    libelle: "Fermer";
+                    cible: root.zone == 1;
+                    clic => {
+                        root.presser(1);
+                    }
+                }
+            }
+        }
+    }
+
+    // Tout le clavier va à la boîte : aucune touche ne passe à la fenêtre derrière elle.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.renoncer();
+            } else if e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.LeftArrow || e.text == Key.RightArrow {
+                root.zone = 1 - root.zone;
+            } else if !e.repeat && (e.text == Key.Return || e.text == " ") {
+                root.presser(root.zone);
+            } else if !e.repeat && e.modifiers.control && (e.text == "c" || e.text == "C") {
+                LicencesUi.copier();
+            } else if e.text == Key.DownArrow {
+                root.defiler-a(-vue.content-y + 3 * root.h-ligne);
+            } else if e.text == Key.UpArrow {
+                root.defiler-a(-vue.content-y - 3 * root.h-ligne);
+            } else if e.text == Key.PageDown {
+                root.defiler-a(-vue.content-y + vue.height - root.h-ligne);
+            } else if e.text == Key.PageUp {
+                root.defiler-a(-vue.content-y - vue.height + root.h-ligne);
+            } else if e.text == Key.Home {
+                root.defiler-a(0px);
+            } else if e.text == Key.End {
+                root.defiler-a(root.nombre * root.h-ligne);
+            }
+            accept
+        }
+    }
+}

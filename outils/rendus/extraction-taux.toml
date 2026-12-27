@@ -1,0 +1,12 @@
+# Un contenu démesuré (R1707) : la même boîte, sans champ, « Annuler » ayant le clavier.
+# Rendu par `just rendu extraction-taux` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "taux" },
+  { choisir = "Photos de vacances.7z" },
+  { action = "extraire" },
+  { attendre = 300 },
+]

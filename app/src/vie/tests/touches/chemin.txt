@@ -1,0 +1,62 @@
+Alt+Entrée | adresse : Chemin ; clavier ailleurs : false
+Alt+Maj+Entrée | adresse : Chemin ; clavier ailleurs : false
+Alt+Maj+P | aperçu : false
+Alt+Maj+p | aperçu : false
+Alt+Maj+Échap | adresse : Chemin ; clavier ailleurs : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; adresse : Chemin ; choisis : a ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; adresse : Chemin ; choisis : (au-dessus) ; clavier ailleurs : false
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Alt+P | aperçu : false
+Alt+p | aperçu : false
+Alt+Échap | adresse : Chemin ; clavier ailleurs : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; adresse : Chemin ; choisis : a ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; adresse : Chemin ; choisis : (au-dessus) ; clavier ailleurs : false
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+, | adresse : Chemin ; boîte : Reglages
+Ctrl+Alt+Entrée | adresse : Chemin ; clavier ailleurs : false
+Ctrl+Alt+Maj+Entrée | adresse : Chemin ; clavier ailleurs : false
+Ctrl+Alt+Maj+Échap | adresse : Chemin ; clavier ailleurs : false
+Ctrl+Alt+Échap | adresse : Chemin ; clavier ailleurs : false
+Ctrl+B | barre : 56
+Ctrl+Entrée | adresse : Chemin ; clavier ailleurs : false
+Ctrl+F | adresse : Recherche ; recherche : true "" false
+Ctrl+F10 | double : true true
+Ctrl+Maj+, | adresse : Chemin ; boîte : Reglages
+Ctrl+Maj+Entrée | adresse : Chemin ; clavier ailleurs : false
+Ctrl+Maj+F | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis : 
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+f | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis : 
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+Échap | adresse : Chemin ; clavier ailleurs : false
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+T | onglets : e a d a [3] ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : adresse : Chemin ; clavier ailleurs : false
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+b | barre : 56
+Ctrl+f | adresse : Recherche ; recherche : true "" false
+Ctrl+t | onglets : e a d a [3] ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; choisis :  ; clavier ailleurs : false
+Ctrl+Échap | adresse : Chemin ; clavier ailleurs : false
+Entrée | adresse : Chemin ; clavier ailleurs : false
+F10 | double : false false
+F12 | lancés : [ClaudeCode("a")]
+F3 | adresse : Recherche ; recherche : true "" false
+F5 | disques : 4
+Maj+Entrée | adresse : Chemin ; clavier ailleurs : false
+Maj+F12 | lancés : [Codex("a")]
+Maj+F3 | adresse : Recherche ; recherche : true "" false
+Maj+F5 | disques : 4
+Maj+Tab | adresse : Chemin ; clavier ailleurs : false
+Maj+Tab inverse | adresse : Chemin ; clavier ailleurs : false
+Maj+Échap | adresse : Chemin ; clavier ailleurs : false
+Tab | adresse : Chemin ; clavier ailleurs : false
+Tab inverse | adresse : Chemin ; clavier ailleurs : false
+Échap | adresse : Chemin ; clavier ailleurs : false

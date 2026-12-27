@@ -1,0 +1,15 @@
+# Un glissé de fichiers survole le disque « Projets » (D:) de la barre latérale : fond `appui`,
+# cadre de 2 px du focus (R219), son nom et son espace libre en `texte` (Lc 75 sur l'appui).
+# Rendu par `just rendu depot-disque` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "notes.txt:2048",
+]
+gestes = [
+  { cible_depot = [120.0, 563.0] },
+  { attendre = 300 },
+]

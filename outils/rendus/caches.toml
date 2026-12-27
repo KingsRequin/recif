@@ -1,0 +1,39 @@
+# Les éléments cachés montrés par le menu des options d'affichage (R827, R829) : icône à 60 %, nom en
+# `texte-2` ; l'un d'eux est choisi, avec un élément ordinaire.
+# Rendu par `just rendu caches` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  ".config/",
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  ".gitignore:64",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "journal.log:1536@777600",
+  "brouillon.wav:10485760@-5184000",
+]
+caches = [".config", ".gitignore", "journal.log", "brouillon.wav"]
+medias = [
+  { nom = "aperçu caché.jpg", source = "medias/portrait.jpg", cache = true },
+  { nom = "affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "bilan 2026.pdf", source = "medias/bilan.pdf" },
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "fond d'écran.webp", source = "medias/fond.webp" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+  { nom = "sauvegarde.zip", source = "medias/sauvegarde.zip" },
+]
+gestes = [
+  { clic = [1343.0, 1000.0] },
+  { touche = "Bas", repetitions = 4 },
+  { touche = "Espace" },
+  { touche = "Echap" },
+  { choisir = ".gitignore" },
+  { ajouter = "photo de vacances.jpg" },
+  { attendre = 300 },
+]

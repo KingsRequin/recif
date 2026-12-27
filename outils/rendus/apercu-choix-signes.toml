@@ -1,0 +1,16 @@
+# Des signes larges, des émojis et des tabulations, choisis (R294) : chaque fond suit son signe.
+# Rendu par `just rendu apercu-choix-signes` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "signes.txt", source = "medias/signes.txt" },
+]
+gestes = [
+  { choisir = "signes.txt" },
+  { appui = [1432.0, 111.0] },
+  { survol = [1494.0, 211.0] },
+  { relache = [1494.0, 211.0] },
+]

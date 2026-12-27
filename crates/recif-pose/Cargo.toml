@@ -1,0 +1,44 @@
+[package]
+name = "recif-pose"
+description = "Récif : vérifier, préparer et échanger une version de Récif"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Garde-fou des essais : une écriture hors du dossier temporaire panique, la vraie source aussi ; et l'arrêt simulé après
+# chaque appel au disque.
+garde-essais = []
+
+# Le petit Récif des essais (`tests/petits_exes.rs`) : il naît, dit qu'il vit, ou meurt, selon ce qu'on ajoute à sa fin.
+[[bin]]
+name = "petit-recif"
+test = false
+required-features = ["garde-essais"]
+
+[dependencies]
+# Les fichiers d'une version voyagent comprimés ; Récif lit déjà les `.tar.xz` avec lui.
+lzma-rust2.workspace = true
+minisign-verify.workspace = true
+recif-core.workspace = true
+recif-sys.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinHttp",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+essais-par-regles.workspace = true
+# Les essais de `tests/` voient la bibliothèque sans `cfg(test)`.
+recif-pose = { path = ".", features = ["garde-essais"] }
+recif-sys = { workspace = true, features = ["garde-essais"] }
+tempfile.workspace = true

@@ -1,0 +1,10 @@
+# Le menu entier d'un fichier, ici une archive, qui a toutes les lignes d'un fichier, sur un écran de 768 px de haut : étiquettes, archives et doublons ensemble.
+# Rendu par `just rendu menu-768-fichier` (format : app/src/rendu/scenario.rs).
+largeur = 1366
+hauteur = 768
+apercu = false
+fichiers = ["Captures/", "Musique/", "Projets/", "notes.txt:2048", "sauvegarde.zip:7340032"]
+gestes = [
+  { clic = [500.0, 257.0], bouton = "droit" },
+  { attendre = 300 },
+]

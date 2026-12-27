@@ -1,0 +1,13 @@
+# Un modèle anguleux en plusieurs pièces, chacune placée par son nœud, agrandi de deux crans.
+# Rendu par `just rendu apercu-3d-grue` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "grue.glb", source = "medias/grue.glb" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "grue.glb" },
+  { molette = [1644.0, 406.0, 120.0] },
+]

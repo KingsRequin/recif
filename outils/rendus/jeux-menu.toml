@@ -1,0 +1,18 @@
+# Le menu d'un jeu trouvé, dont le dossier des sauvegardes est choisi.
+# Rendu par `just rendu jeux-menu` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 900
+apercu = false
+fichiers = ["Jeux/Le phare/", "Jeux/Les cimes/", "Jeux/Orbite/"]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/orbite.png", source = "medias/jaquettes/orbite.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+]
+jeux_trouves = [
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png", sauvegardes = true },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", jaquette = "Jaquettes/orbite.png" },
+]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ clic = [330.0, 200.0], bouton = "droit" }, { attendre = 300 }]

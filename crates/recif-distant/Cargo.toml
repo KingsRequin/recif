@@ -1,0 +1,24 @@
+[package]
+name = "recif-distant"
+description = "Récif : parler à un serveur (SFTP par ssh.exe) ou à un téléphone (adb)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Garde-fou des essais : joindre un vrai hôte panique. Les essais de l'appli parlent à `Faux`.
+garde-essais = []
+
+[dependencies]
+recif-core.workspace = true
+# `enfant` : le processus de `ssh.exe`.
+recif-sys.workspace = true
+# Le carnet des provisoires laissés chez un hôte (R2213).
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+essais-par-regles.workspace = true
+tempfile.workspace = true

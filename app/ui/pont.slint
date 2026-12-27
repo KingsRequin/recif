@@ -1,0 +1,378 @@
+// Le pont entre les deux panneaux (`.ep-pont`) : copier et déplacer la sélection en face, comparer
+// les deux dossiers, échanger les panneaux. En colonne entre deux panneaux côte à côte, en rangée
+// entre deux empilés ; sa place vient du Rust, comme les leurs.
+
+import { Balise } from "theme.slint";
+import { Bulle, Icone } from "icone.slint";
+import { ComparaisonProfonde } from "comparaison-profonde.slint";
+import { ActionUi } from "menu-actions.slint";
+import { Panneaux } from "panneaux.slint";
+import { Raccourcis } from "raccourcis.slint";
+import { CoteUi } from "zones.slint";
+
+// Une touche de raccourci du pont : son texte passe à `texte` sous un appui, où `texte-2` serait
+// trop faible en clair.
+component ToucheDuPont inherits Rectangle {
+    in property <string> texte;
+    in property <bool> appuyee;
+    in property <bool> eteinte;
+
+    height: 18px;
+    width: libelle.preferred-width + 10px;
+    border-width: 1px;
+    border-color: root.eteinte ? Balise.trait : Balise.trait-net;
+    border-radius: Balise.rayon-petit;
+
+    libelle := Text {
+        text: root.texte;
+        font-size: Balise.t-petit;
+        color: root.eteinte ? Balise.texte-eteint : root.appuyee ? Balise.texte : Balise.texte-2;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}
+
+// Ce que tout bouton du pont a de commun, sans son contenu. Éteint, il ne réagit plus.
+component BoutonDuPont inherits Rectangle {
+    in property <image> picto;
+    in property <string> libelle;
+    in property <string> touche;
+    in property <string> infobulle;
+    in property <bool> actif: true;
+    // La bascule enclenchée garde le fond de l'appui.
+    in property <bool> allume;
+    // Une flèche porte le blanc des voyants.
+    in property <bool> fleche;
+    out property <bool> appuye: root.actif && souris.pressed;
+    out property <color> couleur-picto: !root.actif ? Balise.icone-eteinte
+        : root.fleche ? Balise.voyant
+        : root.allume || souris.has-hover ? Balise.texte : Balise.icone;
+    out property <color> couleur-texte: root.actif ? Balise.texte : Balise.texte-2;
+    callback clic();
+
+    border-radius: Balise.rayon;
+    background: !root.actif ? transparent
+        : root.allume || souris.pressed ? Balise.appui
+        : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.infobulle;
+    accessible-enabled: root.actif;
+    accessible-action-default => {
+        if root.actif {
+            root.clic();
+        }
+    }
+
+    souris := TouchArea {
+        enabled: root.actif;
+        clicked => {
+            root.clic();
+        }
+    }
+
+    Tooltip {
+        Bulle {
+            texte: root.infobulle;
+        }
+    }
+}
+
+component BoutonEnColonne inherits BoutonDuPont {
+    // Son libellé, trop long pour la colonne, prend deux lignes.
+    in property <bool> deux-lignes;
+    // Une touche plus large que lui n'est dite que par l'infobulle (R2908).
+    private property <bool> touche-tient: root.touche != "" && mesure.preferred-width + 10px <= root.width;
+
+    width: 60px;
+
+    mesure := Text {
+        visible: false;
+        text: root.touche;
+        font-size: Balise.t-petit;
+    }
+
+    VerticalLayout {
+        padding-top: 8px;
+        padding-bottom: 6px;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Icone {
+                width: 20px;
+                height: 20px;
+                source: root.picto;
+                colorize: root.couleur-picto;
+            }
+        }
+        Text {
+            height: root.deux-lignes ? 30px : 15px;
+            wrap: root.deux-lignes ? word-wrap : no-wrap;
+            text: root.libelle;
+            font-size: Balise.t-petit;
+            color: root.couleur-texte;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if root.touche-tient: HorizontalLayout {
+            alignment: center;
+            ToucheDuPont {
+                texte: root.touche;
+                appuyee: root.appuye;
+                eteinte: !root.actif;
+            }
+        }
+    }
+}
+
+component BoutonEnRangee inherits BoutonDuPont {
+    // Son libellé se coupe par « … » si la place manque ; sinon, le bouton ne rétrécit pas. Vide, le
+    // pictogramme est seul.
+    in property <bool> coupe;
+
+    height: 32px;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                width: 18px;
+                height: 18px;
+                source: root.picto;
+                colorize: root.couleur-picto;
+            }
+        }
+        if root.coupe: Text {
+            text: root.libelle;
+            color: root.couleur-texte;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if !root.coupe && root.libelle != "": Text {
+            text: root.libelle;
+            color: root.couleur-texte;
+            vertical-alignment: center;
+        }
+        if root.touche != "": VerticalLayout {
+            alignment: center;
+            ToucheDuPont {
+                texte: root.touche;
+                appuyee: root.appuye;
+                eteinte: !root.actif;
+            }
+        }
+    }
+}
+
+// La largeur d'un bouton de la rangée avec tout ce qu'il dit, et l'écart qui le suit. Ne se voit pas.
+component MesureDeRangee inherits Rectangle {
+    in property <string> libelle;
+    in property <string> touche;
+    out property <length> largeur: 24px + 18px + 8px + nom.preferred-width + (root.touche == "" ? 0px : 8px + cle.width) + 6px;
+
+    visible: false;
+    width: 0px;
+    height: 0px;
+
+    nom := Text {
+        text: root.libelle;
+    }
+    cle := ToucheDuPont {
+        texte: root.touche;
+    }
+}
+
+export component Pont inherits Rectangle {
+    callback agir(ActionUi);
+
+    private property <bool> vers-le-second: Panneaux.actif == CoteUi.premier;
+    // La flèche va vers le panneau qui recevra. Une image par sens : le moteur logiciel ne tourne
+    // pas les images (R669).
+    private property <image> copier: Panneaux.empiles
+        ? (root.vers-le-second ? @image-url("../icones/lucide/arrow-down.svg") : @image-url("../icones/lucide/arrow-up.svg"))
+        : (root.vers-le-second ? @image-url("../icones/lucide/arrow-right.svg") : @image-url("../icones/lucide/arrow-left.svg"));
+    private property <image> deplacer: Panneaux.empiles
+        ? (root.vers-le-second ? @image-url("../icones/lucide/arrow-down-to-line.svg") : @image-url("../icones/lucide/arrow-up-to-line.svg"))
+        : (root.vers-le-second ? @image-url("../icones/lucide/arrow-right-to-line.svg") : @image-url("../icones/lucide/arrow-left-to-line.svg"));
+    private property <image> comparer: @image-url("../icones/lucide/git-compare-arrows.svg");
+    private property <string> bulle-copier: Panneaux.refus-de-copier != ""
+        ? Panneaux.refus-de-copier
+        : Raccourcis.avec("Copier la sélection dans " + Panneaux.dossier-en-face, Raccourcis.copier-en-face);
+    private property <string> bulle-deplacer: Panneaux.refus-de-deplacer != ""
+        ? Panneaux.refus-de-deplacer
+        : Raccourcis.avec("Déplacer la sélection dans " + Panneaux.dossier-en-face, Raccourcis.deplacer-en-face);
+    private property <string> bulle-comparer: Panneaux.refus-de-comparer != "" ? Panneaux.refus-de-comparer
+        : Panneaux.comparaison && ComparaisonProfonde.bilan != "" ? ComparaisonProfonde.bilan
+        : "Comparer les deux dossiers";
+    private property <image> en-profondeur: @image-url("../icones/lucide/folder-tree.svg");
+    private property <string> bulle-profonde: ComparaisonProfonde.refus != "" ? ComparaisonProfonde.refus
+        : ComparaisonProfonde.allumee ? ComparaisonProfonde.bilan
+        : "Comparer tout : aussi ce que contiennent les sous-dossiers";
+    private property <string> bulle-echanger: "Échanger les deux panneaux";
+    // Trop court, le pont en rangée garde la destination plutôt que les touches, puis que les
+    // libellés de Comparer, de Comparer tout et d'Échanger (R670) : leurs infobulles les disent.
+    // L'utilisateur choisit les touches : longues, elles ne se montrent que si la destination tient à côté (R2928).
+    private property <bool> touches: self.width >= 850px && self.width >= root.tout;
+    private property <length> tout: vers-copier.largeur + vers-deplacer.largeur + 9px + 6px
+        + mesure-comparer.largeur + mesure-tout.largeur + mesure-echanger.largeur;
+    private property <bool> libelles: self.width >= 650px;
+
+    vers-copier := MesureDeRangee {
+        libelle: "Copier dans " + Panneaux.dossier-en-face;
+        touche: Raccourcis.copier-en-face;
+    }
+    vers-deplacer := MesureDeRangee {
+        libelle: "Déplacer dans " + Panneaux.dossier-en-face;
+        touche: Raccourcis.deplacer-en-face;
+    }
+    mesure-comparer := MesureDeRangee {
+        libelle: "Comparer";
+    }
+    mesure-tout := MesureDeRangee {
+        libelle: "Comparer tout";
+    }
+    mesure-echanger := MesureDeRangee {
+        libelle: "Échanger";
+    }
+
+    x: Panneaux.place-pont.x;
+    y: Panneaux.place-pont.y;
+    width: Panneaux.place-pont.largeur;
+    height: Panneaux.place-pont.hauteur;
+
+    if !Panneaux.empiles: VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        padding-left: (root.width - 60px) / 2;
+        BoutonEnColonne {
+            picto: root.copier;
+            libelle: "Copier";
+            touche: Raccourcis.copier-en-face;
+            infobulle: root.bulle-copier;
+            actif: Panneaux.peut-copier;
+            fleche: true;
+            clic => {
+                root.agir(ActionUi.copier-en-face);
+            }
+        }
+        BoutonEnColonne {
+            picto: root.deplacer;
+            libelle: "Déplacer";
+            touche: Raccourcis.deplacer-en-face;
+            infobulle: root.bulle-deplacer;
+            actif: Panneaux.peut-deplacer;
+            fleche: true;
+            clic => {
+                root.agir(ActionUi.deplacer-en-face);
+            }
+        }
+        Rectangle {
+            height: 13px;
+            Rectangle {
+                x: 16px;
+                width: 28px;
+                height: 1px;
+                background: Balise.trait-net;
+            }
+        }
+        BoutonEnColonne {
+            picto: root.comparer;
+            libelle: "Comparer";
+            infobulle: root.bulle-comparer;
+            actif: Panneaux.refus-de-comparer == "";
+            allume: Panneaux.comparaison;
+            clic => {
+                Panneaux.comparer();
+            }
+        }
+        BoutonEnColonne {
+            picto: root.en-profondeur;
+            libelle: "Comparer tout";
+            deux-lignes: true;
+            infobulle: root.bulle-profonde;
+            actif: ComparaisonProfonde.refus == "";
+            allume: ComparaisonProfonde.allumee;
+            clic => {
+                ComparaisonProfonde.basculer();
+            }
+        }
+        BoutonEnColonne {
+            picto: @image-url("../icones/lucide/arrow-left-right.svg");
+            libelle: "Échanger";
+            infobulle: root.bulle-echanger;
+            clic => {
+                Panneaux.echanger();
+            }
+        }
+    }
+
+    if Panneaux.empiles: HorizontalLayout {
+        alignment: center;
+        spacing: 6px;
+        padding-top: (root.height - 32px) / 2;
+        padding-bottom: self.padding-top;
+        BoutonEnRangee {
+            picto: root.copier;
+            libelle: "Copier dans " + Panneaux.dossier-en-face;
+            touche: root.touches ? Raccourcis.copier-en-face : "";
+            infobulle: root.bulle-copier;
+            actif: Panneaux.peut-copier;
+            fleche: true;
+            coupe: true;
+            clic => {
+                root.agir(ActionUi.copier-en-face);
+            }
+        }
+        BoutonEnRangee {
+            picto: root.deplacer;
+            libelle: "Déplacer dans " + Panneaux.dossier-en-face;
+            touche: root.touches ? Raccourcis.deplacer-en-face : "";
+            infobulle: root.bulle-deplacer;
+            actif: Panneaux.peut-deplacer;
+            fleche: true;
+            coupe: true;
+            clic => {
+                root.agir(ActionUi.deplacer-en-face);
+            }
+        }
+        Rectangle {
+            width: 9px;
+            Rectangle {
+                width: 1px;
+                height: 20px;
+                background: Balise.trait-net;
+            }
+        }
+        BoutonEnRangee {
+            picto: root.comparer;
+            libelle: root.libelles ? "Comparer" : "";
+            infobulle: root.bulle-comparer;
+            actif: Panneaux.refus-de-comparer == "";
+            allume: Panneaux.comparaison;
+            clic => {
+                Panneaux.comparer();
+            }
+        }
+        BoutonEnRangee {
+            picto: root.en-profondeur;
+            libelle: root.libelles ? "Comparer tout" : "";
+            infobulle: root.bulle-profonde;
+            actif: ComparaisonProfonde.refus == "";
+            allume: ComparaisonProfonde.allumee;
+            clic => {
+                ComparaisonProfonde.basculer();
+            }
+        }
+        BoutonEnRangee {
+            picto: @image-url("../icones/lucide/arrow-down-up.svg");
+            libelle: root.libelles ? "Échanger" : "";
+            infobulle: root.bulle-echanger;
+            clic => {
+                Panneaux.echanger();
+            }
+        }
+    }
+}

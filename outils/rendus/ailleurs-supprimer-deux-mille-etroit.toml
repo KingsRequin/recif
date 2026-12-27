@@ -1,0 +1,11 @@
+# La même dans la plus petite fenêtre à deux panneaux.
+# Rendu par `just rendu ailleurs-supprimer-deux-mille-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 1000
+hauteur = 560
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/plan 12:30.txt:900@-900000", "etc/a.conf:12", "root/bilan.txt:900" ], series = [{ nom = "srv/jeux/musique/piste #.ogg:52000", combien = 1998 }] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+]
+fichiers = ["cartes/", "joueur.py:1536", "serveur.toml:900", "carte du monde.png:200000", "bilan 2026.pdf:845120"]
+gestes = [{ touche = "F10" }, { touche = "Tab" }, { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { choisir = "cartes" }, { ajouter = "musique" }, { touche = "Suppr" }, { attendre = 600 }]

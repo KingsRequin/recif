@@ -1,0 +1,17 @@
+# Le mot de passe était faux : la même boîte, vide, avec la phrase.
+# Rendu par `just rendu extraction-mot-faux` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "mot_de_passe" },
+  { choisir = "Photos de vacances.7z" },
+  { action = "extraire" },
+  { archive = "mot_de_passe_faux" },
+  { saisie = "vacances" },
+  # La boîte n'écoute pas Entrée pendant 400 ms : elle surgit sous les doigts.
+  { attendre = 500 },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

@@ -1,0 +1,40 @@
+# Les étiquettes et les différences entre deux dossiers comparés : la bande et la barre se voient ensemble ; le
+# panneau de droite est inactif.
+# Rendu par `just rendu etiquettes-double` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Copie/",
+  "Copie/docs/",
+  "Copie/carte.txt:4096@-7200",
+  "Copie/journal.log:88064",
+  "Copie/niveaux.json:20480@-90000",
+  "Copie/project.godot:2150@1",
+  "Copie/script.py:1024",
+  "Jeu/",
+  "Jeu/docs/",
+  "Jeu/scripts/",
+  "Jeu/bilan.pdf:845120",
+  "Jeu/carte.txt:4096",
+  "Jeu/niveaux.json:24576",
+  "Jeu/project.godot:2150",
+  "Jeu/script.py:1536",
+]
+# Le même des deux côtés, à la même date : la comparaison n'y voit aucune différence.
+medias = [
+  { nom = "Copie/notes.md", source = "medias/guide.md" },
+  { nom = "Jeu/notes.md", source = "medias/guide.md" },
+]
+etiquettes = { "Copie/carte.txt" = "rouge", "Copie/docs" = "vert", "Copie/journal.log" = "rose", "Jeu/bilan.pdf" = "orange", "Jeu/carte.txt" = "bleu", "Jeu/docs" = "vert", "Jeu/niveaux.json" = "jaune", "Jeu/notes.md" = "turquoise", "Jeu/project.godot" = "violet", "Jeu/scripts" = "rose" }
+gestes = [
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Copie" },
+  { touche = "Entree" },
+  { touche = "Tab" },
+  { choisir = "Jeu" },
+  { touche = "Entree" },
+  { choisir = "notes.md" },
+  { clic = [833.0, 560.0] },
+  { survol = [1160.0, 228.0] },
+]

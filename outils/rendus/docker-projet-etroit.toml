@@ -1,0 +1,17 @@
+# La même, dans une fenêtre étroite.
+# Rendu par `just rendu docker-projet-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 700
+hotes = [
+  { nom = "alpha", sudo = true, conteneurs = [
+    ["usine-accueil", "exemple/accueil:1", "running", "Up 12 hours", "usine", "/srv/usine-essai", "accueil"],
+    ["usine-base", "exemple/base:1", "running", "Up 12 hours", "usine", "/srv/usine", "base"],
+    ["usine-cache", "exemple/cache:1", "running", "Up 12 hours", "usine", "/srv/usine", "cache"],
+    ["usine-courrier", "exemple/courrier:1", "exited", "Exited (0) 3 weeks ago", "usine", "/srv/usine", "courrier"],
+    ["usine-images", "exemple/images:1", "running", "Up 12 hours", "usine", "/srv/usine", "images"],
+    ["usine-recherche", "exemple/recherche:1", "running", "Up 12 hours", "usine", "/srv/usine", "recherche"],
+    ["usine-taches", "exemple/taches:1", "exited", "Exited (0) 3 weeks ago", "usine", "/srv/usine", "taches"],
+    ["usine-web", "exemple/web:1", "running", "Up 12 hours", "usine", "/srv/usine", "web"],
+  ] },
+]
+gestes = [{ docker = "alpha" }, { touche = "Bas" }, { touche = "Menu" }, { action = "redemarrer" }]

@@ -1,0 +1,18 @@
+// La barre de défilement fine d'un menu, à montrer quand tout n'y tient pas (`contenu` > `vue`).
+
+import { Balise } from "theme.slint";
+
+export component BarreDeMenu inherits Rectangle {
+    // La hauteur montrée, celle de toutes les lignes, et le `content-y` de la liste.
+    in property <length> vue;
+    in property <length> contenu;
+    in property <length> defile;
+    // Le haut de la liste, dans le menu.
+    in property <length> haut;
+
+    y: root.haut + (root.vue - self.height) * (-root.defile / max(1px, root.contenu - root.vue));
+    width: 3px;
+    height: max(24px, root.vue * root.vue / max(1px, root.contenu));
+    border-radius: 1.5px;
+    background: Balise.defile;
+}

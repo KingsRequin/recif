@@ -1,0 +1,16 @@
+# Un dossier distant qui dépasse la limite, abaissée ici à 5 éléments : ses premiers, et la barre d'état le dit.
+# Rendu par `just rendu ailleurs-limite` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 1030
+limite_a_plat = 5
+hotes = [
+  { nom = "alpha", aussi = ["atelier", "forge"], libre = 192415789056, fichiers = [
+    "srv/jeux/", "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/sauvegardes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/archive 2025.zip:734003200@-20000000", "srv/jeux/.env:200", "srv/site/", "root/scripts/", "root/bilan.txt:900" ],
+    liens = [["srv/jeux/courant", "/srv/site"]] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+  { nom = "gamma" },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/Music/", "sdcard/recette.txt:1200"] },
+]
+gestes = [
+  { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" },
+]

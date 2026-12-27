@@ -1,0 +1,57 @@
+// L'en-tête des Récents, au-dessus de leurs colonnes : combien d'éléments, et de quoi tout effacer.
+
+import { Balise } from "theme.slint";
+import { BoutonDeLEntete } from "bouton-entete.slint";
+import { ActionUi } from "menu-actions.slint";
+
+// Ce que l'en-tête en dit (`liaison/recents.rs`).
+export struct EnteteRecentsUi {
+    // « 48 éléments » ; vide si rien ne se montre.
+    compte: string,
+    // Il y a de quoi effacer, même si rien ne se montre.
+    a-effacer: bool,
+}
+
+export component EnteteRecents inherits Rectangle {
+    in property <EnteteRecentsUi> recents;
+    callback action(ActionUi);
+
+    height: 32px;
+    background: Balise.ecran;
+
+    HorizontalLayout {
+        x: 14px;
+        y: 4px;
+        width: root.width - 22px;
+        height: 24px;
+        spacing: 8px;
+
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.recents.compte;
+            font-size: Balise.t-petit;
+            color: Balise.texte;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        if root.recents.a-effacer: BoutonDeLEntete {
+            horizontal-stretch: 0;
+            a-icone: true;
+            icone: @image-url("../icones/lucide/eraser.svg");
+            libelle: "Tout effacer…";
+            nom-accessible: "Effacer tous les Récents…";
+            infobulle: "Oublier tout ce que Récif a ouvert";
+            bascule: false;
+            clic => {
+                root.action(ActionUi.effacer-les-recents);
+            }
+        }
+    }
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

@@ -1,0 +1,232 @@
+// Le sous-menu d'« Étiquette de couleur » : chaque couleur, sa bande et son nom, une coche devant celle des éléments
+// choisis, puis « Aucune ». Il répond au menu comme celui des pages (`sous-menu-pages.slint`).
+
+import { BarreDeMenu } from "barre-de-menu.slint";
+import { Balise } from "theme.slint";
+import { BandeEtiquette } from "bande-etiquette.slint";
+import { Icone } from "icone.slint";
+
+export struct EtiquetteDuMenu {
+    // Son numéro (`LigneUi.etiquette`) ; 0 : « Aucune ».
+    numero: int,
+    nom: string,
+}
+
+// Rempli quand le menu s'ouvre, puis à chaque changement (`liaison::outils::etiquettes`).
+export global EtiquettesDuMenu {
+    in property <[EtiquetteDuMenu]> etiquettes;
+    // Le numéro que tous les éléments choisis ont ; -1 s'ils n'ont pas tous le même.
+    in property <int> cochee: -1;
+    // Le numéro de l'étiquette (`LigneUi.etiquette`), 0 pour l'ôter.
+    callback choisir(int);
+}
+
+component LigneDEtiquette inherits Rectangle {
+    in property <EtiquetteDuMenu> etiquette;
+    in property <bool> cochee;
+    // Le clavier est dans le sous-menu : la ligne du pointeur ne s'allume plus.
+    in property <bool> au-clavier;
+    in property <bool> visee;
+    callback choisir();
+    // Le pointeur y bouge (vrai), ou la quitte.
+    callback survoler(bool);
+
+    border-radius: Balise.rayon-petit;
+    background: souris.pressed ? Balise.appui : (root.au-clavier ? root.visee : souris.has-hover) ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.etiquette.nom;
+    accessible-checkable: true;
+    accessible-checked: root.cochee;
+    accessible-action-default => {
+        root.choisir();
+    }
+
+    souris := TouchArea {
+        property <bool> dessus: self.has-hover;
+        changed dessus => {
+            if !self.dessus {
+                root.survoler(false);
+            }
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move {
+                root.survoler(true);
+            }
+        }
+        clicked => {
+            root.choisir();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 14px;
+        spacing: 10px;
+        // La place de la coche, cochée ou non : les noms s'alignent.
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                visible: root.cochee;
+                source: @image-url("../icones/lucide/check.svg");
+                colorize: Balise.texte;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            BandeEtiquette {
+                numero: root.etiquette.numero;
+            }
+        }
+        Text {
+            text: root.etiquette.nom;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+export component SousMenuEtiquettes inherits Rectangle {
+    in property <length> hauteur-max;
+    // La ligne du clavier ; -1 : il est resté au menu.
+    out property <int> curseur: -1;
+    // La ligne du pointeur ; -1 : aucune.
+    out property <int> survolee: -1;
+    // Le pointeur est dans le sous-menu.
+    callback survoler();
+
+    private property <length> h-ligne: 30px;
+    // Celle des menus (`FondDeMenu`).
+    private property <length> marge: 7px;
+    // Le trait, au-dessus d'« Aucune ».
+    private property <length> h-trait: 11px;
+    private property <int> derniere: EtiquettesDuMenu.etiquettes.length - 1;
+    // Tout ce qui défile : les lignes, et le trait.
+    private property <length> h-lignes: (root.derniere + 1) * root.h-ligne + root.h-trait;
+
+    width: 200px;
+    height: min(root.h-lignes + 2 * root.marge, root.hauteur-max);
+    background: Balise.menu;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-blur: 32px;
+    drop-shadow-color: Balise.ombre-menu;
+
+    // Le haut de la ligne `i` : la dernière est sous le trait.
+    pure function haut-de(i: int) -> length {
+        return i * root.h-ligne + (i == root.derniere ? root.h-trait : 0px);
+    }
+    // Le clavier va à la ligne `i`, que la liste fait voir.
+    function aller(i: int) {
+        root.curseur = max(0, min(root.derniere, i));
+        if root.haut-de(root.curseur) < -liste.content-y {
+            liste.content-y = -root.haut-de(root.curseur);
+        } else if root.haut-de(root.curseur) + root.h-ligne > liste.height - liste.content-y {
+            liste.content-y = liste.height - root.haut-de(root.curseur) - root.h-ligne;
+        }
+    }
+    // Le clavier y entre : à la ligne que le pointeur survole, sinon à la première.
+    public function entrer() {
+        root.aller(max(0, root.survolee));
+    }
+    // Le clavier revient au menu, ou n'est pas encore venu.
+    public function rendre-le-clavier() {
+        root.curseur = -1;
+    }
+    // Le pointeur bouge sur la ligne `i`, ou la quitte : celle du clavier, s'il est là, le suit.
+    function pointer(i: int, dessus: bool) {
+        if !dessus {
+            if root.survolee == i {
+                root.survolee = -1;
+            }
+            return;
+        }
+        root.survolee = i;
+        if root.curseur >= 0 {
+            root.curseur = i;
+        }
+        root.survoler();
+    }
+    // La touche `touche`, le clavier dans le sous-menu ; vrai s'il la prend. Tenue (`repetee`) depuis le menu,
+    // Entrée ne choisit rien.
+    public function touche(touche: string, repetee: bool) -> bool {
+        if touche == Key.DownArrow {
+            root.aller(root.curseur + 1);
+            return true;
+        }
+        if touche == Key.UpArrow {
+            root.aller(root.curseur - 1);
+            return true;
+        }
+        if touche == Key.Home {
+            root.aller(0);
+            return true;
+        }
+        if touche == Key.End {
+            root.aller(root.derniere);
+            return true;
+        }
+        if touche == Key.Return {
+            if !repetee {
+                EtiquettesDuMenu.choisir(EtiquettesDuMenu.etiquettes[root.curseur].numero);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    TouchArea {
+        property <bool> dessus: self.has-hover;
+        changed dessus => {
+            if self.dessus {
+                root.survoler();
+            }
+        }
+    }
+
+    liste := Flickable {
+        x: root.marge;
+        y: root.marge;
+        width: parent.width - 2 * root.marge;
+        height: parent.height - 2 * root.marge;
+        content-width: self.width;
+        content-height: root.h-lignes;
+
+        for etiquette[i] in EtiquettesDuMenu.etiquettes: LigneDEtiquette {
+            x: 0;
+            y: root.haut-de(i);
+            width: liste.width;
+            height: root.h-ligne;
+            etiquette: etiquette;
+            cochee: etiquette.numero == EtiquettesDuMenu.cochee;
+            au-clavier: root.curseur >= 0;
+            visee: i == root.curseur;
+            choisir => {
+                EtiquettesDuMenu.choisir(etiquette.numero);
+            }
+            survoler(dessus) => {
+                root.pointer(i, dessus);
+            }
+        }
+        Rectangle {
+            x: 4px;
+            y: root.derniere * root.h-ligne + 5px;
+            width: parent.width - 8px;
+            height: 1px;
+            background: Balise.trait-net;
+        }
+    }
+
+    if liste.content-height > liste.height: BarreDeMenu {
+        x: root.width - 5px;
+        haut: root.marge;
+        vue: liste.height;
+        contenu: liste.content-height;
+        defile: liste.content-y;
+    }
+}

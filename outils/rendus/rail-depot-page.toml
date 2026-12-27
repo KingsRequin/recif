@@ -1,0 +1,8 @@
+# Un glissé au-dessus de la page « Jeux » du rail, comme dans la barre dépliée (`depot-page`).
+# Rendu par `just rendu rail-depot-page` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 620
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048"]
+pages_creees = [{ nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/"] }]
+gestes = [{ cible_depot = [28.0, 329.0] }, { attendre = 300 }]

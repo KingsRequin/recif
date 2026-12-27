@@ -1,0 +1,76 @@
+[package]
+name = "recif-sys"
+description = "Récif : accès à Windows (dossiers, surveillance, icônes, opérations sur les fichiers…)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Garde-fou des essais (`operations::lancer`) : une opération sans racine, ou dont la racine ou
+# l'un des chemins sort du dossier temporaire, panique avant d'agir. Posé par les tests de l'exe
+# et par ceux de ce paquet (voir `[dev-dependencies]`).
+garde-essais = []
+
+[dependencies]
+recif-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# L'empreinte d'un contenu (R1723).
+sha2.workspace = true
+# Le code produit par `#[implement]` (puits des opérations) passe par `windows_core`.
+windows-core.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Security",
+    # Les droits du dossier des copies ouvertes (`copie_ouverte::dossier_prive`).
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    # `IDataObject` (objet de données du presse-papiers et du glisser) et son `STGMEDIUM`.
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_DataExchange",
+    "Win32_System_Diagnostics_Debug",
+    # `CreateToolhelp32Snapshot` : le lanceur de `--quit`, surveillé pendant l'attente (R137).
+    "Win32_System_Diagnostics_ToolHelp",
+    # `CreateEnvironmentBlock` : l'environnement actuel de l'utilisateur, donné aux programmes
+    # lancés (R170).
+    "Win32_System_Environment",
+    "Win32_System_IO",
+    # `CONTEXT` : les appels en cours du fil de l'interface, pendant un essai (`veille`).
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    # Le réveil du PC et le déverrouillage de la session (`reveil`).
+    "Win32_System_Power",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    # `ShutdownBlockReasonCreate` : la fin de session retenue pendant une opération (R127).
+    "Win32_System_Shutdown",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+essais-par-regles.workspace = true
+# Les tests d'intégration (`tests/`) voient la bibliothèque sans `cfg(test)` : ce paquet,
+# lui-même avec `garde-essais`, leur donne le garde-fou des essais.
+recif-sys = { path = ".", features = ["garde-essais"] }
+tempfile.workspace = true
+# `CreateDesktopW` : un dépôt du shell s'essaie sur un bureau à part, sans rien montrer.
+windows = { workspace = true, features = ["Win32_System_StationsAndDesktops"] }

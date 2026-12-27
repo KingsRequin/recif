@@ -1,0 +1,21 @@
+# « Vider la corbeille ? » : plus de disques que la boîte n'en montre, et le clavier sur le dernier.
+# Rendu par `just rendu corbeille-vider-clavier` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+corbeille = [
+  { origine = "C:/Vacances/plage.jpg", octets = 1153434, minutes = 12 },
+  { origine = "D:/Travaux/bilan 2026.pdf", octets = 845120, minutes = 75 },
+  { origine = "E:/Musique/chanson.mp3", octets = 7340032, minutes = 90 },
+  { origine = "F:/Projets/notes.md", octets = 19456, minutes = 120 },
+  { origine = "G:/Films/extrait.mp4", octets = 73400320, minutes = 150 },
+  { origine = "H:/Archives/photos.zip", octets = 52428800, minutes = 180 },
+  { origine = "I:/Copies/ancien.iso", octets = 734003200, minutes = 210 },
+]
+session = [{ rangees = [{ onglets = [{ page = "corbeille" }], actif = 0 }] }]
+gestes = [
+  { clic = [1200.0, 103.0] },
+  { attendre = 300 },
+  { touche = "Gauche" },
+  { attendre = 300 },
+]

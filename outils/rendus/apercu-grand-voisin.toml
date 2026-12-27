@@ -1,0 +1,12 @@
+# La vue en grand (R286) : ouverte sur « budget.xlsx », → passe au fichier suivant de la liste, une
+# photo en hauteur, que la sélection suit ; la vue reste ouverte.
+# Rendu par `just rendu apercu-grand-voisin` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "budget.xlsx" }, { touche = "Espace" }, { touche = "Droite" }]

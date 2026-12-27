@@ -1,0 +1,68 @@
+Alt+D | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Alt+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+D | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Alt+Maj+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+P | aperçu : false
+Alt+Maj+d | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Alt+Maj+p | aperçu : false
+Alt+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+P | aperçu : false
+Alt+d | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Alt+p | aperçu : false
+Alt+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+, | boîte : Reglages
+Ctrl+Alt+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Alt+Maj+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Alt+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Alt+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+B | barre : 56 ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+F | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Ctrl+F10 | double : true true ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+L | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Ctrl+Maj+, | boîte : Reglages
+Ctrl+Maj+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+F | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false
+Ctrl+Maj+L | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+f | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false
+Ctrl+Maj+l | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+T | onglets : e a d a [3] ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+b | barre : 56 ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+f | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Ctrl+l | menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Saisie ; menu : Aucun -1 false
+Ctrl+t | onglets : e a d a [3] ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+F10 | double : false false ; menu : Aucun -1 false ; clavier ailleurs : false
+F12 | lancés : [ClaudeCode("a")]
+F3 | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Maj+Entrée | onglets : e (plus haut) d [1] ; dossier : Some("(plus haut)") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Maj+F12 | lancés : [Codex("a")]
+Maj+F3 | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Maj+Tab | clavier ailleurs : false
+Maj+Tab inverse | clavier ailleurs : false
+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Tab | clavier ailleurs : false
+Tab inverse | clavier ailleurs : false
+Échap | menu : Aucun -1 false ; clavier ailleurs : false

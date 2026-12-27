@@ -1,0 +1,10 @@
+# Une vidéo dans l'aperçu (dessin D) : son affiche, et sa barre dessous. Rendu par `just rendu
+# apercu-video` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "extrait.mp4" }, { attendre = 200 }]

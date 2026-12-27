@@ -1,0 +1,56 @@
+# « Comparer tout » (R619) dans une fenêtre large, fini, un panneau en miniatures et l'autre en liste compacte, puis après « Tout lire » :
+# plus rien n'est supposé pareil.
+# Rendu par `just rendu double-comparer-profond-lu` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = [
+  "Copie/",
+  "Copie/chansons/",
+  "Copie/chansons/refrain.txt:1200",
+  "Copie/documents/",
+  "Copie/documents/2024/",
+  "Copie/documents/2024/bilan.txt:900",
+  "Copie/documents/lettre.txt:640",
+  "Copie/photos/",
+  "Copie/photos/plage.txt:5000",
+  "Copie/carte.txt:4096@3600",
+  "Copie/journal.txt:32@7200",
+  "Copie/notes.txt:300",
+  "Original/",
+  "Original/chansons/",
+  "Original/chansons/refrain.txt:1200",
+  "Original/documents/",
+  "Original/documents/2024/",
+  "Original/documents/2024/bilan.txt:950",
+  "Original/documents/2024/facture.txt:700",
+  "Original/documents/lettre.txt:640",
+  "Original/documents/recette.txt:80",
+  "Original/photos/",
+  "Original/photos/plage.txt:5000",
+  "Original/carte.txt:4096",
+  "Original/notes.txt:300",
+  "Original/seul.txt:12",
+]
+# De la même taille que celui de la copie, plein de zéros.
+medias = [{ nom = "Original/journal.txt", source = "medias/branche.txt" }]
+gestes = [
+  { jonction = ["Original/photos/album", "Copie"] },
+  { jonction = ["Copie/photos/album", "Copie"] },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Copie" },
+  { touche = "Entree" },
+  { touche = "Tab" },
+  { choisir = "Original" },
+  { touche = "Entree" },
+  { clic = [885.0, 396.0] },
+  { touche = "Tab" },
+  { touche = "2", ctrl = true, maj = true },
+  { touche = "Tab" },
+  { touche = "5", ctrl = true, maj = true },
+  { survol = [600.0, 20.0] },
+  { photo = "double-comparer-profond-lu-avant.png" },
+  { clic = [1231.0, 782.0] },
+  { survol = [600.0, 20.0] },
+]

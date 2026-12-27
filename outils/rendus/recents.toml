@@ -1,0 +1,21 @@
+# Les Récents dans l'onglet (plan 8) : onze éléments groupés par jour, fichiers et dossiers mêlés, un partage et un
+# disque endormi qui ne se vérifient pas, une ligne choisie.
+# Rendu par `just rendu recents` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "C:/Vacances/Bretagne/", minutes = 11 },
+  { chemin = "C:/Vacances/Bretagne/plage.jpg", minutes = 12 },
+  { chemin = "D:/Chantiers/un dossier au nom vraiment très long/avec un sous-dossier/notes de la réunion.md", minutes = 95 },
+  { chemin = "//serveur/Films/", minutes = 130, non_verifie = true },
+  { chemin = "D:/Musique/Ancien album/03 Marée basse.flac", minutes = 1500 },
+  { chemin = "D:/", minutes = 1600 },
+  { chemin = "C:/Travaux/script.py", minutes = 1610 },
+  { chemin = "E:/Archives/2024/", minutes = 4400, non_verifie = true },
+  { chemin = "C:/Travaux/budget.xlsx", minutes = 9000 },
+  { chemin = "D:/Chantiers/Phare/", minutes = 60000 },
+]
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]
+gestes = [{ choisir = "bilan 2026.pdf" }]

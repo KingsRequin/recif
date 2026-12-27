@@ -1,0 +1,12 @@
+# Les Récents face à un dossier : deux panneaux, la barre en rail et son entrée allumée.
+# Rendu par `just rendu recents-rail` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+fichiers = ["Photos/plage.jpg:52000", "Photos/notes.txt:1200"]
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "C:/Vacances/Bretagne/", minutes = 11 },
+  { chemin = "D:/Musique/Ancien album/03 Marée basse.flac", minutes = 1500 },
+]
+session = [{ double = true, rangees = [{ onglets = [{ page = "recents" }], actif = 0 }, { onglets = ["Photos"], actif = 0 }] }]

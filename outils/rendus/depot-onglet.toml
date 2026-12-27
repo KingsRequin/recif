@@ -1,0 +1,19 @@
+# Un glissé de fichiers survole le premier onglet, qui n'est plus montré (Ctrl+T en a ouvert un
+# second) : fond `appui`, cadre de 2 px du focus (R219), titre en `texte`, rayon de la
+# languette (dessin E).
+# Rendu par `just rendu depot-onglet` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "bilan 2026.pdf:845120",
+  "notes.txt:2048",
+]
+gestes = [
+  { touche = "T", ctrl = true },
+  { cible_depot = [280.0, 22.0] },
+  { attendre = 300 },
+]

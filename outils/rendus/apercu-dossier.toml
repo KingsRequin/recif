@@ -1,0 +1,17 @@
+# Un dossier dans l'aperçu (dessin F, R283) : ses six premières images dans l'ordre naturel, son
+# contenu, la taille de tout son arbre, et Claude Code au pied.
+# Rendu par `just rendu apercu-dossier` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "Vacances/Brouillons/notes.txt:18432", "Vacances/Tri/", "budget.xlsx:24576"]
+medias = [
+  { nom = "Vacances/image 1.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/image 2.jpg", source = "medias/portrait.jpg" },
+  { nom = "Vacances/image 3.png", source = "medias/affiche.png" },
+  { nom = "Vacances/image 4.gif", source = "medias/anime.gif" },
+  { nom = "Vacances/image 5.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/image 10.jpg", source = "medias/portrait.jpg" },
+  { nom = "Vacances/image 11.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/bilan.pdf", source = "medias/bilan.pdf" },
+]
+gestes = [{ choisir = "Vacances" }]

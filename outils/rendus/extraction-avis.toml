@@ -1,0 +1,12 @@
+# La fin d'une extraction : combien de fichiers, ce qui manque, et « Annuler ».
+# Rendu par `just rendu extraction-avis` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "liens" },
+  { choisir = "Photos de vacances.7z" },
+  { action = "extraire" },
+  { attendre = 300 },
+]

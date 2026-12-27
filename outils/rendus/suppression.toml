@@ -1,0 +1,26 @@
+# La confirmation d'une suppression définitive (dessin C) : Maj+Suppr sur « photo de
+# vacances.jpg ». Voile sur toute la fenêtre, boîte centrée sur la carte, « Annuler » qui a le
+# focus d'office. Rien n'est effacé : le rendu ne confirme pas, et ses opérations sont simulées.
+# Rendu par `just rendu suppression` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { choisir = "photo de vacances.jpg" },
+  { touche = "Suppr", maj = true },
+]

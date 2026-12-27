@@ -1,0 +1,16 @@
+# Dix mille éléments : les noms se prévoient sur un ouvrier ; un seul, au milieu, est déjà pris, et « Voir » y mène.
+# Rendu par `just rendu lot-dix-mille` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Vue 08000.jpg/"]
+series = [{ nom = "img#.jpg", combien = 10000 }]
+gestes = [
+  { choisir = "Vue 08000.jpg" },
+  { touche = "a", ctrl = true },
+  { ajouter = "Vue 08000.jpg" },
+  { touche = "F2" },
+  { saisie = "Vue #" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

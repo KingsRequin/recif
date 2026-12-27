@@ -1,0 +1,21 @@
+# Le pont en rangée dans une fenêtre étroite, la barre latérale dépliée (Ctrl+B), vers un dossier au
+# nom long : la destination se coupe, les touches et les libellés de Comparer et d'Échanger se
+# cachent. Rendu par `just rendu double-pont-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 1030
+fichiers = [
+  "Photos de vacances en montagne, été 2026/",
+  "Photos de vacances en montagne, été 2026/liste.txt:1200",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { touche = "b", ctrl = true },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Photos de vacances en montagne, été 2026" },
+  { touche = "Entree" },
+  { touche = "Tab" },
+  { choisir = "notes.txt" },
+]

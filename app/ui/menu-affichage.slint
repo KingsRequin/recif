@@ -1,0 +1,217 @@
+// Le menu des options d'affichage (maquette : `.ep-menu-pied`), ouvert par le bouton de la barre du
+// bas : comment la liste se regroupe, puis des options à voyant. Il reste ouvert après un choix. Ses
+// lignes viennent du Rust, qui apprend le choix par son rang ; les segments sont les premières.
+
+import { FondDeChoix } from "fond-de-choix.slint";
+import { Balise } from "theme.slint";
+import { BulleAuDessus } from "icone.slint";
+import { ClavierDeMenu, FondDeMenu } from "menu-actions.slint";
+import { LigneOption } from "menu-options.slint";
+
+export global OptionsUi {
+    // Combien de lignes, en tête, sont des segments.
+    in property <int> segments;
+}
+
+// Un segment de « Regrouper par ».
+component Segment inherits FondDeChoix {
+    in property <LigneOption> option;
+    in property <bool> au-curseur;
+    // Celle du menu qui s'allume, sous le pointeur ou le clavier (`ClavierDeMenu.allumee`).
+    in property <bool> allumee;
+    out property <bool> survolee: souris.has-hover;
+    callback choisir();
+    callback survoler();
+
+    private property <bool> claire: root.option.coche || root.allumee;
+
+    height: 26px;
+    horizontal-stretch: 1;
+    pris: root.option.coche;
+    presse: souris.pressed;
+    survole: root.claire;
+    accessible-role: button;
+    accessible-label: "Regrouper par : \{root.option.libelle}";
+    accessible-checkable: true;
+    accessible-checked: root.option.coche;
+    accessible-action-default => {
+        root.choisir();
+    }
+
+    souris := TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move {
+                root.survoler();
+            }
+        }
+        clicked => {
+            root.choisir();
+        }
+    }
+    Text {
+        text: root.option.libelle;
+        color: root.claire ? Balise.texte : Balise.texte-2;
+    }
+    // Enfoncé, le survol ne le distinguerait pas : le curseur du clavier s'y montre par son anneau.
+    if root.au-curseur && root.option.coche: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+}
+
+// Une option : son voyant, allumé quand elle l'est.
+component Option inherits Rectangle {
+    in property <LigneOption> option;
+    // Du bord du menu à la ligne.
+    in property <length> marge;
+    in property <bool> allumee;
+    out property <bool> survolee: souris.has-hover;
+    callback choisir();
+    callback survoler();
+    private property <bool> active: root.option.pourquoi == "";
+    private property <string> bulle: root.active ? root.option.infobulle : root.option.pourquoi;
+
+    height: 30px;
+    min-width: rangee.min-width;
+    border-radius: Balise.rayon-petit;
+    background: !root.active ? transparent : souris.pressed ? Balise.appui : root.allumee ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.option.libelle;
+    accessible-description: root.bulle;
+    accessible-enabled: root.active;
+    accessible-checkable: true;
+    accessible-checked: root.option.coche;
+    accessible-action-default => {
+        if root.active {
+            root.choisir();
+        }
+    }
+
+    souris := TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move {
+                root.survoler();
+            }
+        }
+        clicked => {
+            if root.active {
+                root.choisir();
+            }
+        }
+    }
+    rangee := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 16px;
+                height: 4px;
+                border-radius: 2px;
+                background: root.option.coche ? Balise.voyant : Balise.voyant-eteint;
+                animate background { duration: Balise.duree-picto; }
+            }
+        }
+        Text {
+            text: root.option.libelle;
+            color: root.active ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+    }
+    // À gauche du menu, à 8 px, à la hauteur de sa ligne : au-dessus, elle couvrirait l'option précédente.
+    // Dans une petite fenêtre, elle passe à la ligne à 8 px du bord.
+    if root.bulle != "": BulleAuDessus {
+        x: -root.marge - 8px - self.width;
+        y: (root.height - self.height) / 2;
+        largeur-max: root.absolute-position.x - root.marge - 16px;
+        texte: root.bulle;
+        survol: souris.has-hover;
+    }
+}
+
+export component MenuAffichage inherits FondDeMenu {
+    in property <[LigneOption]> lignes;
+    // Le rang du curseur clavier (-1 : aucun), tenu par le Rust.
+    in property <int> curseur: -1;
+    callback choisir(int);
+    callback deplacer <=> clavier.deplacer;
+    callback fermer <=> clavier.fermer;
+
+    private property <int> segments: OptionsUi.segments;
+
+    width: max(240px, colonne.preferred-width);
+    height: colonne.preferred-height;
+
+    clavier := ClavierDeMenu {
+        curseur: root.curseur;
+        nombre: root.lignes.length;
+        avec-espace: true;
+        valider(i) => {
+            root.choisir(i);
+        }
+    }
+
+    colonne := VerticalLayout {
+        padding: root.marge;
+        HorizontalLayout {
+            padding: 6px;
+            padding-left: 10px;
+            padding-right: 10px;
+            Text {
+                text: "Regrouper par";
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+            }
+        }
+        HorizontalLayout {
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-bottom: 4px;
+            Rectangle {
+                background: Balise.boitier;
+                border-width: 1px;
+                border-color: Balise.trait;
+                border-radius: Balise.rayon;
+                HorizontalLayout {
+                    padding: 3px;
+                    spacing: 2px;
+                    for i in root.segments: Segment {
+                        option: root.lignes[i];
+                        au-curseur: i == root.curseur;
+                        allumee: clavier.allumee(i, self.survolee);
+                        survoler => {
+                            clavier.suivre(i);
+                        }
+                        choisir => {
+                            root.choisir(i);
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            padding: 5px;
+            padding-left: 4px;
+            padding-right: 4px;
+            Rectangle {
+                height: 1px;
+                background: Balise.trait-net;
+            }
+        }
+        for i in root.lignes.length - root.segments: Option {
+            option: root.lignes[root.segments + i];
+            marge: root.marge;
+            allumee: clavier.allumee(root.segments + i, self.survolee);
+            survoler => {
+                clavier.suivre(root.segments + i);
+            }
+            choisir => {
+                root.choisir(root.segments + i);
+            }
+        }
+    }
+}

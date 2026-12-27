@@ -1,0 +1,168 @@
+// Les gestes de la souris sur un élément de la liste : l'appui, le choix, le double-clic, le menu
+// du clic droit, le glisser, le rectangle de sélection. L'élément qui la porte se dessine ; elle couvre
+// toute sa cellule.
+
+import { EtapeUi, TirageUi } from "trace.slint";
+
+export component Prise inherits TouchArea {
+    // Le rang de l'élément ; -1 quand toute la liste s'est refaite sous un bouton tenu : la cellule reste
+    // pour garder la souris, et ne montre plus rien.
+    in property <int> rang;
+    // L'élément est choisi.
+    in property <bool> choisie;
+    // Un nom s'édite dans la liste : la molette n'y fait rien (R151).
+    in property <bool> edition;
+    // Le seuil du glisser (pixels logiques, posé par le Rust) : le pointeur qui s'éloigne de son
+    // appui de plus que lui, un bouton tenu depuis l'appui sur l'élément, le fait glisser.
+    in property <length> seuil-glisser;
+    // Un appui du bouton gauche au point du pointeur y tirerait un rectangle au lieu de faire glisser
+    // l'élément (R831). Lu à l'appui seulement.
+    in property <bool> rectangle-permis;
+    // Un appui du bouton gauche, avec Ctrl et Maj (sur un élément choisi, au relâché : R226).
+    callback appui(bool, bool);
+    callback ouvrir();
+    // Un clic droit, relâché sans glisser, au point (x, y) de son appui dans la fenêtre, avec
+    // Maj.
+    callback menu(length, length, bool);
+    // Le glisser part, du bouton droit si vrai : une fois par appui.
+    callback glisser(bool);
+    // Un bouton vient d'être pressé (vrai), avant tout le reste, ou relâché, après : d'ici là, la
+    // cellule ne passe pas à un autre élément.
+    callback tenir(bool);
+    // Le rectangle parti de cet élément.
+    callback rectangle(TirageUi);
+    // Ctrl+molette, de cette hauteur : la taille des miniatures.
+    callback molette-taille(length);
+
+    // L'appui en cours : son bouton (0 aucun, 1 gauche, 2 droit), son point dans la cellule, celui
+    // dans la fenêtre (le menu s'y ouvre, même si la cellule a bougé d'ici le relâché), et ses
+    // touches ; vrai une fois son glisser parti ; vrai si son choix attend le relâché (un élément
+    // choisi peut emporter tout le choix en glissant, R226 ; avec Ctrl ou Maj, un rectangle part du
+    // choix d'avant l'appui, R832) ; vrai s'il peut tirer un rectangle, et s'il en tire un.
+    private property <int> tenu;
+    private property <length> appui-x;
+    private property <length> appui-y;
+    private property <length> menu-x;
+    private property <length> menu-y;
+    private property <bool> appui-ctrl;
+    private property <bool> appui-maj;
+    private property <bool> parti;
+    private property <bool> differe;
+    private property <bool> tirable;
+    out property <bool> tire;
+
+    // Un appui dont l'élément est parti ne donne plus rien ; le rectangle déjà tiré continue (R909).
+    function oublier-l-appui-perdu() {
+        if root.rang < 0 {
+            root.tenu = 0;
+        }
+    }
+
+    function dire(etape: EtapeUi, x: length, y: length) {
+        root.rectangle({
+            etape: etape,
+            x: root.absolute-position.x + x,
+            y: root.absolute-position.y + y,
+            ctrl: root.appui-ctrl,
+            maj: root.appui-maj,
+        });
+    }
+
+    // Le bouton gauche choisit à l'appui, sauf un élément choisi sans Maj, ou là où un rectangle peut
+    // partir avec Ctrl ou Maj : au relâché, s'il n'a pas glissé. Le bouton droit choisit seul à l'appui
+    // un élément qui ne l'est pas, et ouvre le menu au relâché, s'il n'a pas glissé (R226). L'un ou
+    // l'autre, tenu, fait glisser l'élément au-delà du seuil. Celui du milieu ne fait que tenir la souris :
+    // rien d'autre n'est survolé.
+    pointer-event(e) => {
+        root.oublier-l-appui-perdu();
+        // Un autre bouton pressé ou relâché pendant un rectangle le finit : il rend la souris. Pressé, il
+        // ne fait rien d'autre.
+        if root.tire && e.kind != PointerEventKind.move {
+            root.tire = false;
+            root.dire(EtapeUi.fin, root.mouse-x, root.mouse-y);
+            if e.kind == PointerEventKind.down {
+                return;
+            }
+        }
+        // Tout appui, gauche ou droit, repart de zéro avec son bouton : si un bouton était
+        // encore tenu, son relâché s'est perdu (pris par la boucle d'un autre).
+        if e.kind == PointerEventKind.down && (e.button == PointerEventButton.left || e.button == PointerEventButton.right) {
+            root.tenir(true);
+            root.tenu = e.button == PointerEventButton.left ? 1 : 2;
+            root.appui-x = root.mouse-x;
+            root.appui-y = root.mouse-y;
+            root.menu-x = root.absolute-position.x + root.mouse-x;
+            root.menu-y = root.absolute-position.y + root.mouse-y;
+            root.appui-ctrl = e.modifiers.control;
+            root.appui-maj = e.modifiers.shift;
+            root.parti = false;
+            root.tirable = root.tenu == 1 && !root.choisie && root.rectangle-permis;
+            root.differe = root.tirable ? e.modifiers.control || e.modifiers.shift : root.tenu == 1 && root.choisie && !e.modifiers.shift;
+            if root.tenu == 1 && !root.differe {
+                root.appui(e.modifiers.control, e.modifiers.shift);
+            } else if root.tirable {
+                root.dire(EtapeUi.appui, root.mouse-x, root.mouse-y);
+            } else if root.tenu == 2 && !root.choisie {
+                // Comme dans l'explorateur, l'appui droit choisit seul un élément qui ne l'est
+                // pas ; son menu vient au relâché.
+                root.appui(false, false);
+            }
+        } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && root.tenu == 1 {
+            root.tenu = 0;
+            if root.differe && !root.parti {
+                root.appui(root.appui-ctrl, root.appui-maj);
+            }
+            root.tenir(false);
+        } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.right && root.tenu == 2 {
+            root.tenu = 0;
+            if !root.parti {
+                root.menu(root.menu-x, root.menu-y, e.modifiers.shift);
+            }
+            root.tenir(false);
+        } else if e.kind == PointerEventKind.down && root.tenu == 0 {
+            root.tenir(true);
+        } else if e.kind == PointerEventKind.cancel || (e.kind == PointerEventKind.up && (root.tenu == 0 || root.parti)) {
+            // Relâché par un autre bouton, le geste parti est fini aussi : Slint rend la souris.
+            root.tenu = 0;
+            root.tenir(false);
+        }
+    }
+    moved => {
+        root.oublier-l-appui-perdu();
+        if root.tenu != 0 && !root.parti && (abs(root.mouse-x - root.appui-x) > root.seuil-glisser || abs(root.mouse-y - root.appui-y) > root.seuil-glisser) {
+            root.parti = true;
+            if root.tirable {
+                root.tire = true;
+                root.dire(EtapeUi.depart, root.appui-x, root.appui-y);
+            } else {
+                root.glisser(root.tenu == 2);
+            }
+        }
+        if root.tire {
+            root.dire(EtapeUi.suite, root.mouse-x, root.mouse-y);
+        }
+    }
+    // Le second appui d'un double-clic tombe sur un élément choisi : son choix au relâché n'a plus
+    // lieu, l'élément s'ouvre.
+    double-clicked => {
+        root.differe = false;
+        root.ouvrir();
+    }
+    // Ctrl+molette ne fait jamais défiler. Pendant un renommage, la molette ne fait rien : l'élément du
+    // champ reste où il est (R151). Pendant un rectangle, la souris tenue ne la laisse qu'ici : elle
+    // défile, avec Ctrl aussi, qui est aux touches du rectangle.
+    scroll-event(e) => {
+        if root.tire {
+            root.rectangle({ etape: EtapeUi.molette, y: e.delta-y });
+            return accept;
+        }
+        if root.edition {
+            return accept;
+        }
+        if e.modifiers.control {
+            root.molette-taille(e.delta-y);
+            return accept;
+        }
+        reject
+    }
+}

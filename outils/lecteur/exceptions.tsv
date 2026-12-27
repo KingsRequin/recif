@@ -1,0 +1,39 @@
+fichier	phrase	raison
+mpv/include/mpv/client.h	unless built with -Dgpl=false, which makes it LGPLv2+	parle de mpv entier ; le fichier lui-même est sous ISC
+mpv/include/mpv/client.h	the client API is licensed under ISC (see above)	renvoie au texte ISC du même fichier, cité
+mpv/misc/charset_conv.c	Based on code taken from libass (ISC license), which was originally part of MPlayer (GPL)	dit l'histoire d'un code repris sous ISC ; le fichier est sous LGPL
+libplacebo/src/common.c	(relicensed from GPL to LGPL)	dit l'histoire d'un code repris sous LGPL
+shaderc/third_party/glslang/glslang/MachineIndependent/glslang_tab.cpp*	As a special exception, you may create a larger work that contains part or all of the Bison parser skeleton and distribute that work under terms of your choice	produit par Bison, dont l'exception libère ce qu'il écrit
+execution/mingw-w64/mingw-w64-crt/*	It has also been designated as GPL compatible by the Free Software Foundation (FSF).	parle de la licence Zope, permissive, citée
+mpv/sub/osd_font.otf	(binaire)	police des symboles de mpv, tirée de son dossier TOOLS/mpv-osd-symbols.sfdir ; mpv/Copyright ne la met pas à part : LGPL 2.1 ou ultérieure
+mpv/etc/mpv-icon.ico	(binaire)	icône de mpv ; mpv/Copyright ne la met pas à part : LGPL 2.1 ou ultérieure
+*/__algorithm/lower_bound.h	has been in the public domain for decades	parle d'une méthode de recherche, pas du fichier
+*/__filesystem/perms.h	permission bits	droits d'un fichier sur le disque
+execution/llvm-project/libcxx/src/charconv.cpp	contributed with the following license	annonce la licence de LLVM, dite à la ligne suivante
+execution/mingw-w64/mingw-w64-crt/stdio/mingw_pformat.c	deployed under its accompanying terms of use	annonce la licence de Lucent, dite à la ligne suivante et citée
+*/io.h	Check for execute permission	droits d'un fichier sur le disque
+*/io.h	Check for write permission	droits d'un fichier sur le disque
+*/io.h	Check for read permission	droits d'un fichier sur le disque
+*libavcodec/avcodec.h	Return the libavcodec license	décrit une fonction
+*libavfilter/avfilter.h	Return the libavfilter license	décrit une fonction
+*libavformat/avformat.h	Return the libavformat license	décrit une fonction
+*libavutil/avutil.h	Return the libavutil license	décrit une fonction
+*libswscale/swscale.h	Return the libswscale license	décrit une fonction
+*libswresample/swresample.h	Return the swr license. Returns the license of libswresample	décrit une fonction
+ffmpeg/libavcodec/pcm-dvd.c	in any commercial software or player	parle des disques, pas du fichier
+*libavformat/avio.h	existence or permission status	droits d'un fichier sur le disque
+*/filters.c	fmtconv (WTFPL Licensed)	renvoie à d'autres filtres ; la WTFPL ne demande rien
+mpv/video/out/filter_kernels.c	fmtconv (WTFPL Licensed)	renvoie à d'autres filtres ; la WTFPL ne demande rien
+mpv/video/csputils.c	Copyleft (C) 2009 Reimar Döffinger	manière de signer ; la LGPL suit
+*/freetype/freetype.h	Restricted License embedding	décrit ce que dit une police
+*/freetype/freetype.h	without first obtaining permission of the font software copyright owner	décrit ce que dit une police
+fribidi/gen.tab/unidata/UnicodeData.txt	COMMERCIAL MINUS SIGN	nom d'un caractère
+harfbuzz/src/hb-blob.cc	with Matthias Clasen and Allison Lortie permission	code de GLib donné à HarfBuzz par ses auteurs, sous sa licence
+harfbuzz/src/hb-cairo-utils.cc	Used by permission to relicense to HarfBuzz license	code donné à HarfBuzz par ses auteurs, sous sa licence
+harfbuzz/src/hb-directwrite-shape.cc	is relicensed to MIT for HarfBuzz use	code donné à HarfBuzz par son auteur, sous sa licence
+harfbuzz/src/hb-outline.cc	Permission has been obtained from the FreeType authors of the code to relicense it under the HarfBuzz license	code donné à HarfBuzz par ses auteurs, sous sa licence
+harfbuzz/src/hb-ot-name.h	LICENSE: License Description	nom d'un champ des polices
+harfbuzz/src/hb-ot-name.h	LICENSE_URL: URL where additional licensing information can be found	nom d'un champ des polices
+libplacebo/src/dither.c	The original code is taken from mpv, under the same license	repris de mpv, sous LGPL comme lui
+*/freetype/freetype.h	a license with the font vendor may be separately required	décrit ce que dit une police
+fribidi/gen.tab/unidata/UnicodeData.txt	COPYLEFT SYMBOL	nom d'un caractère

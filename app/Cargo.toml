@@ -1,0 +1,57 @@
+[package]
+name = "recif"
+description = "Récif, explorateur de fichiers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "recif"
+path = "src/main.rs"
+
+[features]
+# Le second moteur de rendu, pour comparer (R3029) : `RECIF_RENDU=femtovg` n'a d'effet qu'avec elle. Jamais publiée.
+femtovg = ["slint/renderer-femtovg"]
+
+[dependencies]
+# La largeur d'un texte, dans la police de l'interface.
+owned_ttf_parser.workspace = true
+# L'image du rendu hors écran (`--rendu`).
+png = "0.18"
+recif-apercu.workspace = true
+recif-core.workspace = true
+recif-distant.workspace = true
+recif-lien.workspace = true
+recif-pose.workspace = true
+recif-sys.workspace = true
+recif-ui.workspace = true
+# L'image du glisser, dessinée hors de Slint.
+resvg.workspace = true
+# Le scénario du rendu hors écran.
+serde.workspace = true
+# `unstable-winit-030` : les attributs de la fenêtre de winit (classe, opacité, dépôt).
+# `unstable-fontique-012` : les polices de repli des écritures que KingsRequin n'a pas (`polices.rs`).
+slint = { workspace = true, features = ["unstable-winit-030", "unstable-fontique-012"] }
+# La copie corrigée de l'image à l'écran (`[patch.crates-io]`) : elle dit ici ses échecs.
+softbuffer = { version = "0.4.8", default-features = false }
+toml.workspace = true
+
+[dev-dependencies]
+essais-par-regles.workspace = true
+# Le garde-fou des essais : une opération sur les fichiers lancée par un test hors de son
+# dossier temporaire panique avant d'agir.
+recif-apercu = { workspace = true, features = ["garde-essais"] }
+recif-distant = { workspace = true, features = ["garde-essais"] }
+recif-lien = { workspace = true, features = ["garde-essais"] }
+recif-pose = { workspace = true, features = ["garde-essais"] }
+recif-sys = { workspace = true, features = ["garde-essais"] }
+serde_json.workspace = true
+# Les archives des essais du rendu.
+tar.workspace = true
+tempfile.workspace = true
+
+# Manifeste et icône de l'exe (build.rs).
+[build-dependencies]
+embed-resource = "3"

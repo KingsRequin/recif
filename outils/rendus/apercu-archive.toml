@@ -1,0 +1,12 @@
+# La liste d'une archive dans l'aperçu (dessin E, R281) : son résumé, ses dossiers puis ses
+# fichiers, une taille par ligne. Rendu par `just rendu apercu-archive` (format :
+# app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "sauvegarde.tar.gz", source = "medias/sauvegarde.tar.gz" },
+  { nom = "vacances.zip", source = "medias/vacances.zip" },
+]
+gestes = [{ choisir = "vacances.zip" }]

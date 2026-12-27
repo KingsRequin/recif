@@ -1,0 +1,44 @@
+// Un nom à sa place ; trop long, seul son début s'abrège : la fin, où deux copies diffèrent, se voit toujours.
+
+import { Balise } from "theme.slint";
+
+export component NomDuLot inherits Rectangle {
+    in property <string> debut;
+    in property <string> fin;
+    in property <color> couleur;
+    // La place qu'il peut prendre ; il n'en prend que ce qu'il lui faut.
+    in property <length> place;
+
+    private property <bool> tient: root.fin == "" || entier.preferred-width <= root.place;
+
+    // Un texte vide qui s'abrège garde la largeur de « … ».
+    width: entier.text == "" ? 0px : min(entier.preferred-width, root.place);
+
+    entier := Text {
+        width: 100%;
+        height: 100%;
+        visible: root.tient;
+        text: root.debut + root.fin;
+        color: root.couleur;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if !root.tient: Rectangle {
+        Text {
+            x: 0;
+            width: fin.x;
+            height: 100%;
+            text: root.debut;
+            color: root.couleur;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        fin := Text {
+            x: max(0px, parent.width - self.preferred-width);
+            height: 100%;
+            text: root.fin;
+            color: root.couleur;
+            vertical-alignment: center;
+        }
+    }
+}

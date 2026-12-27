@@ -1,0 +1,12 @@
+# Un raccourci dans l'aperçu (dessin F, R285) : l'icône de sa cible, où il mène, et « Aller à la
+# cible » au pied.
+# Rendu par `just rendu apercu-raccourci` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "Applis/recif.exe", source = "@recif" },
+  { nom = "recif.lnk", raccourci = "Applis/recif.exe" },
+  { nom = "site.url", source = "medias/site.url" },
+]
+gestes = [{ choisir = "recif.lnk" }]

@@ -1,0 +1,90 @@
+Alt+D | adresse : Saisie
+Alt+Fin | menu : Actions 19 false
+Alt+Maj+D | adresse : Saisie
+Alt+Maj+Fin | menu : Actions 19 false
+Alt+Maj+Origine | menu : Actions 0 false
+Alt+Maj+P | aperçu : false
+Alt+Maj+d | adresse : Saisie
+Alt+Maj+p | aperçu : false
+Alt+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+Maj+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Alt+Origine | menu : Actions 0 false
+Alt+P | aperçu : false
+Alt+d | adresse : Saisie
+Alt+p | aperçu : false
+Alt+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Alt+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Ctrl+, | boîte : Reglages ; menu : Aucun -1 false
+Ctrl+Alt+Fin | menu : Actions 19 false
+Ctrl+Alt+Maj+Fin | menu : Actions 19 false
+Ctrl+Alt+Maj+Origine | menu : Actions 0 false
+Ctrl+Alt+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Alt+Maj+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+Ctrl+Alt+Maj+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Ctrl+Alt+Origine | menu : Actions 0 false
+Ctrl+Alt+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Alt+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+Ctrl+Alt+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Ctrl+B | barre : 56 ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+F | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Ctrl+F10 | double : true true ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Fin | menu : Actions 19 false
+Ctrl+L | adresse : Saisie
+Ctrl+Maj+, | boîte : Reglages ; menu : Aucun -1 false
+Ctrl+Maj+F | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false
+Ctrl+Maj+Fin | menu : Actions 19 false
+Ctrl+Maj+L | adresse : Saisie
+Ctrl+Maj+Origine | menu : Actions 0 false
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+f | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; menu : Aucun -1 false
+Ctrl+Maj+l | adresse : Saisie
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Maj+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+Ctrl+Maj+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Ctrl+Origine | menu : Actions 0 false
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+T | onglets : e a d a [3] ; choisis : 
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+b | barre : 56 ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+f | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Ctrl+l | adresse : Saisie
+Ctrl+t | onglets : e a d a [3] ; choisis : 
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Ctrl+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+Ctrl+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+F10 | double : false false ; menu : Aucun -1 false ; clavier ailleurs : false
+F12 | lancés : [ClaudeCode("a")]
+F3 | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Fin | menu : Actions 19 false
+Maj+F12 | lancés : [Codex("a")]
+Maj+F3 | adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false ; clavier ailleurs : false || tenue : adresse : Recherche ; recherche : true "" false ; menu : Aucun -1 false
+Maj+Fin | menu : Actions 19 false
+Maj+Origine | menu : Actions 0 false
+Maj+Tab | clavier ailleurs : false
+Maj+Tab inverse | clavier ailleurs : false
+Maj+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+Maj+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+Maj+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false
+Origine | menu : Actions 0 false
+Tab | clavier ailleurs : false
+Tab inverse | clavier ailleurs : false
+Échap | menu : Aucun -1 false ; clavier ailleurs : false
+↑ | menu : Actions 19 false || tenue : menu : Actions 16 false
+↓ | menu : Actions 0 false || tenue : menu : Actions 3 false

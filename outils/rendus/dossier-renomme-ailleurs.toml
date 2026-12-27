@@ -1,0 +1,23 @@
+# Le dossier montré renommé par un autre programme (tâche 14) : « Captures » est montré ; la
+# fenêtre inactive, il est renommé sur le disque « Captures 2026 ». La surveillance voit le
+# renommage (R242 à R244) et l'onglet le suit : titre, chemin et liste de « Captures 2026 » ; le
+# retour sur la fenêtre vérifie aussi son chemin (R233). Le journal du rendu dit le dossier de
+# chaque onglet. Rendu par `just rendu
+# dossier-renomme-ailleurs` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "notes.txt:2048",
+]
+gestes = [
+  { choisir = "Captures" },
+  { touche = "Entree" },
+  { active = false },
+  { renomme = ["Captures", "Captures 2026"] },
+  { active = true },
+  { montre = "Captures 2026" },
+]

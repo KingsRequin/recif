@@ -1,0 +1,27 @@
+# La confirmation d'une suppression définitive qui prend des éléments cachés (R830) : Ctrl+A, puis
+# Maj+Suppr. Rien n'est effacé : le rendu ne confirme pas, et ses opérations sont simulées.
+# Rendu par `just rendu suppression-caches` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+fichiers = [
+  ".config/",
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  ".gitignore:64",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "journal.log:1536@777600",
+  "brouillon.wav:10485760@-5184000",
+]
+caches = [".config", ".gitignore", "journal.log", "brouillon.wav"]
+gestes = [
+  { clic = [900.0, 696.0] },
+  { touche = "Bas", repetitions = 4 },
+  { touche = "Espace" },
+  { touche = "Echap" },
+  { clic = [600.0, 640.0] },
+  { touche = "a", ctrl = true },
+  { touche = "Suppr", maj = true },
+]

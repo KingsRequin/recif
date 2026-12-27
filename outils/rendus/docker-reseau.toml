@@ -1,0 +1,21 @@
+# La question avant d'arrêter un conteneur dont d'autres empruntent le réseau.
+# Rendu par `just rendu docker-reseau` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = ["srv/boutique/compose.yaml:900"], conteneurs = [
+    ["boutique-web", "nginx:1.29", "running", "Up 12 hours (healthy)", "boutique", "/srv/boutique", "web"],
+    ["boutique-taches", "boutique-taches", "exited", "Exited (0) 3 weeks ago", "boutique", "/srv/boutique", "taches"],
+    ["boutique-base", "postgres:17-alpine", "running", "Up 12 hours (unhealthy)", "boutique", "/srv/boutique", "base"],
+    ["carnet", "registre.exemple.org/equipe/carnet-de-bord:2026.12.1", "restarting", "Restarting (1) 5 seconds ago", "carnet de bord", "/srv/applications/carnet de bord", "carnet"],
+    ["carnet-cache", "redis:8", "paused", "Up 3 months (Paused)", "carnet de bord", "/srv/applications/carnet de bord", "cache"],
+    ["melange-a", "exemple/melange:1", "running", "Up 5 days", "melange", "/srv/melange", "a"],
+    ["melange-b", "exemple/melange:1", "created", "Created", "melange", "/srv/autre", "b"],
+    ["perdu", "exemple/perdu:3", "dead", "Dead", "perdu", "", "perdu"],
+    ["relais", "exemple/relais:2", "running", "Up 2 days", "", "", ""],
+    ["un-conteneur-au-nom-vraiment-tres-long-que-personne-ne-tape-jamais-en-entier", "exemple/essai:1", "running", "Up 40 seconds (health: starting)", "", "", ""],
+  ], reseaux = [["relais", "boutique-web"], ["melange-a", "boutique-web"]] },
+  { nom = "beta", docker_panne = "Absent" },
+  { nom = "gamma" },
+]
+gestes = [{ docker = "alpha" }, { touche = "Bas" }, { touche = "Bas" }, { touche = "Bas" }, { touche = "Bas" }, { touche = "Menu" }, { action = "arreter" }]

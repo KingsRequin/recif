@@ -1,0 +1,15 @@
+# Un jeu ajouté à la main, dont le programme reste à choisir et les sauvegardes le sont : les trois boutons de sa
+# carte, celui du programme survolé.
+# Rendu par `just rendu jeux-programme` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+fichiers = ["Travaux/", "Jeux/Le phare/"]
+medias = [{ nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" }]
+jeux_trouves = [
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png", sauvegardes = true },
+]
+pages = { jeux = ["Travaux/"] }
+sauvegardes_choisies = ["Travaux/"]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ choisir = "Travaux" }, { survol = [370.0, 240.0] }, { survol = [330.0, 365.0] }, { attendre = 900 }]

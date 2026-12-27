@@ -1,0 +1,13 @@
+# La plus petite fenêtre : la boîte y tient, la liste prend ce qui reste, les noms longs s'abrègent.
+# Rendu par `just rendu lot-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 400
+apercu = false
+fichiers = ["Croquis/", "Départ/", "plage 004.jpg:1153434", "plage 011.jpg:2204101", "plage 012.JPG:1893200", "phare.png:804211", "marée basse.jpg:930112", "Marché du dimanche, premier passage.jpg:1204000", "liste.txt:2048"]
+gestes = [
+  { choisir = "phare.png" },
+  { touche = "a", ctrl = true },
+  { touche = "F2" },
+  { saisie = "Vacances en Bretagne avec toute la famille, été 2026, #" },
+  { attendre = 300 },
+]

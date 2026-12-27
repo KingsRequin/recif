@@ -1,0 +1,29 @@
+# Le clic droit sur le fond de la liste (dessin A), à 1920 px, près du coin bas droit : la
+# sélection se vide, et le menu du fond est retourné vers le haut et vers la gauche, à 8 px des
+# bords au plus. Des fichiers au presse-papiers : « Coller » s'allume ; rien à annuler.
+# Rendu par `just rendu menu-fond` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { choisir = "notes.txt" },
+  { presse_papiers = ["budget.xlsx"] },
+  { clic = [1800.0, 900.0], bouton = "droit" },
+  { attendre = 300 },
+]

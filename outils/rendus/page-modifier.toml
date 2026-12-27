@@ -1,0 +1,19 @@
+# Le menu du clic droit sur la page « Musique » de la barre latérale (première image), puis sa boîte, le clavier
+# dans les couleurs.
+# Rendu par `just rendu page-modifier` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "Vacances/", "budget.xlsx:24576", "notes.txt:2048"]
+pages = { projets = ["Captures/"] }
+pages_creees = [{ nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/"] }]
+gestes = [
+  { clic = [100.0, 361.0], bouton = "droit" },
+  { attendre = 300 },
+  { photo = "page-menu.png" },
+  { touche = "Bas", repetitions = 2 },
+  { touche = "Entree" },
+  { touche = "Tab" },
+  { touche = "Tab" },
+  { attendre = 300 },
+]

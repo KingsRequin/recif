@@ -1,0 +1,16 @@
+# Trois lignes choisies dans du code de l'aperçu (R294).
+# Rendu par `just rendu apercu-choix-lignes` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "signes.txt", source = "medias/signes.txt" },
+]
+gestes = [
+  { choisir = "main.rs" },
+  { appui = [1448.0, 211.0] },
+  { survol = [1540.0, 251.0] },
+  { relache = [1540.0, 251.0] },
+]

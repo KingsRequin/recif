@@ -1,0 +1,201 @@
+// Le coin de la barre de titre maison : les bascules et les boutons de la fenêtre, sur le
+// fond du boîtier, et le haut de la barre latérale. Les rangées d'onglets sont aux panneaux
+// (`panneau.slint`) ; la bande annonce leurs zones avec les siennes.
+//
+// Windows ne dessine plus de barre de titre (WM_NCCALCSIZE, côté Rust) : tout ce qui n'est pas
+// annoncé comme cliquable dans la bande déplace la fenêtre, et le bouton Agrandir est rendu à
+// Windows pour le menu Snap Layouts. Les zones partent au Rust en pixels logiques de la fenêtre.
+
+import { Balise } from "theme.slint";
+import { BoutonIcone, Bulle, Icone } from "icone.slint";
+import { BasculeApercu, BasculeDouble } from "bascules.slint";
+import { ApercuUi } from "apercu-vue.slint";
+import { Panneaux } from "panneaux.slint";
+import { Raccourcis } from "raccourcis.slint";
+import { Rect } from "zones.slint";
+
+// Réduire, Agrandir ou Fermer : 46 px de large, toute la hauteur de la bande. Fermer devient
+// rouge comme dans Windows.
+component BoutonFenetre inherits Rectangle {
+    in property <image> icone;
+    in property <string> libelle;
+    in property <bool> fermer;
+    // Survol et appui tenus par le Rust : la zone du bouton Agrandir est rendue à Windows
+    // (HTMAXBUTTON), Slint n'y reçoit donc pas la souris.
+    in property <bool> survol-force;
+    in property <bool> appui-force;
+    callback clic();
+
+    out property <Rect> zone: {
+        x: root.absolute-position.x,
+        y: root.absolute-position.y,
+        largeur: root.width,
+        hauteur: root.height,
+    };
+
+    private property <bool> survole: souris.has-hover || root.survol-force;
+    private property <bool> appuye: souris.pressed || root.appui-force;
+    private property <bool> rouge: root.fermer && (root.survole || root.appuye);
+
+    width: 46px;
+    height: Balise.h-titre;
+    background: root.rouge ? Balise.fermer-fond : root.appuye ? Balise.appui : root.survole ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    Icone {
+        source: root.icone;
+        colorize: root.rouge ? Balise.fermer-icone : root.survole ? Balise.texte : Balise.icone;
+    }
+}
+
+export component BarreTitre inherits Rectangle {
+    in property <bool> agrandie;
+    in property <bool> agrandir-survol;
+    in property <bool> agrandir-appui;
+    // Les rangées d'onglets qui touchent le haut de la fenêtre (une, ou deux côte à côte), à
+    // annoncer cliquables avec le coin.
+    in property <[Rect]> rangees;
+    // La largeur de la barre latérale, et si elle est repliée : la place de son bouton.
+    in property <length> largeur-cote;
+    in property <bool> rail;
+    callback basculer-barre();
+    // La bande d'onglets qui touche le haut de la fenêtre s'arrête 40 px avant le coin (maquette :
+    // `.ep-glisser`), pour qu'il reste de quoi prendre la fenêtre.
+    public pure function avant-le-coin(place: Rect) -> Rect {
+        return {
+            x: place.x,
+            y: place.y,
+            largeur: place.y > 0 ? place.largeur : clamp(b-double.x - 40px - place.x, 0px, place.largeur),
+            hauteur: place.hauteur,
+        };
+    }
+
+    callback reduire();
+    callback basculer-agrandissement();
+    callback fermer();
+    // Le bouton Agrandir, puis ce qui se clique dans la bande (pixels logiques de la fenêtre).
+    callback zones(Rect, [Rect]);
+
+    height: Balise.h-titre;
+
+    // Écart entre les boutons de la fenêtre, comme dans la maquette (le `gap` du coin).
+    private property <length> ecart-boutons: 6px;
+
+    // Public : la fenêtre la rappelle quand le Rust a branché son rappel. Le coin, de la bascule
+    // du double panneau à Fermer, est annoncé d'un bloc sur toute la hauteur de la bande, écarts
+    // compris : un double-clic entre deux boutons n'agrandit rien (R264).
+    public function annoncer() {
+        if root.rangees.length > 1 {
+            root.zones(b-agrandir.zone, [root.zone-du-repli, root.rangees[0], root.rangees[1], root.zone-du-coin]);
+        } else {
+            root.zones(b-agrandir.zone, [root.zone-du-repli, root.rangees[0], root.zone-du-coin]);
+        }
+    }
+    private property <Rect> zone-du-coin: {
+        x: b-double.absolute-position.x,
+        y: b-reduire.absolute-position.y,
+        largeur: b-fermer.absolute-position.x + b-fermer.width - b-double.absolute-position.x,
+        hauteur: b-reduire.height,
+    };
+
+    // Le bouton de la barre latérale seul : autour de lui, la bande déplace la fenêtre.
+    private property <Rect> zone-du-repli: {
+        x: b-replier.absolute-position.x,
+        y: b-replier.absolute-position.y,
+        largeur: b-replier.width,
+        hauteur: b-replier.height,
+    };
+
+    // Ce qui déplace les zones : la largeur de la fenêtre (les boutons suivent son bord droit),
+    // les bascules qui gagnent ou perdent leur libellé, une rangée d'onglets qui grandit, et la barre
+    // latérale qui se replie.
+    private property <length> bord-boutons: b-double.absolute-position.x;
+    private property <Rect> premiere-rangee: root.rangees[0];
+    private property <Rect> seconde-rangee: root.rangees[1];
+    changed bord-boutons => {
+        root.annoncer();
+    }
+    changed premiere-rangee => {
+        root.annoncer();
+    }
+    changed seconde-rangee => {
+        root.annoncer();
+    }
+    changed zone-du-repli => {
+        root.annoncer();
+    }
+
+    // Le haut de la barre latérale : le bouton qui la replie, centré dans le rail.
+    b-replier := BoutonIcone {
+        x: root.rail ? (root.largeur-cote - self.width) / 2 : 10px;
+        y: (root.height - self.height) / 2;
+        icone: @image-url("../icones/lucide/panel-left.svg");
+        libelle: Raccourcis.avec("Replier ou déplier la barre latérale", Raccourcis.barre-laterale);
+        clic => {
+            root.basculer-barre();
+        }
+        Tooltip {
+            Bulle {
+                texte: b-replier.libelle;
+            }
+        }
+    }
+
+    b-double := BasculeDouble {
+        x: b-apercu.x - root.ecart-boutons - self.width;
+        y: (root.height - self.height) / 2;
+        clic => {
+            Panneaux.basculer-double();
+        }
+    }
+
+    // La bascule de l'aperçu, 4 px avant Réduire (R264).
+    b-apercu := BasculeApercu {
+        x: b-reduire.x - 4px - self.width;
+        y: (root.height - self.height) / 2;
+        clic => {
+            ApercuUi.basculer();
+        }
+    }
+
+    b-reduire := BoutonFenetre {
+        x: b-agrandir.x - root.ecart-boutons - self.width;
+        icone: @image-url("../icones/lucide/minus.svg");
+        libelle: "Réduire";
+        clic => {
+            root.reduire();
+        }
+    }
+
+    b-agrandir := BoutonFenetre {
+        x: b-fermer.x - root.ecart-boutons - self.width;
+        icone: root.agrandie ? @image-url("../icones/lucide/copy.svg") : @image-url("../icones/lucide/square.svg");
+        libelle: root.agrandie ? "Restaurer" : "Agrandir";
+        survol-force: root.agrandir-survol;
+        appui-force: root.agrandir-appui;
+        clic => {
+            root.basculer-agrandissement();
+        }
+    }
+
+    b-fermer := BoutonFenetre {
+        x: root.width - self.width;
+        icone: @image-url("../icones/lucide/x.svg");
+        libelle: "Fermer";
+        fermer: true;
+        clic => {
+            root.fermer();
+        }
+    }
+}

@@ -1,0 +1,17 @@
+# Le même avis dans une fenêtre large (R167) : sur une ligne, le nom abrégé au milieu, la fin de
+# la phrase contre les éléments ; le pointeur dessus, l'avis entier paraît dans une infobulle
+# au-dessus de la barre. Rendu par `just rendu avis-long-survol` (format :
+# app/src/rendu/scenario.rs).
+largeur = 1124
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Photos/",
+  "notes.txt:2048",
+]
+gestes = [
+  { choisir = "notes.txt" },
+  { avis = "« ⁨Rapport annuel de la direction financière pour l'exercice 2026 version définitive.docx⁩ » a changé pendant le renommage : rien n'a été renommé." },
+  { survol = [644.0, 700.0] },
+  { attendre = 600 },
+]

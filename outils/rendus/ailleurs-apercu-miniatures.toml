@@ -1,0 +1,13 @@
+# Les miniatures d'un téléphone ; la photo illisible et la vidéo gardent leur pictogramme.
+# Rendu par `just rendu ailleurs-apercu-miniatures` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+medias = [
+  { nom = "a.jpg", source = "medias/photo.jpg" }, { nom = "b.jpg", source = "medias/portrait.jpg" }, { nom = "c.png", source = "medias/affiche.png" },
+]
+hotes = [
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = [
+    "sdcard/DCIM/Captures/", "sdcard/DCIM/IMG_0007.jpg:900000@-600000", "sdcard/DCIM/VID_0001.mp4:48000000@-600000", "sdcard/DCIM/notes.txt:120@-600000" ], contenus = [
+    ["sdcard/DCIM/IMG_0001.jpg", "a.jpg"], ["sdcard/DCIM/IMG_0002.jpg", "b.jpg"], ["sdcard/DCIM/IMG_0003.png", "c.png"], ["sdcard/DCIM/IMG_0004.jpg", "a.jpg"] ] },
+]
+gestes = [{ clic = [70.0, 679.0] }, { choisir = "DCIM" }, { touche = "Entree" }, { attendre = 300 }, { touche = "2", ctrl = true, maj = true }, { attendre = 300 }, { attendre = 300 }]

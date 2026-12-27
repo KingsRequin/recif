@@ -1,0 +1,39 @@
+# Deux dossiers côte à côte, comparés. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-double clair` (format : app/src/rendu/scenario.rs).
+montre = 'D:\Cabane'
+largeur = 1700
+hauteur = 680
+theme = "clair"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+apercu = false
+fichiers = [
+  "Original/", "Original/croquis/", "Original/photos/", "Original/photos/toit.txt:1200",
+  "Original/devis.pdf:845120", "Original/matériel.csv:4096", "Original/mesures.json:24576",
+  "Original/plan.dxf:215000", "Original/calculs.py:1536", "Original/journal.txt:8806",
+  "Copie/", "Copie/croquis/",
+  "Copie/matériel.csv:4096@-7200", "Copie/mesures.json:20480@-90000",
+  "Copie/plan.dxf:215000", "Copie/calculs.py:1024", "Copie/journal.txt:8806", "Copie/ancien devis.pdf:640000",
+]
+gestes = [
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Copie" },
+  { touche = "Entree" },
+  { touche = "Tab" },
+  { choisir = "Original" },
+  { touche = "Entree" },
+  { choisir = "devis.pdf" },
+  { clic = [878.0, 375.0] },
+  { survol = [400.0, 500.0] },
+  { attendre = 300 },
+]

@@ -1,0 +1,19 @@
+# Ce qui ne fait rien dans un lieu distant, éteint, et pourquoi : la recherche avant la connexion, puis « Ouvrir » sur un fichier et la vue à plat.
+# Rendu par `just rendu ailleurs-eteints` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", aussi = ["atelier", "forge"], libre = 192415789056, fichiers = [
+    "srv/jeux/", "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/sauvegardes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/archive 2025.zip:734003200@-20000000", "srv/jeux/.env:200", "srv/site/", "root/scripts/", "root/bilan.txt:900" ],
+    liens = [["srv/jeux/courant", "/srv/site"]] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+  { nom = "gamma" },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/Music/", "sdcard/recette.txt:1200"] },
+]
+gestes = [
+  { touche = "l", ctrl = true }, { saisie = "alpha:/nulle part" }, { touche = "Entree" },
+  { survol = [1040.0, 63.0] }, { attendre = 1500 }, { photo = "ailleurs-eteints-recherche.png" },
+  { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { choisir = "joueur.py" },
+  { survol = [1424.0, 1001.0] }, { attendre = 1500 }, { photo = "ailleurs-eteints-ouvrir.png" },
+  { clic = [1346.0, 1001.0] }, { attendre = 300 }, { survol = [1250.0, 960.0] }, { attendre = 1500 },
+]

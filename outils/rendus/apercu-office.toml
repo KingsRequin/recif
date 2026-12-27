@@ -1,0 +1,7 @@
+# Un document Office dans l'aperçu : sa vignette de Windows, ou le pictogramme de sa famille, que le
+# gestionnaire d'aperçu couvrirait. Office n'est pas là. Rendu par `just rendu apercu-office` (format :
+# app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "budget.xlsx:24576", "compte rendu.docx:18432", "notes.txt:2048"]
+gestes = [{ choisir = "compte rendu.docx" }, { attendre = 200 }]

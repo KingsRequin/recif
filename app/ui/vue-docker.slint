@@ -1,0 +1,211 @@
+// Les conteneurs d'un serveur, rangés par projet, à la place de la liste d'un panneau. Tenue par `liaison::docker`.
+
+import { ListView } from "std-widgets.slint";
+import { Balise } from "theme.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonDeDocker, LigneDocker, LigneDockerUi } from "ligne-docker.slint";
+import { Panneaux } from "panneaux.slint";
+import { CoteUi } from "zones.slint";
+
+export struct VueDockerUi {
+    // Change quand la vue montre un autre onglet, ou un autre serveur ; 0 tant que rien n'est lu.
+    onglet: int,
+    // Où cette vue a été laissée ; négatif si elle est neuve.
+    haut: length,
+    // Faux tant que rien n'est lu : la liste du panneau dit alors ce qui se passe.
+    montree: bool,
+    // « 24 conteneurs, 21 en marche »
+    compte: string,
+    // « Lu avec sudo · Lu à 14:32 »
+    lu: string,
+    lignes: [LigneDockerUi],
+    // Le rang de la ligne choisie (-1 : aucune), et ce qui change quand elle doit se faire voir.
+    choisie: int,
+    appel: int,
+    // Change quand son menu doit s'ouvrir.
+    menu: int,
+}
+
+export global DockerUi {
+    in property <VueDockerUi> vue-1;
+    in property <VueDockerUi> vue-2;
+    // Le côté, puis la clé de la ligne.
+    callback choisir(CoteUi, string);
+    callback ouvrir(CoteUi, string);
+    callback plier(CoteUi, string);
+    callback bouton(CoteUi, string, BoutonDeDocker, bool);
+    // Le numéro de la vue, et jusqu'où elle a défilé.
+    callback defile(CoteUi, int, length);
+    // Au point (x, y) de la fenêtre, le haut de ce que le menu ne doit pas couvrir, de cette hauteur.
+    callback menu(CoteUi, string, length, length, length);
+}
+
+export component VueDocker inherits Rectangle {
+    in property <CoteUi> cote;
+    in property <bool> eteint;
+    // Le clavier est à la liste, et le dernier geste en venait.
+    in property <bool> anneau;
+    // Voir `panneau.slint`.
+    callback clavier-a-la-liste();
+
+    private property <float> extinction: root.eteint ? 1 : 0;
+    animate extinction { duration: Balise.duree-picto; }
+    private property <VueDockerUi> etat: root.cote == CoteUi.second ? DockerUi.vue-2 : DockerUi.vue-1;
+    private property <int> nombre: root.etat.lignes.length;
+    private property <length> h-ligne: 36px;
+    private property <int> appel: root.etat.appel;
+    private property <int> appel-du-menu: root.etat.menu;
+
+    background: Balise.ecran;
+    clip: true;
+    accessible-role: list;
+    accessible-label: "Conteneurs";
+    accessible-item-count: root.nombre;
+
+    function defiler-a(haut: length) {
+        vue.content-y = -clamp(haut, 0px, max(0px, root.nombre * root.h-ligne - vue.height));
+    }
+    function voir(rang: int) {
+        if rang >= 0 {
+            if rang * root.h-ligne < -vue.content-y {
+                root.defiler-a(rang * root.h-ligne);
+            } else if (rang + 1) * root.h-ligne > vue.height - vue.content-y {
+                root.defiler-a((rang + 1) * root.h-ligne - vue.height);
+            }
+        }
+    }
+    // Chaque onglet retrouve sa place ; une vue neuve commence en haut, ou là où est son choix.
+    private property <int> onglet: root.etat.onglet;
+    private property <length> haut: -vue.content-y;
+    private property <bool> a-replacer;
+    changed onglet => {
+        root.a-replacer = root.onglet != 0;
+    }
+    changed haut => {
+        if !root.a-replacer {
+            DockerUi.defile(root.cote, root.onglet, root.haut);
+        }
+    }
+    // Un élément conditionnel naît avant le dessin. La liste, encore vide, remettrait la vue en haut : il attend ses lignes.
+    if root.a-replacer && vue.content-height > 0px: Rectangle {
+        width: 0px;
+        height: 0px;
+        init => {
+            root.defiler-a(max(0px, root.etat.haut));
+            if root.etat.haut < 0px {
+                root.voir(root.etat.choisie);
+            }
+            root.a-replacer = false;
+        }
+    }
+    changed appel => {
+        root.voir(root.etat.choisie);
+    }
+    // La touche Menu : sous la ligne choisie.
+    changed appel-du-menu => {
+        if root.etat.choisie >= 0 {
+            root.voir(root.etat.choisie);
+            DockerUi.menu(root.cote, root.etat.lignes[root.etat.choisie].cle, vue.absolute-position.x + 32px, vue.absolute-position.y + vue.content-y + root.etat.choisie * root.h-ligne, root.h-ligne);
+        }
+    }
+
+    // Rien de ce qui est dessous ne reçoit un geste.
+    TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.clavier-a-la-liste();
+                Panneaux.prendre(root.cote);
+            }
+        }
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    HorizontalLayout {
+        x: 14px;
+        y: 0;
+        width: root.width - 28px;
+        height: 32px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.etat.compte;
+            font-size: Balise.t-petit;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Text {
+            horizontal-stretch: 0;
+            text: root.etat.lu;
+            font-size: Balise.t-petit;
+            color: Balise.texte-2;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        y: 31px;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    if root.nombre == 0: Text {
+        x: 12px;
+        y: 56px;
+        width: root.width - 24px;
+        text: "Aucun conteneur sur ce serveur";
+        color: Balise.texte-2;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+
+    vue := ListView {
+        x: 6px;
+        y: 36px;
+        width: root.width - 20px;
+        height: root.height - self.y - 2px;
+        vertical-scrollbar-policy: always-off;
+        horizontal-scrollbar-policy: always-off;
+
+        for ligne[i] in root.etat.lignes: LigneDocker {
+            rang: i;
+            ligne: ligne;
+            colonnes: { image: root.width >= 820px, boutons: root.width >= 620px };
+            anneau: root.anneau;
+            extinction: root.extinction;
+            choisir => {
+                root.clavier-a-la-liste();
+                DockerUi.choisir(root.cote, ligne.cle);
+            }
+            ouvrir => {
+                DockerUi.ouvrir(root.cote, ligne.cle);
+            }
+            plier => {
+                root.clavier-a-la-liste();
+                DockerUi.plier(root.cote, ligne.cle);
+            }
+            bouton(bouton, nouvel) => {
+                root.clavier-a-la-liste();
+                DockerUi.bouton(root.cote, ligne.cle, bouton, nouvel);
+            }
+            menu(x, y, hauteur) => {
+                DockerUi.menu(root.cote, ligne.cle, x, y, hauteur);
+            }
+        }
+    }
+    BarreDefilement {
+        x: root.width - 12px;
+        y: vue.y;
+        height: vue.height;
+        hauteur-contenu: root.nombre * root.h-ligne;
+        haut: -vue.content-y;
+        appui => {
+            Panneaux.prendre(root.cote);
+        }
+        aller(haut) => {
+            root.defiler-a(haut);
+        }
+    }
+}

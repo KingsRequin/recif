@@ -1,0 +1,13 @@
+# Réglages d'essai
+[fenetre]
+largeur = 1920
+hauteur = 1030
+theme = "sombre"
+
+[apercu]
+ouvert = true
+place = "droite"
+
+[[favoris]]
+nom = "Bureau"
+chemin = 'C:\Users\Essai\Desktop'

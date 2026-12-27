@@ -1,0 +1,247 @@
+// Les textes qui citent un nom (R167) : le texte entier et ses formes où seul le nom
+// raccourcit, au milieu ; la plus longue qui tienne se montre. La barre du bas (avis, opération)
+// et les menus d'actions (« Annuler le renommage de « … » ») s'en servent.
+
+import { Balise } from "theme.slint";
+import { BulleAuDessus } from "icone.slint";
+
+// Un texte de l'état : la sélection (ou l'avis) en `texte`, le reste en `texte-2`. Faute de
+// place, il s'abrège (« … ») plutôt que de pousser le choix de la vue hors de la carte. Petit :
+// 12 px, quand l'état tient sur deux lignes (de 16 px, posées par ses lignes).
+export component TexteEtat inherits Text {
+    in property <bool> principal;
+    in property <bool> petit;
+
+    color: root.principal ? Balise.texte : Balise.texte-2;
+    font-size: root.petit ? Balise.t-petit : Balise.t;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// Un texte qui peut citer un nom (R167) : le texte entier, et ses formes à montrer, de la plus
+// courte à la plus longue, où seul le nom cité raccourcit, au milieu (« début…fin.ext »,
+// `recif_core::citation::abreges`) ; la dernière est le texte entier. Texte vide : rien.
+export struct Citation {
+    texte: string,
+    abreges: [string],
+}
+
+// Mesure un texte de l'état, sans se montrer ni prendre de place : hors de toute disposition.
+export component Mesure inherits Text {
+    in property <bool> petit;
+    visible: false;
+    font-size: root.petit ? Balise.t-petit : Balise.t;
+}
+
+// Un texte de `largeur` et `hauteur` tient-il dans `place` ? Sur une ligne, sa largeur ; sur
+// plusieurs (de 16 px), sa hauteur à cette largeur, à une demi-ligne près (elle est arrondie).
+global Ajustement {
+    public pure function tenir(largeur: length, hauteur: length, place: length, lignes: int) -> bool {
+        lignes > 1 ? hauteur <= lignes * 16px + 8px : largeur <= place
+    }
+}
+
+// Une étape de la recherche de la forme à montrer (`TexteCite`) : entre `bas`, qui tient (ou
+// la plus courte, faute de mieux), et `haut`, elle essaie le milieu et garde la moitié où
+// chercher. Neuf étapes suffisent à 512 formes, bien plus qu'un nom n'en donne (255 lettres).
+component EtapeDeRecherche {
+    in property <[string]> abreges;
+    in property <int> bas;
+    in property <int> haut;
+    in property <bool> petit;
+    in property <int> lignes;
+    in property <length> largeur;
+    in property <float> interligne;
+    out property <int> bas-suivant: root.bas < root.haut && root.tient ? root.milieu : root.bas;
+    out property <int> haut-suivant: root.bas < root.haut && !root.tient ? root.milieu - 1 : root.haut;
+
+    private property <int> milieu: floor((root.bas + root.haut + 1) / 2);
+    private property <bool> tient: Ajustement.tenir(m-milieu.preferred-width, m-milieu.preferred-height, root.largeur, root.lignes);
+
+    m-milieu := Mesure {
+        text: root.abreges[root.milieu];
+        petit: root.petit;
+        width: root.largeur;
+        wrap: root.lignes > 1 ? TextWrap.word-wrap : TextWrap.no-wrap;
+        line-height-factor: root.interligne;
+    }
+}
+
+// Un texte qui cite un nom, ajusté à sa place : la plus longue de ses formes (`abreges`) qui
+// tienne sur `lignes` lignes (de 16 px quand il y en a plusieurs, coupées entre deux mots). Le
+// nom seul y raccourcit, la fin de la phrase reste entière ; si même la plus courte ne tient pas
+// (un long message de Windows, dans la fenêtre la plus étroite), elle se coupe à sa fin (« … »).
+// Un seul texte : « … » touche la fin du nom, et ce qui reste de la place (moins d'une lettre)
+// va à côté de la phrase (`alignement`), jamais dans le nom.
+// Abrégé, le texte entier paraît au survol, dans une infobulle au-dessus (sauf `bulle` faux :
+// dans une ligne de menu, qui prend elle-même le survol et les clics).
+//
+// La forme entière se montre dès qu'elle tient : elle peut être plus étroite que les abrégés
+// qui la précèdent (« … » est plus large que « xt »). Parmi les abrégés, une recherche par
+// moitiés en choisit un seul, même si leurs tailles ne croissent pas toujours (sur deux lignes,
+// une espace du nom peut économiser une ligne).
+export component TexteCite inherits Rectangle {
+    in property <[string]> abreges;
+    in property <int> lignes: 1;
+    in property <bool> principal;
+    in property <bool> petit;
+    // La place depuis son bord gauche jusqu'au bout de la barre, pour l'infobulle.
+    in property <length> place-a-droite: 100000px;
+    // Sur une ligne : à droite, ce qui reste de la place (moins d'une lettre) passe devant.
+    in property <TextHorizontalAlignment> alignement: left;
+    // Sur une ligne, sa forme la plus courte se coupe encore à sa fin, jusqu'à « … » seul (le
+    // libellé d'une opération, qui cède avant l'état, R142) ; sinon, elle est son plancher.
+    in property <bool> jusqu-a-l-ellipse;
+    in property <bool> bulle: true;
+    // L'infobulle se voit, ou non.
+    callback bulle-vue(bool);
+
+    private property <bool> plusieurs: root.lignes > 1;
+    private property <float> interligne: root.plusieurs ? 16px / m-ligne.preferred-height : 1;
+    private property <int> derniere: root.abreges.length - 1;
+
+    // Sur une ligne, de la forme la plus courte (ou de « … ») à la plus longue ; sur plusieurs,
+    // la place reçue.
+    min-width: root.plusieurs ? 0px
+        : root.jusqu-a-l-ellipse ? m-ellipse.preferred-width : m-courte.preferred-width;
+    preferred-width: m-longue.preferred-width;
+    max-width: m-longue.preferred-width;
+
+    m-courte := Mesure {
+        text: root.abreges[0];
+        petit: root.petit;
+    }
+    // Ce que montre un texte coupé à sa fin dans la place la plus étroite (`overflow: elide`).
+    m-ellipse := Mesure {
+        text: "…";
+        petit: root.petit;
+    }
+    m-longue := Mesure {
+        text: root.abreges[root.derniere];
+        petit: root.petit;
+    }
+    m-ligne := Mesure {
+        text: "Ag";
+        petit: root.petit;
+    }
+
+    // Le choix, dans une branche : ses mesures suivent la largeur reçue, et une branche ne
+    // compte pas dans les contraintes de son parent (sans elle, boucle).
+    if root.abreges.length > 0: choix := Rectangle {
+        property <bool> entiere-tient: Ajustement.tenir(m-entiere.preferred-width, m-entiere.preferred-height, root.width, root.lignes);
+        property <int> choisie: choix.entiere-tient ? root.derniere : e9.bas-suivant;
+
+        m-entiere := Mesure {
+            text: root.abreges[root.derniere];
+            petit: root.petit;
+            width: root.width;
+            wrap: root.plusieurs ? TextWrap.word-wrap : TextWrap.no-wrap;
+            line-height-factor: root.interligne;
+        }
+        e1 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: 0;
+            haut: root.derniere - 1;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e2 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e1.bas-suivant;
+            haut: e1.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e3 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e2.bas-suivant;
+            haut: e2.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e4 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e3.bas-suivant;
+            haut: e3.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e5 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e4.bas-suivant;
+            haut: e4.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e6 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e5.bas-suivant;
+            haut: e5.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e7 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e6.bas-suivant;
+            haut: e6.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e8 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e7.bas-suivant;
+            haut: e7.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        e9 := EtapeDeRecherche {
+            abreges: root.abreges;
+            bas: e8.bas-suivant;
+            haut: e8.haut-suivant;
+            petit: root.petit;
+            lignes: root.lignes;
+            largeur: root.width;
+            interligne: root.interligne;
+        }
+        TexteEtat {
+            width: root.width;
+            height: root.height;
+            text: root.abreges[choix.choisie];
+            principal: root.principal;
+            petit: root.petit;
+            wrap: root.plusieurs ? TextWrap.word-wrap : TextWrap.no-wrap;
+            line-height-factor: root.interligne;
+            // Coupé à sa fin, il garde son début : les lignes de trop partent en bas.
+            vertical-alignment: root.plusieurs ? TextVerticalAlignment.top : TextVerticalAlignment.center;
+            horizontal-alignment: root.alignement;
+        }
+        survol := TouchArea {
+            enabled: root.bulle;
+        }
+        if root.bulle && !choix.entiere-tient: BulleAuDessus {
+            texte: root.abreges[root.derniere];
+            survol: survol.has-hover;
+            place-a-droite: root.place-a-droite;
+            largeur-max: 400px;
+            vue(oui) => {
+                root.bulle-vue(oui);
+            }
+        }
+    }
+}

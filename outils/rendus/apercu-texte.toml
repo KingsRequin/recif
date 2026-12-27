@@ -1,0 +1,14 @@
+# Un texte dans l'aperçu (dessin C, R269) : ses lignes numérotées, sans repli, et ses infos lues
+# en tête (Lignes, Encodage).
+# Rendu par `just rendu apercu-texte` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "config.toml", source = "medias/config.toml" },
+  { nom = "donnees.json", source = "medias/donnees.json" },
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "notes.txt" }]

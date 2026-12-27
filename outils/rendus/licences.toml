@@ -1,0 +1,70 @@
+# Les licences de ce que Récif contient, lues depuis « À propos ».
+# Rendu par `just rendu licences` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+]
+apercu = false
+mise_a_jour = { etat = "a_jour", minutes = 12 }
+licences = """
+# Licences tierces
+
+Récif est sous licence MIT (`LICENSE`). Il porte aussi le travail d'autres auteurs, cité ici avec le texte de ses licences.
+
+## En dehors des paquets Rust
+
+| Quoi | Licence | Où |
+| --- | --- | --- |
+| Slint 1.19.1 | Slint Royalty-free 2.0 | l'interface : Made with Slint, <https://slint.dev> |
+| Police Cascadia Mono | OFL 1.1 | `app/polices` |
+
+## Les paquets Rust
+
+| Paquet | Version | Licence | Origine |
+| --- | --- | --- | --- |
+| `aes` | 0.9.4 | MIT OR Apache-2.0 | [source](https://crates.io/crates/aes/0.9.4) |
+| `aho-corasick` | 1.1.5 | Unlicense OR MIT | [source](https://crates.io/crates/aho-corasick/1.1.5) |
+
+## Les textes
+
+### aes 0.9.4
+
+````text
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT.
+````
+"""
+gestes = [
+  { touche = ",", ctrl = true },
+  { clic = [382.0, 386.0] },
+  { touche = "Tab" },
+  { touche = "Fin" },
+  { touche = "Entree" },
+  { survol = [5.0, 5.0] },
+  { attendre = 300 },
+]

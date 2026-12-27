@@ -1,0 +1,15 @@
+# La confirmation d'une page au nom de 60 caractères sans espace : il passe à la ligne dans la boîte.
+# Rendu par `just rendu page-supprimer-long` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 480
+apercu = false
+fichiers = ["Captures/", "notes.txt:2048"]
+pages_creees = [
+  { nom = "PhotosDesVacancesEtDesWeekendsATrierAvantLaFinDeLAnneeDeuxMi", picto = "camera", couleur = "ciel", elements = ["Captures/"] },
+]
+gestes = [
+  { clic = [28.0, 365.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

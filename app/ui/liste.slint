@@ -1,0 +1,492 @@
+// La liste d'un panneau (maquette : `.ep-defile`), en détails, en miniatures, compacte, ou les fiches d'une
+// page : l'en-tête (sauf sur une page), puis ses éléments, posés dans des cellules que le Rust recycle au
+// défilement : seules celles qui se voient existent.
+
+import { AssistantUi } from "assistants.slint";
+import { Balise } from "theme.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonDeJeu, MesuresJeux } from "carte-jeu.slint";
+import { ChampDeLaListe } from "champ-de-la-liste.slint";
+import { CelluleUi, Cellules } from "cellules.slint";
+import { VueListe } from "choix-vue.slint";
+import { EnteteGroupe, EnteteUi } from "entete-groupe.slint";
+import { EnteteCorbeille, EnteteCorbeilleUi } from "entete-corbeille.slint";
+import { EnteteRecents, EnteteRecentsUi } from "entete-recents.slint";
+import { EnteteJeux, EnteteJeuxUi } from "entete-jeux.slint";
+import { EnteteLibre } from "entete-libre.slint";
+import { Colonnes, DateMontree, EnteteListe, Mesures } from "entete-liste.slint";
+import { MesuresFiches } from "fiche.slint";
+import { FondListe } from "fond-liste.slint";
+import { BulleDUnRang } from "icone.slint";
+import { MesuresCompactes } from "ligne-compacte.slint";
+import { ActionUi } from "menu-actions.slint";
+import { TirageUi, Trace } from "trace.slint";
+import { EtatAilleurs, TelephoneUi } from "etat-ailleurs.slint";
+import { MesuresMiniatures } from "tuile.slint";
+import { PointeurUi, Rect, VueUi } from "zones.slint";
+
+// La liste d'un panneau : en-tête, éléments, message (erreur, dossier vide), barre de défilement, et
+// le champ du renommage sur place avec sa bulle d'erreur (dessin B). Le Rust dit la place de chaque
+// élément et la hauteur du tout (`recif_core::grille`), et quelles cellules montrent lesquels
+// (`liste/reserve.rs`) : défiler ne crée ni ne détruit aucune cellule.
+export component ListeFichiers inherits Rectangle {
+    in property <VueListe> vue-montree;
+    in property <[CelluleUi]> cellules;
+    in property <length> hauteur-contenu;
+    in property <[EnteteUi]> entetes;
+    // Ce qui se dit à la place des éléments : une erreur, « Ce dossier est vide »… ; vide sinon.
+    in property <string> message;
+    // Sous ce message, dans un lieu distant (`etat-ailleurs.slint`).
+    in property <string> bouton;
+    in property <[TelephoneUi]> telephones;
+    callback agir-ailleurs(string);
+    callback choisir-telephone(int);
+    // L'en-tête se cache quand une erreur remplace la liste.
+    in property <bool> entete: true;
+    // La colonne du tri (`entete-liste.slint`) et son sens.
+    in property <int> tri-colonne;
+    in property <bool> tri-croissant: true;
+    // Les miniatures : leur largeur réglée et ses bornes, et le côté de la case d'une image.
+    in property <int> mini;
+    in property <int> mini-min;
+    in property <int> mini-max;
+    in property <length> cote-image;
+    // Celle de tous les éléments ; nulle sans élément.
+    in property <length> largeur-d-un-element;
+    // Le curseur de l'en-tête mené à une taille ; Ctrl+molette sur la liste, de ce défilement.
+    callback regler-taille(int);
+    callback molette-taille(length);
+    // L'élément survolé (-1 : aucun) et son nom, que dit son infobulle.
+    in property <int> rang-survole: -1;
+    in property <string> nom-survole;
+    in property <bool> anneau;
+    // Le panneau d'en face a la main : pictogrammes et sélection s'éteignent. Le fondu est à la
+    // liste : une cellule recyclée au défilement prend sa couleur tout de suite.
+    in property <bool> eteint;
+    private property <float> extinction: root.eteint ? 1 : 0;
+    animate extinction { duration: Balise.duree-picto; }
+    callback trier(int);
+    // Le bouton du tri, hors des Détails.
+    callback ouvrir-tri();
+    // Les gestes sur l'élément de ce rang.
+    callback cliquer(int, bool, bool);
+    callback ouvrir(int);
+    // Le bouton d'un assistant de la fiche de ce rang.
+    callback ouvrir-l-assistant(int, AssistantUi);
+    // La page Jeux : ce que dit son en-tête, une action qui en part, et un bouton du jeu de ce rang.
+    in property <EnteteJeuxUi> entete-des-jeux;
+    // La corbeille et les Récents, de même.
+    in property <EnteteCorbeilleUi> entete-de-la-corbeille;
+    in property <EnteteRecentsUi> entete-des-recents;
+    callback action-de-l-entete(ActionUi);
+    callback bouton-de-jeu(int, BoutonDeJeu);
+    // Ce que dit le bouton d'un jeu sous le pointeur, vide s'il n'y est pas, sa cellule et le rang de ce jeu : sa
+    // carte a pu partir sans que le pointeur en sorte.
+    private property <string> bulle-du-bouton;
+    private property <int> cellule-du-bouton: -1;
+    private property <int> rang-du-bouton: -1;
+    // Le clic droit sur l'élément `i`, ou sur le fond de la liste (hors des éléments), au point
+    // (x, y) de la fenêtre, avec Maj : au relâché, s'il n'a pas glissé (R226).
+    callback menu-ligne(int, length, length, bool);
+    callback menu-fond(length, length, bool);
+    // Un appui sur la barre de défilement.
+    callback appui-de-la-barre();
+    // Le seuil du glisser (pixels logiques), et le glisser qui part de l'élément `i`, du bouton
+    // droit si vrai.
+    in property <length> seuil-glisser;
+    callback glisser-ligne(int, bool);
+    // Un bouton est tenu sur la cellule de ce rang dans `cellules` (-1 : relâché ; -2 : tenu sur le fond).
+    callback tenir(int);
+    // Le rectangle de sélection : son geste, et sa place dans le contenu, vide s'il n'y en a pas.
+    callback rectangle(TirageUi);
+    in property <Rect> trace;
+    // `etat-de-la-vue` a changé.
+    callback vue-changee();
+
+    // ---- Le dépôt (glisser-déposer entrant) ----
+    // L'élément (un dossier) qui recevrait le dépôt en cours (-1 : aucun).
+    in property <int> rang-cible: -1;
+    // Les zones de dépôt de la liste : ses éléments (la vue, de toute la largeur de la liste), et
+    // ce qui est au-dessus d'eux (l'en-tête et son écart).
+    callback zone-lignes(Rect);
+    callback zone-entete(Rect);
+    // Public : la fenêtre la rappelle quand le Rust a branché ces rappels. La vue s'y dit aussi.
+    public function annoncer-zones() {
+        root.vue-changee();
+        root.zone-lignes(root.zone-des-lignes);
+        root.zone-entete(root.zone-de-l-entete);
+    }
+    private property <Rect> zone-des-lignes: {
+        x: root.absolute-position.x,
+        y: vue.absolute-position.y,
+        largeur: root.width,
+        hauteur: vue.height,
+    };
+    private property <Rect> zone-de-l-entete: {
+        x: root.absolute-position.x,
+        y: root.absolute-position.y,
+        largeur: root.width,
+        hauteur: cadre.y,
+    };
+    changed zone-des-lignes => {
+        root.zone-lignes(root.zone-des-lignes);
+    }
+    changed zone-de-l-entete => {
+        root.zone-entete(root.zone-de-l-entete);
+    }
+
+    // ---- Le renommage sur place (dessin B) ----
+    // L'élément dont le nom s'édite (-1 : aucun) et sa place dans le contenu, le texte du champ, et
+    // ce qui ne va pas dans le nom saisi (vide : rien).
+    in property <int> rang-edite: -1;
+    in property <Rect> place-editee;
+    in-out property <string> texte-edite;
+    in property <string> erreur-nom;
+    callback valider-nom(string);
+    callback abandonner-nom();
+    out property <bool> champ-a-le-focus: champ.a-le-focus;
+    public function commencer-edition(debut: int, fin: int) {
+        champ.commencer(debut, fin);
+    }
+    public function reprendre-edition() {
+        champ.reprendre();
+    }
+    public function focus-au-champ() {
+        champ.prendre-le-clavier();
+    }
+
+    private property <bool> corbeille: root.vue-montree == VueListe.corbeille;
+    private property <bool> recents: root.vue-montree == VueListe.recents;
+    private property <bool> details: root.vue-montree == VueListe.details || root.corbeille || root.recents;
+    // Les colonnes d'un lieu sont sous son en-tête, qui ne se montre pas sans rien à dire.
+    private property <bool> avec-l-entete-de-la-corbeille: root.corbeille && (root.entete-de-la-corbeille.compte != "" || root.entete-de-la-corbeille.manque != "" || root.entete-de-la-corbeille.a-vider);
+    private property <bool> avec-l-entete-des-recents: root.recents && (root.entete-des-recents.compte != "" || root.entete-des-recents.a-effacer);
+    private property <length> haut-des-colonnes: root.avec-l-entete-de-la-corbeille || root.avec-l-entete-des-recents ? 32px : 0px;
+    private property <bool> miniatures: root.vue-montree == VueListe.miniatures;
+    private property <bool> jeux: root.vue-montree == VueListe.jeux;
+    // Une page garde son ordre : rien ne s'y trie, et ses fiches n'ont qu'une taille (R1204). Pas d'en-tête.
+    private property <bool> fiches: root.vue-montree == VueListe.fiches;
+    // Le bord des noms, dans un élément : les en-têtes des groupes et un menu ouvert au clavier s'y calent.
+    private property <length> bord-des-noms: root.details ? Mesures.x-nom : root.miniatures ? MesuresMiniatures.bord : root.fiches ? MesuresFiches.x-nom : root.jeux ? root.bord-des-jaquettes : MesuresCompactes.x-nom;
+    private property <length> bord-des-jaquettes: root.largeur-d-un-element > 0 ? MesuresJeux.x-dans(root.largeur-d-un-element) : MesuresJeux.bord;
+    private property <Colonnes> colonnes: root.corbeille || root.recents ? Mesures.colonnes-d-un-lieu(root.width, root.corbeille) : Mesures.colonnes(root.width);
+
+    // Du bord du panneau à ses éléments.
+    private property <length> marge: 8px;
+
+    // ---- Le défilement ----
+    private property <length> debord: max(0px, root.hauteur-contenu - vue.height);
+
+    // La vue telle qu'elle est. Une place encore à redonner est déjà la sienne : l'onglet ne la
+    // perd pas.
+    out property <VueUi> etat-de-la-vue: {
+        x: cadre.absolute-position.x,
+        y: vue.absolute-position.y,
+        largeur: cadre.width,
+        hauteur: vue.height,
+        haut: root.a-replacer > 0 ? root.a-replacer : -vue.content-y,
+        echelle: 1px / 1phx,
+        retrait-du-menu: root.bord-des-noms,
+        tri-x: root.absolute-position.x + 14px,
+        tri-haut: root.absolute-position.y + 2px,
+        tri-bas: root.absolute-position.y + 32px,
+    };
+    // Joué avant que l'image suivante ne se dessine : les cellules y sont déjà les bonnes (R801).
+    changed etat-de-la-vue => {
+        root.vue-changee();
+    }
+
+    // Le pointeur dans la vue. Le Rust en tire l'élément survolé : Slint ne revoit `has-hover` qu'à un
+    // geste de la souris, pas quand la liste défile sous elle.
+    out property <PointeurUi> pointeur: { x: cadre.mouse-x, y: cadre.mouse-y, dedans: cadre.has-hover };
+    callback pointeur-bouge();
+    changed pointeur => {
+        root.pointeur-bouge();
+    }
+
+    // Place la vue à `haut` (vers le bas), bornée au contenu. Avant de connaître l'échelle de son
+    // écran, une fenêtre neuve se croit trop haute, et rien n'y descend assez bas : la place qui
+    // n'y tient pas se redonne à la première image (R727). Une molette en cours continue.
+    public function placer(haut: length) {
+        root.a-replacer = haut > root.debord ? haut : 0px;
+        vue.content-y = -max(0px, min(root.debord, haut));
+    }
+    // La même, pour montrer un élément : une molette en cours s'arrête, et le Rust revoit la place à
+    // la première image, où la hauteur de la vue est la vraie.
+    public function aller-a(haut: length) {
+        root.a-replacer = 0px;
+        vue.scroll-to({ x: 0px, y: haut }, ScrollBehavior.instant);
+        root.a-revoir = true;
+    }
+    callback revoir();
+    private property <length> a-replacer;
+    private property <bool> a-revoir;
+    // Un élément conditionnel naît quand Slint met la fenêtre en place : avant chaque dessin, son
+    // échelle connue, et aussi à un geste de la souris.
+    if vue.height > 0 && (root.a-replacer > 0 || root.a-revoir): Rectangle {
+        width: 0px;
+        height: 0px;
+        init => {
+            if root.a-replacer > 0 {
+                vue.content-y = -min(root.debord, root.a-replacer);
+                root.a-replacer = 0px;
+            }
+            if root.a-revoir {
+                root.a-revoir = false;
+                root.revoir();
+            }
+        }
+    }
+
+    if root.entete && root.avec-l-entete-de-la-corbeille: EnteteCorbeille {
+        x: 0;
+        y: 0;
+        width: root.width;
+        corbeille: root.entete-de-la-corbeille;
+        action(a) => {
+            root.action-de-l-entete(a);
+        }
+    }
+    if root.entete && root.avec-l-entete-des-recents: EnteteRecents {
+        x: 0;
+        y: 0;
+        width: root.width;
+        recents: root.entete-des-recents;
+        action(a) => {
+            root.action-de-l-entete(a);
+        }
+    }
+    if root.entete && root.details: EnteteListe {
+        x: 0;
+        y: root.haut-des-colonnes;
+        width: root.width;
+        colonnes: root.colonnes;
+        date: root.corbeille ? DateMontree.supprime : root.recents ? DateMontree.ouvert : DateMontree.modifie;
+        tri-colonne: root.tri-colonne;
+        tri-croissant: root.tri-croissant;
+        trier(colonne) => {
+            root.trier(colonne);
+        }
+    }
+    if root.entete && root.jeux: EnteteJeux {
+        x: 0;
+        y: 0;
+        width: root.width;
+        jeux: root.entete-des-jeux;
+        action(a) => {
+            root.action-de-l-entete(a);
+        }
+    }
+    if root.entete && !root.details && !root.fiches && !root.jeux: EnteteLibre {
+        x: 0;
+        y: 0;
+        width: root.width;
+        tri-colonne: root.tri-colonne;
+        tri-croissant: root.tri-croissant;
+        ouvrir-tri => {
+            root.ouvrir-tri();
+        }
+        miniatures: root.miniatures;
+        mini: root.mini;
+        mini-min: root.mini-min;
+        mini-max: root.mini-max;
+        regler-taille(taille) => {
+            root.regler-taille(taille);
+        }
+    }
+
+    // Autour de la vue, pour suivre le pointeur, sur les éléments comme entre eux. La molette que la
+    // vue ne prend pas (au bout de la liste) s'arrête ici, sans quoi le survol se perdrait.
+    cadre := TouchArea {
+        x: root.marge;
+        y: root.fiches ? 8px : 36px + root.haut-des-colonnes;
+        width: root.width - 16px;
+        height: max(0px, root.height - self.y);
+        scroll-event(_) => { accept }
+
+        // Elle va jusqu'au bord du panneau, pour que la bande d'une étiquette se voie dans la marge ; son contenu
+        // garde sa place.
+        vue := Flickable {
+            x: -root.marge;
+            width: parent.width + root.marge;
+            content-width: self.width;
+            content-height: root.hauteur-contenu;
+            // Sinon, chaque appui attendrait de savoir s'il fait défiler.
+            mouse-drag-pan-enabled: false;
+            accessible-role: list;
+            accessible-orientation: vertical;
+
+            FondListe {
+                x: root.marge;
+                y: 0;
+                width: cadre.width;
+                height: max(root.hauteur-contenu, vue.height);
+                edition: root.rang-edite >= 0;
+                seuil-glisser: root.seuil-glisser;
+                tenir(oui) => {
+                    root.tenir(oui ? -2 : -1);
+                }
+                rectangle(tirage) => {
+                    root.rectangle(tirage);
+                }
+                menu(x, y, maj) => {
+                    root.menu-fond(x, y, maj);
+                }
+                molette-taille(delta) => {
+                    root.molette-taille(delta);
+                }
+            }
+
+            for entete in root.entetes: EnteteGroupe {
+                x: root.marge;
+                y: entete.y;
+                width: cadre.width;
+                entete: entete;
+                retrait: root.bord-des-noms;
+            }
+
+            Cellules {
+                x: root.marge;
+                y: 0;
+                width: cadre.width;
+                height: root.hauteur-contenu;
+                vue-montree: root.vue-montree;
+                cellules: root.cellules;
+                gauche: cadre.absolute-position.x;
+                haut: vue.absolute-position.y + vue.content-y;
+                colonnes: root.colonnes;
+                cote-image: root.cote-image;
+                anneau: root.anneau;
+                extinction: root.extinction;
+                edition: root.rang-edite >= 0;
+                rang-cible: root.rang-cible;
+                seuil-glisser: root.seuil-glisser;
+                tenir(i) => {
+                    root.tenir(i);
+                }
+                cliquer(rang, ctrl, maj) => {
+                    root.cliquer(rang, ctrl, maj);
+                }
+                ouvrir(rang) => {
+                    root.ouvrir(rang);
+                }
+                menu(rang, x, y, maj) => {
+                    root.menu-ligne(rang, x, y, maj);
+                }
+                glisser(rang, droit) => {
+                    root.glisser-ligne(rang, droit);
+                }
+                rectangle(tirage) => {
+                    root.rectangle(tirage);
+                }
+                molette-taille(delta) => {
+                    root.molette-taille(delta);
+                }
+                ouvrir-l-assistant(rang, a) => {
+                    root.ouvrir-l-assistant(rang, a);
+                }
+                bouton-de-jeu(rang, lequel) => {
+                    root.bouton-de-jeu(rang, lequel);
+                }
+                bulle(cellule, rang, texte) => {
+                    // Celui d'une autre carte peut l'avoir déjà remplacé.
+                    if texte != "" || cellule == root.cellule-du-bouton {
+                        root.cellule-du-bouton = cellule;
+                        root.rang-du-bouton = rang;
+                        root.bulle-du-bouton = texte;
+                    }
+                }
+            }
+
+            if root.trace.largeur > 0: Rectangle {
+                x: root.marge;
+                y: 0;
+                width: cadre.width;
+                height: max(root.hauteur-contenu, vue.height);
+                clip: true;
+                Trace {
+                    place: root.trace;
+                }
+            }
+        }
+    }
+
+    if root.message != "": VerticalLayout {
+        x: 12px;
+        y: (root.entete && !root.fiches ? 32px + root.haut-des-colonnes : 0px) + 24px;
+        width: root.width - 24px;
+        height: self.preferred-height;
+        spacing: 16px;
+        Text {
+            text: root.message;
+            color: Balise.texte-2;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.bouton != "" || root.telephones.length > 0: EtatAilleurs {
+            bouton: root.bouton;
+            telephones: root.telephones;
+            agir(bouton) => {
+                root.agir-ailleurs(bouton);
+            }
+            choisir(i) => {
+                root.choisir-telephone(i);
+            }
+        }
+    }
+
+    BarreDefilement {
+        // Pas pendant un renommage (R151).
+        active: root.rang-edite < 0;
+        x: root.width - 10px;
+        y: cadre.y;
+        height: vue.height;
+        hauteur-contenu: root.hauteur-contenu;
+        haut: -vue.content-y;
+        appui => {
+            root.appui-de-la-barre();
+        }
+        aller(haut) => {
+            vue.content-y = -haut;
+        }
+    }
+
+    // Le nom entier de l'élément survolé, sous le pointeur tel qu'il est quand elle paraît, ou
+    // au-dessus sans place en bas.
+    bulle := BulleDUnRang {
+        private property <length> pointeur-x;
+        private property <length> pointeur-y;
+
+        x: max(8px, min(self.pointeur-x, root.width - self.width - 8px));
+        y: self.pointeur-y + 20px + self.height <= root.height ? self.pointeur-y + 20px : max(0px, self.pointeur-y - self.height - 8px);
+        rang: root.rang-edite >= 0 ? -1 : root.rang-survole;
+        largeur-max: root.width - 16px;
+        texte: root.bulle-du-bouton != "" && root.rang-du-bouton == root.rang-survole ? root.bulle-du-bouton : root.nom-survole;
+        paraitre => {
+            self.pointeur-x = cadre.x + cadre.mouse-x;
+            self.pointeur-y = cadre.y + cadre.mouse-y;
+        }
+    }
+
+    champ := ChampDeLaListe {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        ouvert: root.rang-edite >= 0;
+        vue: { x: cadre.x, y: cadre.y, largeur: cadre.width, hauteur: vue.height };
+        place-editee: root.place-editee;
+        haut: vue.content-y;
+        vue-montree: root.vue-montree;
+        bout-du-nom: root.colonnes.l-nom + Mesures.bord;
+        cote-image: root.cote-image;
+        texte <=> root.texte-edite;
+        erreur: root.erreur-nom;
+        valider(texte) => {
+            root.valider-nom(texte);
+        }
+        abandonner => {
+            root.abandonner-nom();
+        }
+    }
+}

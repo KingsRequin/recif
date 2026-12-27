@@ -1,0 +1,14 @@
+# Le même, tourné et penché vers nous par un glisser, encore tenu.
+# Rendu par `just rendu apercu-3d-tourne` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "tore.stl", source = "medias/tore.stl" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "tore.stl" },
+  { appui = [1600.0, 400.0] },
+  { survol = [1690.0, 480.0] },
+]

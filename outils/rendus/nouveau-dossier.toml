@@ -1,0 +1,27 @@
+# Nouveau dossier (Ctrl+Maj+N) : à son arrivée, « Nouveau dossier » est choisi et passe en
+# renommage, tout son nom présélectionné (dessin B). Les opérations du rendu sont simulées : le
+# geste « apparait » crée le dossier qu'une vraie création aurait apporté. Rendu par
+# `just rendu nouveau-dossier` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { choisir = "notes.txt" },
+  { touche = "N", ctrl = true, maj = true },
+  { apparait = "Nouveau dossier/" },
+]

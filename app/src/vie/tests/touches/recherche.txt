@@ -1,0 +1,189 @@
+, | recherche : true "," false ; choisis :  || tenue : recherche : true ",,," false ; choisis : 
+5 | recherche : true "5" false ; choisis :  || tenue : recherche : true "555" false ; choisis : 
+; | recherche : true ";" false ; choisis :  || tenue : recherche : true ";;;" false ; choisis : 
+< | recherche : true "<" false ; choisis :  || tenue : recherche : true "<<<" false ; choisis : 
+Alt+, | recherche : true "," false ; choisis :  || tenue : recherche : true ",,," false ; choisis : 
+Alt+1 | recherche : true "1" false ; choisis :  || tenue : recherche : true "111" false ; choisis : 
+Alt+2 | recherche : true "2" false || tenue : recherche : true "222" false ; choisis : 
+Alt+3 | recherche : true "3" false ; choisis :  || tenue : recherche : true "333" false ; choisis : 
+Alt+5 | recherche : true "5" false ; choisis :  || tenue : recherche : true "555" false ; choisis : 
+Alt+6 | recherche : true "6" false ; choisis :  || tenue : recherche : true "666" false ; choisis : 
+Alt+9 | recherche : true "9" false ; choisis :  || tenue : recherche : true "999" false ; choisis : 
+Alt+; | recherche : true ";" false ; choisis :  || tenue : recherche : true ";;;" false ; choisis : 
+Alt+< | recherche : true "<" false ; choisis :  || tenue : recherche : true "<<<" false ; choisis : 
+Alt+A | recherche : true "A" false ; choisis :  || tenue : recherche : true "AAA" false ; choisis : 
+Alt+B | recherche : true "B" false ; choisis :  || tenue : recherche : true "BBB" false ; choisis : 
+Alt+C | recherche : true "C" false ; choisis :  || tenue : recherche : true "CCC" false ; choisis : 
+Alt+D | adresse : Saisie
+Alt+E | recherche : true "E" false ; choisis :  || tenue : recherche : true "EEE" false ; choisis : 
+Alt+Espace | recherche : true " " false || tenue : recherche : true "   " false
+Alt+F | recherche : true "F" false ; choisis :  || tenue : recherche : true "FFF" false ; choisis : 
+Alt+G | recherche : true "G" false ; choisis :  || tenue : recherche : true "GGG" false ; choisis : 
+Alt+H | recherche : true "H" false ; choisis :  || tenue : recherche : true "HHH" false ; choisis : 
+Alt+I | recherche : true "I" false ; choisis :  || tenue : recherche : true "III" false ; choisis : 
+Alt+J | recherche : true "J" false ; choisis :  || tenue : recherche : true "JJJ" false ; choisis : 
+Alt+K | recherche : true "K" false || tenue : recherche : true "KKK" false ; choisis : 
+Alt+L | recherche : true "L" false ; choisis :  || tenue : recherche : true "LLL" false ; choisis : 
+Alt+M | recherche : true "M" false ; choisis :  || tenue : recherche : true "MMM" false ; choisis : 
+Alt+Maj+, | recherche : true "," false ; choisis :  || tenue : recherche : true ",,," false ; choisis : 
+Alt+Maj+1 | recherche : true "1" false ; choisis :  || tenue : recherche : true "111" false ; choisis : 
+Alt+Maj+2 | recherche : true "2" false || tenue : recherche : true "222" false ; choisis : 
+Alt+Maj+3 | recherche : true "3" false ; choisis :  || tenue : recherche : true "333" false ; choisis : 
+Alt+Maj+5 | recherche : true "5" false ; choisis :  || tenue : recherche : true "555" false ; choisis : 
+Alt+Maj+6 | recherche : true "6" false ; choisis :  || tenue : recherche : true "666" false ; choisis : 
+Alt+Maj+9 | recherche : true "9" false ; choisis :  || tenue : recherche : true "999" false ; choisis : 
+Alt+Maj+; | recherche : true ";" false ; choisis :  || tenue : recherche : true ";;;" false ; choisis : 
+Alt+Maj+< | recherche : true "<" false ; choisis :  || tenue : recherche : true "<<<" false ; choisis : 
+Alt+Maj+A | recherche : true "A" false ; choisis :  || tenue : recherche : true "AAA" false ; choisis : 
+Alt+Maj+B | recherche : true "B" false ; choisis :  || tenue : recherche : true "BBB" false ; choisis : 
+Alt+Maj+C | recherche : true "C" false ; choisis :  || tenue : recherche : true "CCC" false ; choisis : 
+Alt+Maj+D | adresse : Saisie
+Alt+Maj+E | recherche : true "E" false ; choisis :  || tenue : recherche : true "EEE" false ; choisis : 
+Alt+Maj+Espace | recherche : true " " false || tenue : recherche : true "   " false
+Alt+Maj+F | recherche : true "F" false ; choisis :  || tenue : recherche : true "FFF" false ; choisis : 
+Alt+Maj+G | recherche : true "G" false ; choisis :  || tenue : recherche : true "GGG" false ; choisis : 
+Alt+Maj+H | recherche : true "H" false ; choisis :  || tenue : recherche : true "HHH" false ; choisis : 
+Alt+Maj+I | recherche : true "I" false ; choisis :  || tenue : recherche : true "III" false ; choisis : 
+Alt+Maj+J | recherche : true "J" false ; choisis :  || tenue : recherche : true "JJJ" false ; choisis : 
+Alt+Maj+K | recherche : true "K" false || tenue : recherche : true "KKK" false ; choisis : 
+Alt+Maj+L | recherche : true "L" false ; choisis :  || tenue : recherche : true "LLL" false ; choisis : 
+Alt+Maj+M | recherche : true "M" false ; choisis :  || tenue : recherche : true "MMM" false ; choisis : 
+Alt+Maj+N | recherche : true "N" false ; choisis :  || tenue : recherche : true "NNN" false ; choisis : 
+Alt+Maj+O | recherche : true "O" false ; choisis :  || tenue : recherche : true "OOO" false ; choisis : 
+Alt+Maj+P | aperçu : false
+Alt+Maj+Q | recherche : true "Q" false ; choisis :  || tenue : recherche : true "QQQ" false ; choisis : 
+Alt+Maj+R | recherche : true "R" false ; choisis :  || tenue : recherche : true "RRR" false ; choisis : 
+Alt+Maj+S | recherche : true "S" false ; choisis :  || tenue : recherche : true "SSS" false ; choisis : 
+Alt+Maj+T | recherche : true "T" false || tenue : recherche : true "TTT" false ; choisis : 
+Alt+Maj+U | recherche : true "U" false ; choisis :  || tenue : recherche : true "UUU" false ; choisis : 
+Alt+Maj+V | recherche : true "V" false ; choisis :  || tenue : recherche : true "VVV" false ; choisis : 
+Alt+Maj+W | recherche : true "W" false ; choisis :  || tenue : recherche : true "WWW" false ; choisis : 
+Alt+Maj+X | recherche : true "X" false || tenue : recherche : true "XXX" false ; choisis : 
+Alt+Maj+Y | recherche : true "Y" false ; choisis :  || tenue : recherche : true "YYY" false ; choisis : 
+Alt+Maj+Z | recherche : true "Z" false ; choisis :  || tenue : recherche : true "ZZZ" false ; choisis : 
+Alt+Maj+a | recherche : true "a" false ; choisis :  || tenue : recherche : true "aaa" false ; choisis : 
+Alt+Maj+b | recherche : true "b" false ; choisis :  || tenue : recherche : true "bbb" false ; choisis : 
+Alt+Maj+c | recherche : true "c" false ; choisis :  || tenue : recherche : true "ccc" false ; choisis : 
+Alt+Maj+d | adresse : Saisie
+Alt+Maj+e | recherche : true "e" false ; choisis :  || tenue : recherche : true "eee" false ; choisis : 
+Alt+Maj+f | recherche : true "f" false ; choisis :  || tenue : recherche : true "fff" false ; choisis : 
+Alt+Maj+g | recherche : true "g" false ; choisis :  || tenue : recherche : true "ggg" false ; choisis : 
+Alt+Maj+h | recherche : true "h" false ; choisis :  || tenue : recherche : true "hhh" false ; choisis : 
+Alt+Maj+i | recherche : true "i" false ; choisis :  || tenue : recherche : true "iii" false ; choisis : 
+Alt+Maj+j | recherche : true "j" false ; choisis :  || tenue : recherche : true "jjj" false ; choisis : 
+Alt+Maj+k | recherche : true "k" false || tenue : recherche : true "kkk" false ; choisis : 
+Alt+Maj+l | recherche : true "l" false ; choisis :  || tenue : recherche : true "lll" false ; choisis : 
+Alt+Maj+m | recherche : true "m" false ; choisis :  || tenue : recherche : true "mmm" false ; choisis : 
+Alt+Maj+n | recherche : true "n" false ; choisis :  || tenue : recherche : true "nnn" false ; choisis : 
+Alt+Maj+o | recherche : true "o" false ; choisis :  || tenue : recherche : true "ooo" false ; choisis : 
+Alt+Maj+p | aperçu : false
+Alt+Maj+q | recherche : true "q" false ; choisis :  || tenue : recherche : true "qqq" false ; choisis : 
+Alt+Maj+r | recherche : true "r" false ; choisis :  || tenue : recherche : true "rrr" false ; choisis : 
+Alt+Maj+s | recherche : true "s" false ; choisis :  || tenue : recherche : true "sss" false ; choisis : 
+Alt+Maj+t | recherche : true "t" false || tenue : recherche : true "ttt" false ; choisis : 
+Alt+Maj+u | recherche : true "u" false ; choisis :  || tenue : recherche : true "uuu" false ; choisis : 
+Alt+Maj+v | recherche : true "v" false ; choisis :  || tenue : recherche : true "vvv" false ; choisis : 
+Alt+Maj+w | recherche : true "w" false ; choisis :  || tenue : recherche : true "www" false ; choisis : 
+Alt+Maj+x | recherche : true "x" false || tenue : recherche : true "xxx" false ; choisis : 
+Alt+Maj+y | recherche : true "y" false ; choisis :  || tenue : recherche : true "yyy" false ; choisis : 
+Alt+Maj+z | recherche : true "z" false ; choisis :  || tenue : recherche : true "zzz" false ; choisis : 
+Alt+Maj+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; adresse : Chemin ; recherche : false "" false ; choisis : a ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; adresse : Chemin ; recherche : false "" false ; choisis : (au-dessus) ; clavier ailleurs : false
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Alt+N | recherche : true "N" false ; choisis :  || tenue : recherche : true "NNN" false ; choisis : 
+Alt+O | recherche : true "O" false ; choisis :  || tenue : recherche : true "OOO" false ; choisis : 
+Alt+P | aperçu : false
+Alt+Q | recherche : true "Q" false ; choisis :  || tenue : recherche : true "QQQ" false ; choisis : 
+Alt+R | recherche : true "R" false ; choisis :  || tenue : recherche : true "RRR" false ; choisis : 
+Alt+S | recherche : true "S" false ; choisis :  || tenue : recherche : true "SSS" false ; choisis : 
+Alt+T | recherche : true "T" false || tenue : recherche : true "TTT" false ; choisis : 
+Alt+U | recherche : true "U" false ; choisis :  || tenue : recherche : true "UUU" false ; choisis : 
+Alt+V | recherche : true "V" false ; choisis :  || tenue : recherche : true "VVV" false ; choisis : 
+Alt+W | recherche : true "W" false ; choisis :  || tenue : recherche : true "WWW" false ; choisis : 
+Alt+X | recherche : true "X" false || tenue : recherche : true "XXX" false ; choisis : 
+Alt+Y | recherche : true "Y" false ; choisis :  || tenue : recherche : true "YYY" false ; choisis : 
+Alt+Z | recherche : true "Z" false ; choisis :  || tenue : recherche : true "ZZZ" false ; choisis : 
+Alt+a | recherche : true "a" false ; choisis :  || tenue : recherche : true "aaa" false ; choisis : 
+Alt+b | recherche : true "b" false ; choisis :  || tenue : recherche : true "bbb" false ; choisis : 
+Alt+c | recherche : true "c" false ; choisis :  || tenue : recherche : true "ccc" false ; choisis : 
+Alt+d | adresse : Saisie
+Alt+e | recherche : true "e" false ; choisis :  || tenue : recherche : true "eee" false ; choisis : 
+Alt+f | recherche : true "f" false ; choisis :  || tenue : recherche : true "fff" false ; choisis : 
+Alt+g | recherche : true "g" false ; choisis :  || tenue : recherche : true "ggg" false ; choisis : 
+Alt+h | recherche : true "h" false ; choisis :  || tenue : recherche : true "hhh" false ; choisis : 
+Alt+i | recherche : true "i" false ; choisis :  || tenue : recherche : true "iii" false ; choisis : 
+Alt+j | recherche : true "j" false ; choisis :  || tenue : recherche : true "jjj" false ; choisis : 
+Alt+k | recherche : true "k" false || tenue : recherche : true "kkk" false ; choisis : 
+Alt+l | recherche : true "l" false ; choisis :  || tenue : recherche : true "lll" false ; choisis : 
+Alt+m | recherche : true "m" false ; choisis :  || tenue : recherche : true "mmm" false ; choisis : 
+Alt+n | recherche : true "n" false ; choisis :  || tenue : recherche : true "nnn" false ; choisis : 
+Alt+o | recherche : true "o" false ; choisis :  || tenue : recherche : true "ooo" false ; choisis : 
+Alt+p | aperçu : false
+Alt+q | recherche : true "q" false ; choisis :  || tenue : recherche : true "qqq" false ; choisis : 
+Alt+r | recherche : true "r" false ; choisis :  || tenue : recherche : true "rrr" false ; choisis : 
+Alt+s | recherche : true "s" false ; choisis :  || tenue : recherche : true "sss" false ; choisis : 
+Alt+t | recherche : true "t" false || tenue : recherche : true "ttt" false ; choisis : 
+Alt+u | recherche : true "u" false ; choisis :  || tenue : recherche : true "uuu" false ; choisis : 
+Alt+v | recherche : true "v" false ; choisis :  || tenue : recherche : true "vvv" false ; choisis : 
+Alt+w | recherche : true "w" false ; choisis :  || tenue : recherche : true "www" false ; choisis : 
+Alt+x | recherche : true "x" false || tenue : recherche : true "xxx" false ; choisis : 
+Alt+y | recherche : true "y" false ; choisis :  || tenue : recherche : true "yyy" false ; choisis : 
+Alt+z | recherche : true "z" false ; choisis :  || tenue : recherche : true "zzz" false ; choisis : 
+Alt+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; adresse : Chemin ; recherche : false "" false ; choisis : a ; clavier ailleurs : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; adresse : Chemin ; recherche : false "" false ; choisis : (au-dessus) ; clavier ailleurs : false
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+, | boîte : Reglages
+Ctrl+Alt+Maj+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Ctrl+Alt+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Ctrl+B | barre : 56
+Ctrl+F10 | double : true true
+Ctrl+L | adresse : Saisie
+Ctrl+Maj+, | boîte : Reglages
+Ctrl+Maj+F | dossier : None ; recherche : true "" true ; choisis : 
+Ctrl+Maj+L | adresse : Saisie
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+f | dossier : None ; recherche : true "" true ; choisis : 
+Ctrl+Maj+l | adresse : Saisie
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Maj+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+T | onglets : e a d a [3] ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : 
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+b | barre : 56
+Ctrl+l | adresse : Saisie
+Ctrl+t | onglets : e a d a [3] ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; adresse : Chemin ; recherche : false "" false ; choisis :  ; clavier ailleurs : false
+Ctrl+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Entrée | choisis : k1.txt ; clavier ailleurs : false
+Espace | recherche : true " " false || tenue : recherche : true "   " false
+F10 | double : false false
+F12 | lancés : [ClaudeCode("a")]
+F5 | disques : 4
+K | recherche : true "K" false || tenue : recherche : true "KKK" false ; choisis : 
+Maj+, | recherche : true "," false ; choisis :  || tenue : recherche : true ",,," false ; choisis : 
+Maj+5 | recherche : true "5" false ; choisis :  || tenue : recherche : true "555" false ; choisis : 
+Maj+; | recherche : true ";" false ; choisis :  || tenue : recherche : true ";;;" false ; choisis : 
+Maj+< | recherche : true "<" false ; choisis :  || tenue : recherche : true "<<<" false ; choisis : 
+Maj+Espace | recherche : true " " false || tenue : recherche : true "   " false
+Maj+F12 | lancés : [Codex("a")]
+Maj+F5 | disques : 4
+Maj+K | recherche : true "K" false || tenue : recherche : true "KKK" false ; choisis : 
+Maj+Tab | clavier ailleurs : false || tenue : 
+Maj+Tab inverse | clavier ailleurs : false || tenue : 
+Maj+k | recherche : true "k" false || tenue : recherche : true "kkk" false ; choisis : 
+Maj+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+Tab inverse | clavier ailleurs : false || tenue : 
+k | recherche : true "k" false || tenue : recherche : true "kkk" false ; choisis : 
+Échap | adresse : Chemin ; recherche : false "" false ; clavier ailleurs : false
+↓ | choisis : k1.txt ; clavier ailleurs : false || tenue : choisis : k3.txt ; clavier ailleurs : false

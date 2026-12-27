@@ -1,0 +1,13 @@
+# Le même, dans la vue en grand (R286).
+# Rendu par `just rendu apercu-3d-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "tore.stl", source = "medias/tore.stl" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "tore.stl" },
+  { touche = "Espace" },
+]

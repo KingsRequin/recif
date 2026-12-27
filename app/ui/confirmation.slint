@@ -1,0 +1,310 @@
+// La confirmation d'une suppression, définitive (dessin C, Maj+Suppr) ou d'une page, ou de l'arrêt d'un conteneur : un voile sur toute la
+// fenêtre, qui mange les clics (un clic dessus renonce), et la boîte, centrée sur la carte du
+// panneau. Elle prend le clavier tant qu'elle est ouverte : Échap renonce ; Entrée (ou Espace)
+// presse le bouton qui a le focus, « Annuler » d'office, si bien qu'Entrée seule n'efface rien
+// (R48) ; Tab, Maj+Tab, ← et → passent d'un bouton à l'autre, et par les choix s'il y en a (un disque, ou tous,
+// quand la corbeille se vide).
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { Rect } from "zones.slint";
+
+// Ce que fait le bouton qui confirme. `gomme` : il n'efface que de la mémoire de Récif.
+export enum SigneDeBoite { corbeille, gomme, arret, relance }
+
+// Un bouton de la boîte : 32 px de haut, marge 0 14 px, rayon 4, fond `survol` au repos ; au
+// survol et à l'appui, le voile `appui` par-dessus, ou `danger-fond` pour « Supprimer » (R160) ;
+// l'anneau de 2 px `focus` quand il a le focus de la boîte. Éteint, il n'a plus de fond et ne se presse pas.
+export component BoutonBoite inherits Rectangle {
+    in property <string> libelle;
+    in property <image> icone;
+    in property <bool> avec-icone;
+    // « Supprimer » : trait et picto rouges, fond rouge sombre au survol et à l'appui. `cible` :
+    // il a le focus de la boîte.
+    in property <bool> danger;
+    in property <bool> cible;
+    in property <bool> eteint;
+    callback clic();
+
+    width: rangee.preferred-width;
+    height: 32px;
+    border-radius: Balise.rayon-petit;
+    border-width: 1px;
+    border-color: root.eteint ? Balise.trait : root.danger ? Balise.c-rouge : Balise.trait-net;
+    background: root.eteint ? transparent
+        : root.danger && (souris.has-hover || souris.pressed) ? Balise.danger-fond
+        : Balise.survol;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-enabled: !root.eteint;
+    accessible-action-default => {
+        if !root.eteint {
+            root.clic();
+        }
+    }
+
+    // Le voile du survol et de l'appui, sur « Annuler » seulement : sous lui, le picto rouge de
+    // « Supprimer » tomberait à Lc 59,6 / 51,0 (R160).
+    Rectangle {
+        border-radius: Balise.rayon-petit;
+        background: !root.danger && (souris.has-hover || souris.pressed) ? Balise.appui
+            : transparent;
+        animate background { duration: Balise.duree-fond; }
+    }
+
+    souris := TouchArea {
+        enabled: !root.eteint;
+        clicked => {
+            root.clic();
+        }
+    }
+
+    rangee := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 7px;
+        if root.avec-icone: VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.icone;
+                colorize: Balise.c-rouge;
+            }
+        }
+        Text {
+            text: root.libelle;
+            color: root.eteint ? Balise.texte-2 : Balise.texte;
+            vertical-alignment: center;
+        }
+    }
+
+    if root.cible: Rectangle {
+        border-radius: Balise.rayon-petit;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+}
+
+// Un des choix de la boîte : l'un d'eux est toujours enfoncé.
+export component ChoixDeLaBoite inherits Rectangle {
+    in property <string> libelle;
+    in property <bool> choisi;
+    // Il a le focus de la boîte.
+    in property <bool> cible;
+    callback clic();
+    // Il vient de prendre le focus.
+    callback vise();
+
+    changed cible => {
+        if root.cible {
+            root.vise();
+        }
+    }
+    width: nom.preferred-width + 24px;
+    height: 28px;
+    border-radius: Balise.rayon-petit;
+    border-width: 1px;
+    border-color: root.choisi ? Balise.selection-trait : Balise.trait-net;
+    background: root.choisi ? Balise.selection : souris.has-hover || souris.pressed ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-checkable: true;
+    accessible-checked: root.choisi;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+    nom := Text {
+        text: root.libelle;
+        color: Balise.texte;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.cible: Rectangle {
+        border-radius: Balise.rayon-petit;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+}
+
+export component BoiteConfirmation inherits Rectangle {
+    // Le titre (« Supprimer définitivement « photo.jpg » ? ») et le message, de
+    // `recif_core::format::confirmation_suppression`.
+    in property <string> titre;
+    in property <string> message;
+    // La carte du panneau, dans la fenêtre : la boîte se centre sur elle.
+    in property <Rect> carte;
+    in property <string> bouton-qui-efface;
+    in property <SigneDeBoite> signe;
+    in property <[string]> choix;
+    in property <int> choisi;
+    callback choisir(int);
+    callback confirmer();
+    callback renoncer();
+
+    // Ce qui a le focus de la boîte : 0 « Annuler », 1 le bouton qui efface, puis les choix.
+    private property <int> bouton: 0;
+    private property <int> arrets: 2 + root.choix.length;
+    private property <length> marge: 20px;
+    private property <length> largeur: 420px;
+
+    background: Balise.ombre-menu;
+
+    init => {
+        clavier.focus();
+    }
+
+    // Elle surgit sous la souris et sous les doigts, parfois après une attente : un clic déjà parti ne répond ni au bouton rouge, ni au
+    // voile, et une touche déjà partie non plus. Échap, qui ne fait rien partir, la ferme toujours.
+    private property <bool> sourde: true;
+    Timer {
+        interval: 400ms;
+        running: root.sourde;
+        triggered => {
+            root.sourde = false;
+        }
+    }
+
+    // Le voile : un clic renonce, la molette ne fait pas défiler la liste derrière lui.
+    TouchArea {
+        clicked => {
+            root.renoncer();
+        }
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: root.carte.x + (root.carte.largeur - self.width) / 2;
+        y: root.carte.y + (root.carte.hauteur - self.height) / 2;
+        width: root.largeur;
+        height: colonne.preferred-height;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: root.titre;
+
+        // Un clic dans la boîte, hors de ses boutons, ne renonce pas.
+        TouchArea { }
+
+        colonne := VerticalLayout {
+            padding: root.marge;
+            spacing: 12px;
+            HorizontalLayout {
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: start;
+                    Icone {
+                        width: 20px;
+                        height: 20px;
+                        source: @image-url("../icones/lucide/triangle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                // Une largeur fixe : un texte qui passe à la ligne, mesuré dans une mise en
+                // page, le serait sur une seule ligne.
+                Text {
+                    width: root.largeur - 2 * root.marge - 30px;
+                    text: root.titre;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+            }
+            Text {
+                width: root.largeur - 2 * root.marge;
+                text: root.message;
+                color: Balise.texte-2;
+                wrap: word-wrap;
+            }
+            if root.choix.length > 0: defilement := Flickable {
+                // Assez de disques, et la rangée défile ; elle suit le clavier.
+                width: root.largeur - 2 * root.marge;
+                height: 28px;
+                content-width: max(self.width, rangee.preferred-width);
+                content-height: 28px;
+                rangee := HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    for nom[i] in root.choix: choix := ChoixDeLaBoite {
+                        libelle: nom;
+                        choisi: i == root.choisi;
+                        cible: root.bouton == 2 + i;
+                        clic => {
+                            root.choisir(i);
+                        }
+                        vise => {
+                            defilement.content-x = min(max(defilement.content-x, -choix.x), defilement.width - choix.x - choix.width);
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                BoutonBoite {
+                    libelle: "Annuler";
+                    cible: root.bouton == 0;
+                    clic => {
+                        root.renoncer();
+                    }
+                }
+                BoutonBoite {
+                    libelle: root.bouton-qui-efface;
+                    avec-icone: true;
+                    icone: root.signe == SigneDeBoite.gomme ? @image-url("../icones/lucide/eraser.svg")
+                        : root.signe == SigneDeBoite.arret ? @image-url("../icones/lucide/square.svg")
+                        : root.signe == SigneDeBoite.relance ? @image-url("../icones/lucide/rotate-cw.svg")
+                        : @image-url("../icones/lucide/trash-2.svg");
+                    danger: true;
+                    cible: root.bouton == 1;
+                    clic => {
+                        root.confirmer();
+                    }
+                }
+            }
+        }
+    }
+
+    if root.sourde: TouchArea { }
+
+    // Tout le clavier va à la boîte : aucune touche ne passe à la fenêtre derrière elle.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.renoncer();
+            } else if e.text == Key.Return || e.text == " " {
+                // Tenue depuis le menu qui a ouvert la boîte, ou déjà partie, elle ne répond pas.
+                if e.repeat || root.sourde {
+                    return accept;
+                }
+                if root.bouton >= 2 {
+                    root.choisir(root.bouton - 2);
+                } else if root.bouton == 1 {
+                    root.confirmer();
+                } else {
+                    root.renoncer();
+                }
+            } else if e.text == Key.Tab || e.text == Key.RightArrow {
+                root.bouton = mod(root.bouton + 1, root.arrets);
+            } else if e.text == Key.Backtab || e.text == Key.LeftArrow {
+                root.bouton = mod(root.bouton + root.arrets - 1, root.arrets);
+            }
+            accept
+        }
+    }
+}

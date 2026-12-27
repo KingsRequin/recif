@@ -1,0 +1,16 @@
+// Le fond d'un choix d'une rangée, où l'un est toujours pris : le pris a celui de la sélection, et son trait. Un voile seul
+// le ferait ressembler à celui que le pointeur survole.
+
+import { Balise } from "theme.slint";
+
+export component FondDeChoix inherits Rectangle {
+    in property <bool> pris;
+    in property <bool> presse;
+    in property <bool> survole;
+
+    border-radius: Balise.rayon-petit;
+    border-width: root.pris ? 1px : 0px;
+    border-color: Balise.selection-trait;
+    background: root.pris ? Balise.selection : root.presse ? Balise.appui : root.survole ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+}

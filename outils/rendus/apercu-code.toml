@@ -1,0 +1,14 @@
+# Du code dans l'aperçu (dessin C, R271) : du Rust coloré par ses rôles, en Cascadia Mono, et son
+# langage dans les infos.
+# Rendu par `just rendu apercu-code` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "config.toml", source = "medias/config.toml" },
+  { nom = "donnees.json", source = "medias/donnees.json" },
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "main.rs" }]

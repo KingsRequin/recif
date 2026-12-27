@@ -1,0 +1,11 @@
+# L'aperçu en bas d'une fenêtre nettement plus haute que large (R263) : à 1100 × 1600, 560 px
+# sous la liste, le média à gauche (60 %) et les infos à droite, séparés par un trait.
+# Rendu par `just rendu apercu-bas` (format : app/src/rendu/scenario.rs).
+largeur = 1100
+hauteur = 1600
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "notes.txt" }]

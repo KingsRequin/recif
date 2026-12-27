@@ -1,0 +1,6 @@
+abcdefghijklmnop
+ab日本語 fin de ligne
+ab🦈🦈 fin de ligne
+ab⚠️ ✅ fin de ligne
+	tab	fin de ligne
+été à Noël, cœur

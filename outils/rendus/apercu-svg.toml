@@ -1,0 +1,15 @@
+# Un SVG dans l'aperçu (R268, R349) : 320 × 120 unités, dessiné par resvg à la largeur du média
+# qu'il remplit (507 × 190 à 1,0, 761 × 285 à 1,5), net, son texte en Segoe UI gras ; puis un
+# cran de molette, sa région redessinée aux pixels de l'écran (R300) et la pastille du zoom.
+# Rendu par `just rendu apercu-svg` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "logo.svg", source = "medias/logo.svg" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "logo.svg" },
+  { molette = [1644.0, 458.0, 60.0] },
+]

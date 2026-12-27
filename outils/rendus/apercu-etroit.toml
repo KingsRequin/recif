@@ -1,0 +1,11 @@
+# L'aperçu à sa largeur la plus petite (R263) : à 1000 × 700, une colonne de 300 px à droite de
+# la liste, qui garde 620 px ; la bascule sans son libellé (sous 1800 px, R264).
+# Rendu par `just rendu apercu-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 1000
+hauteur = 700
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "photo de vacances.jpg" }]

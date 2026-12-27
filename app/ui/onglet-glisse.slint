@@ -1,0 +1,74 @@
+// Ce qui se montre pendant qu'on glisse un onglet : son fantôme, qui suit le pointeur, et le repère
+// du rang où il tomberait. Placés par le Rust (`app/src/liaison/onglet_glisse.rs`) ; la
+// souris est à l'onglet d'origine. Et ce qui arrête un geste en cours, celui-là ou un rectangle de
+// sélection.
+
+import { Balise } from "theme.slint";
+import { IconeDeLieu } from "pictos.slint";
+import { Panneaux } from "panneaux.slint";
+import { EtapeUi } from "trace.slint";
+
+export component OngletGlisse inherits Rectangle {
+    // Un menu ou la boîte s'ouvre : le geste s'arrête, et rien n'est survolé dessous.
+    in property <bool> interrompu;
+    changed interrompu => {
+        Panneaux.recouvrir(root.interrompu);
+    }
+
+    // Tant que l'onglet tient la souris, rien n'arrive ici. S'il l'a perdue (l'onglet a disparu, son
+    // relâché s'est perdu), elle passe là, et le geste s'arrête.
+    if Panneaux.onglet-glisse: TouchArea {
+        pointer-event(e) => {
+            Panneaux.annuler-geste();
+        }
+    }
+    // De même pour un rectangle ; la souris perdue vaut un relâché.
+    if Panneaux.rectangle-en-cours: TouchArea {
+        pointer-event(e) => {
+            Panneaux.tirer(Panneaux.trace.cote, { etape: EtapeUi.fin });
+        }
+    }
+
+    // Entre deux onglets, qui s'écartent de 2 px.
+    if Panneaux.repere.visible: Rectangle {
+        x: Panneaux.repere.x;
+        y: Panneaux.repere.y;
+        width: 2px;
+        height: 26px;
+        background: Balise.focus;
+    }
+
+    // Une languette, à côté du pointeur : il laisse voir le repère.
+    if Panneaux.fantome.visible: Rectangle {
+        x: Panneaux.fantome.x + 12px;
+        y: Panneaux.fantome.y + 12px;
+        width: min(220px, contenu.preferred-width);
+        height: 34px;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.cadre-actif;
+        border-top-left-radius: Balise.rayon;
+        border-top-right-radius: Balise.rayon;
+
+        contenu := HorizontalLayout {
+            padding-left: 13px;
+            padding-right: 13px;
+            spacing: 8px;
+
+            VerticalLayout {
+                alignment: center;
+                IconeDeLieu {
+                    signe: Panneaux.fantome.signe;
+                }
+            }
+
+            Text {
+                text: Panneaux.fantome.titre;
+                color: Balise.texte;
+                overflow: elide;
+                vertical-alignment: center;
+                min-width: 0px;
+            }
+        }
+    }
+}

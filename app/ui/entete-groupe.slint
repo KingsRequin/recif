@@ -1,0 +1,47 @@
+// L'en-tête d'un groupe de la liste (R826), à la place que lui donne le Rust : son titre au bord des
+// noms de la vue, son nombre d'éléments, et un trait jusqu'au bord. Il ne se clique pas : un appui
+// dessus va au fond de la liste.
+
+import { Balise } from "theme.slint";
+
+export struct EnteteUi {
+    titre: string,
+    nombre: string,
+    // Sa place dans le contenu.
+    y: length,
+}
+
+export component EnteteGroupe inherits Rectangle {
+    in property <EnteteUi> entete;
+    // Le bord des noms de la vue.
+    in property <length> retrait;
+
+    height: 32px;
+    accessible-role: text;
+    accessible-label: "\{root.entete.titre}, \{root.entete.nombre}";
+
+    titre := Text {
+        x: root.retrait;
+        height: root.height;
+        text: root.entete.titre;
+        font-size: 13px;
+        font-weight: 700;
+        color: Balise.texte;
+        vertical-alignment: center;
+    }
+    nombre := Text {
+        x: titre.x + titre.width + 8px;
+        height: root.height;
+        text: root.entete.nombre;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        x: nombre.x + nombre.width + 8px;
+        y: (root.height - self.height) / 2;
+        width: max(0px, root.width - self.x);
+        height: 1px;
+        background: Balise.trait;
+    }
+}

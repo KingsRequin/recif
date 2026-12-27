@@ -1,0 +1,27 @@
+# Une barre sans opération, de longs textes d'état, dans une fenêtre étroite (R142) : 740 px, la
+# barre latérale dépliée (Ctrl+B), soit 512 px de carte, juste au-dessus de la barre sur deux
+# rangées (moins de 500 px de carte). Tout choisi (Ctrl+A), puis la recherche ouverte : « 12
+# sélectionnés (12,6 Mo) », « 12 résultats sur 42 ». L'état, sur deux lignes en petit, reste entier
+# sur une seule rangée. Rendu par `just rendu etat-long-etroit` (format :
+# app/src/rendu/scenario.rs).
+largeur = 740
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "rapport-01.pdf:1100000", "rapport-02.pdf:1100000", "rapport-03.pdf:1100000",
+  "rapport-04.pdf:1100000", "rapport-05.pdf:1100000", "rapport-06.pdf:1100000",
+  "rapport-07.pdf:1100000", "rapport-08.pdf:1100000", "rapport-09.pdf:1100000",
+  "rapport-10.pdf:1100000", "rapport-11.pdf:1100000", "rapport-12.pdf:1100000",
+  "note-01.txt", "note-02.txt", "note-03.txt", "note-04.txt", "note-05.txt", "note-06.txt",
+  "note-07.txt", "note-08.txt", "note-09.txt", "note-10.txt", "note-11.txt", "note-12.txt",
+  "note-13.txt", "note-14.txt", "note-15.txt", "note-16.txt", "note-17.txt", "note-18.txt",
+  "note-19.txt", "note-20.txt", "note-21.txt", "note-22.txt", "note-23.txt", "note-24.txt",
+  "note-25.txt", "note-26.txt", "note-27.txt", "note-28.txt", "note-29.txt", "note-30.txt",
+]
+gestes = [
+  { touche = "b", ctrl = true },
+  { choisir = "rapport-01.pdf" },
+  { touche = "a", ctrl = true },
+  { touche = "f", ctrl = true },
+  { saisie = "rapport" },
+]

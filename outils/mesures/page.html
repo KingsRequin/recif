@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Le potager</title>
+  <style>
+    :root { --vert: #3c7a4b; }
+    body > main { margin: 0 auto; max-width: 60rem; color: var(--vert); }
+    @media (max-width: 40em) { nav a:hover { display: none !important; } }
+  </style>
+</head>
+<body>
+  <!-- Les plantes de la semaine -->
+  <nav><a href="#semis" title="Les semis">Semis</a> &amp; <a href='#arrosage'>arrosage</a></nav>
+  <main id="semis" class="grille large" data-nombre="3">
+    <h1>Le potager</h1>
+    <p>Trois rangs de <em>tomates</em>, un de <strong>basilic</strong>.</p>
+    <img src="tomate.png" alt="Une tomate" width="320" height="200">
+    <form action="/arroser" method="post">
+      <input type="number" name="litres" value="2" min="0" required>
+      <button type="submit" onclick="arroser(event)">Arroser</button>
+    </form>
+  </main>
+  <script>
+    const plantes = [{ nom: "tomate", litres: 2 }, { nom: 'basilic', litres: 0.5 }];
+    async function arroser(evenement) {
+      evenement.preventDefault();
+      const total = plantes.reduce((somme, p) => somme + p.litres, 0);
+      document.querySelector("h1").textContent = `Arrosé : ${total.toFixed(1)} L`;
+      return /^\d+$/u.test(String(total)) ? total : null;
+    }
+  </script>
+</body>
+</html>

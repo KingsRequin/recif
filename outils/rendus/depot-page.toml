@@ -1,0 +1,10 @@
+# Un glissé au-dessus de la page « Jeux » de la barre latérale : elle prend l'aspect du dessin E, le dépôt s'y
+# ajouterait.
+# Rendu par `just rendu depot-page` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048"]
+pages = { projets = ["Captures/"] }
+pages_creees = [{ nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/"] }]
+gestes = [{ cible_depot = [120.0, 331.0] }, { attendre = 300 }]

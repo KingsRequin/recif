@@ -1,0 +1,8 @@
+# La toute première recherche des jeux n'a pas fini : la page dit ce qu'elle attend.
+# Rendu par `just rendu jeux-recherche` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 800
+apercu = false
+fichiers = ["Travaux/"]
+recherche_de_jeux_retenue = true
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]

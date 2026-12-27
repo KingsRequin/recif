@@ -1,0 +1,100 @@
+// Le choix de la vue, dans la barre du bas (maquette : `.ep-vues`) : un cadre, et le fond
+// d'un choix pris sous la vue montrée, sans voyant (un choix, pas une bascule).
+
+import { Balise } from "theme.slint";
+import { FondDeChoix } from "fond-de-choix.slint";
+import { BulleAuDessus, Icone } from "icone.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Les vues d'une liste (`recif_core::vues::GenreVue`) ; `fiches` et `jeux`, celles des pages, ne se choisissent
+// pas, ni `corbeille` et `recents`, les Détails de ces lieux avec leurs colonnes, ni `docker`, qui n'est pas une liste.
+export enum VueListe { details, miniatures, compacte, fiches, jeux, corbeille, recents, docker }
+
+component BoutonDeVue inherits FondDeChoix {
+    in property <image> icone;
+    in property <string> libelle;
+    // Le raccourci et ce qui se règle dans la vue, à la suite du nom.
+    in property <string> infobulle;
+    in property <bool> montree;
+    in property <length> bord-droit;
+    callback clic();
+
+    width: 32px;
+    height: 24px;
+    pris: root.montree;
+    presse: souris.pressed;
+    survole: souris.has-hover;
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-checkable: true;
+    accessible-checked: root.montree;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    Icone {
+        source: root.icone;
+        colorize: root.montree || souris.has-hover ? Balise.texte : Balise.icone;
+    }
+
+    BulleAuDessus {
+        texte: root.infobulle;
+        survol: souris.has-hover;
+        place-a-droite: root.bord-droit - root.absolute-position.x;
+    }
+}
+
+export component ChoixVue inherits Rectangle {
+    in property <VueListe> vue;
+    // Le bord droit de la barre, moins sa marge, dans la fenêtre : la place des infobulles.
+    in property <length> bord-droit;
+    callback changer(VueListe);
+
+    width: boutons.preferred-width;
+    height: 30px;
+    background: Balise.ecran;
+    border-width: 1px;
+    border-color: Balise.trait;
+    border-radius: Balise.rayon;
+
+    boutons := HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        BoutonDeVue {
+            icone: @image-url("../icones/lucide/list.svg");
+            libelle: "Vue Détails";
+            infobulle: Raccourcis.avec("Détails", Raccourcis.vue-details);
+            montree: root.vue == VueListe.details;
+            bord-droit: root.bord-droit;
+            clic => {
+                root.changer(VueListe.details);
+            }
+        }
+        BoutonDeVue {
+            icone: @image-url("../icones/lucide/layout-grid.svg");
+            libelle: "Vue Miniatures";
+            infobulle: Raccourcis.avec("Miniatures, taille avec Ctrl+molette", Raccourcis.vue-miniatures);
+            montree: root.vue == VueListe.miniatures;
+            bord-droit: root.bord-droit;
+            clic => {
+                root.changer(VueListe.miniatures);
+            }
+        }
+        BoutonDeVue {
+            icone: @image-url("../icones/lucide/align-justify.svg");
+            libelle: "Vue Liste compacte";
+            infobulle: Raccourcis.avec("Liste compacte", Raccourcis.vue-compacte);
+            montree: root.vue == VueListe.compacte;
+            bord-droit: root.bord-droit;
+            clic => {
+                root.changer(VueListe.compacte);
+            }
+        }
+    }
+}

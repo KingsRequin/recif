@@ -1,0 +1,20 @@
+# « Étiquette de couleur » : le sous-menu ouvert au clavier sur un élément étiqueté, sa couleur cochée.
+# Rendu par `just rendu etiquettes-menu` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "notes.txt:2048",
+]
+etiquettes = { "bilan 2026.pdf" = "vert", "budget.xlsx" = "orange" }
+gestes = [
+  { choisir = "bilan 2026.pdf" },
+  { touche = "Menu" },
+  { touche = "Haut", repetitions = 3 },
+  { touche = "Droite" },
+  { attendre = 300 },
+]

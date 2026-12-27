@@ -1,0 +1,41 @@
+# Ce que dit chaque panne d'un serveur à la place de la liste, une photo chacune, dans une fenêtre étroite.
+# Rendu par `just rendu ailleurs-pannes` (format : app/src/rendu/scenario.rs).
+largeur = 560
+hauteur = 420
+apercu = false
+hotes = [
+  { nom = "hoteinconnu", panne = "HoteInconnu" },
+  { nom = "clechangee", panne = "CleChangee" },
+  { nom = "refuse", panne = "Refuse" },
+  { nom = "injoignable", panne = "Injoignable" },
+  { nom = "connexionechouee", panne = "ConnexionEchouee" },
+  { nom = "coupee", panne = "Coupee" },
+  { nom = "muet", panne = "Muet" },
+  { nom = "sshabsent", panne = "SshAbsent" },
+  { nom = "sanssftp", panne = "SansSftp" },
+  { nom = "reponseillisible", panne = "ReponseIllisible" },
+  { nom = "nomimpossible", panne = "NomImpossible" },
+  { nom = "introuvable", panne = "Introuvable" },
+  { nom = "droitrefuse", panne = "DroitRefuse" },
+  { nom = "pasundossier", panne = "PasUnDossier" },
+  { nom = "liensansfin", panne = "LienSansFin" },
+  { nom = "arretee", panne = "Arretee" },
+]
+gestes = [
+  { touche = "l", ctrl = true }, { saisie = "hoteinconnu:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-hoteinconnu.png" },
+  { touche = "l", ctrl = true }, { saisie = "clechangee:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-clechangee.png" },
+  { touche = "l", ctrl = true }, { saisie = "refuse:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-refuse.png" },
+  { touche = "l", ctrl = true }, { saisie = "injoignable:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-injoignable.png" },
+  { touche = "l", ctrl = true }, { saisie = "connexionechouee:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-connexionechouee.png" },
+  { touche = "l", ctrl = true }, { saisie = "coupee:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-coupee.png" },
+  { touche = "l", ctrl = true }, { saisie = "muet:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-muet.png" },
+  { touche = "l", ctrl = true }, { saisie = "sshabsent:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-sshabsent.png" },
+  { touche = "l", ctrl = true }, { saisie = "sanssftp:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-sanssftp.png" },
+  { touche = "l", ctrl = true }, { saisie = "reponseillisible:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-reponseillisible.png" },
+  { touche = "l", ctrl = true }, { saisie = "nomimpossible:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-nomimpossible.png" },
+  { touche = "l", ctrl = true }, { saisie = "introuvable:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-introuvable.png" },
+  { touche = "l", ctrl = true }, { saisie = "droitrefuse:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-droitrefuse.png" },
+  { touche = "l", ctrl = true }, { saisie = "pasundossier:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-pasundossier.png" },
+  { touche = "l", ctrl = true }, { saisie = "liensansfin:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-liensansfin.png" },
+  { touche = "l", ctrl = true }, { saisie = "arretee:/srv" }, { touche = "Entree" }, { photo = "ailleurs-panne-arretee.png" },
+]

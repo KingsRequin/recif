@@ -1,0 +1,6 @@
+# Les médias d'essai sont gardés octet pour octet : leur taille se lit dans les rendus, et
+# fabriquer.py et fabriquer_jaquettes.py doivent pouvoir les refaire à l'identique (aucune fin de ligne
+# convertie).
+* -text
+*.py text
+.gitattributes text

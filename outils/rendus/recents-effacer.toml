@@ -1,0 +1,10 @@
+# « Tout effacer… », cliqué dans l'en-tête des Récents : la question, « Annuler » d'office.
+# Rendu par `just rendu recents-effacer` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "C:/Vacances/Bretagne/", minutes = 11 },
+]
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]
+gestes = [{ clic = [845.0, 103.0] }, { attendre = 300 }]

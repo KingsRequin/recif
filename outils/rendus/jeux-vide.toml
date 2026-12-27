@@ -1,0 +1,7 @@
+# Aucun jeu trouvé, aucun ajouté : la page dit comment la remplir, et « Ajouter un jeu » est au-dessus.
+# Rendu par `just rendu jeux-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 800
+apercu = false
+fichiers = ["Travaux/"]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]

@@ -1,0 +1,18 @@
+# Trois lignes choisies dans la vue en grand, et le menu du clic droit (R294).
+# Rendu par `just rendu apercu-choix-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "signes.txt", source = "medias/signes.txt" },
+]
+gestes = [
+  { choisir = "main.rs" },
+  { touche = "Espace" },
+  { appui = [121.0, 150.0] },
+  { survol = [220.0, 190.0] },
+  { relache = [220.0, 190.0] },
+  { clic = [260.0, 250.0], bouton = "droit" },
+]

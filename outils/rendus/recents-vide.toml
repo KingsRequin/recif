@@ -1,0 +1,6 @@
+# Les Récents vides : rien à effacer.
+# Rendu par `just rendu recents-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]

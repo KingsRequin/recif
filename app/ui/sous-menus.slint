@@ -1,0 +1,58 @@
+// Les sous-menus du menu d'actions, à la même place : un seul se montre, celui de la ligne qui l'ouvre.
+
+import { SousMenuEtiquettes } from "sous-menu-etiquettes.slint";
+import { SousMenuPages } from "sous-menu-pages.slint";
+
+export enum SousMenuUi { aucun, pages, etiquettes }
+
+export component SousMenus inherits Rectangle {
+    in property <SousMenuUi> genre;
+    in property <length> hauteur-max;
+    private property <bool> aux-etiquettes: root.genre == SousMenuUi.etiquettes;
+    // La ligne du clavier ; -1 : il est resté au menu.
+    out property <int> curseur: root.aux-etiquettes ? etiquettes.curseur : pages.curseur;
+    // Celle du pointeur ; -1 : aucune.
+    out property <int> survolee: root.aux-etiquettes ? etiquettes.survolee : pages.survolee;
+    // Le pointeur est dans le sous-menu.
+    callback survoler();
+
+    width: root.aux-etiquettes ? etiquettes.width : pages.width;
+    height: root.aux-etiquettes ? etiquettes.height : pages.height;
+
+    public function entrer() {
+        if root.aux-etiquettes {
+            etiquettes.entrer();
+        } else {
+            pages.entrer();
+        }
+    }
+    public function rendre-le-clavier() {
+        pages.rendre-le-clavier();
+        etiquettes.rendre-le-clavier();
+    }
+    public function touche(touche: string, repetee: bool) -> bool {
+        if root.aux-etiquettes {
+            return etiquettes.touche(touche, repetee);
+        }
+        return pages.touche(touche, repetee);
+    }
+
+    pages := SousMenuPages {
+        x: 0;
+        y: 0;
+        visible: !root.aux-etiquettes;
+        hauteur-max: root.hauteur-max;
+        survoler => {
+            root.survoler();
+        }
+    }
+    etiquettes := SousMenuEtiquettes {
+        x: 0;
+        y: 0;
+        visible: root.aux-etiquettes;
+        hauteur-max: root.hauteur-max;
+        survoler => {
+            root.survoler();
+        }
+    }
+}

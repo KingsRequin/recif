@@ -1,0 +1,112 @@
+// Ce que la recherche dit d'Everything quand il ne répond pas, et le bouton qui le lance ou mène à son site : dans la rangée des
+// filtres si elle en a la place, sinon juste dessous.
+
+import { Balise } from "theme.slint";
+import { Mesure } from "citation.slint";
+import { ChoixDeRecherche, ClavierDeLaRecherche } from "recherche.slint";
+import { NoteUi, Panneaux } from "panneaux.slint";
+import { CoteUi } from "zones.slint";
+
+// Partage la largeur du panneau entre les filtres et la note. Toujours là, sans se montrer : la liste
+// commence sous ce qu'il a prévu.
+export component PlaceDesFiltres inherits Rectangle {
+    in property <length> largeur;
+    in property <NoteUi> note;
+
+    // Les marges, « Filtres », les écarts, les pictogrammes, et 8 px de jeu.
+    private property <length> avec-les-libelles: libelles.preferred-width + 20px + 4px + 5 * 6px + 5 * 42px + 8px;
+    out property <bool> avec-libelles: root.avec-les-libelles <= root.largeur;
+    // Les marges du bouton, et l'écart devant lui.
+    private property <length> du-bouton: root.note.bouton != "" ? bouton.preferred-width + 24px + 10px : 0px;
+    private property <bool> a-cote: root.avec-les-libelles + 16px + texte.preferred-width + root.du-bouton <= root.largeur;
+    out property <bool> note-dessous: root.note.texte != "" && !root.a-cote;
+    // Toutes les lignes de la note, sinon la hauteur du bouton ; et le trait du bas.
+    out property <length> hauteur-de-la-note: root.note-dessous ? max(coupe.preferred-height + 12px, 36px) : 0px;
+    out property <length> hauteur: 40px + root.hauteur-de-la-note;
+
+    visible: false;
+    width: 0px;
+    height: 0px;
+
+    libelles := Mesure {
+        text: "FiltresImagesVidéosSonsDocumentsDossiers";
+    }
+    texte := Mesure {
+        text: root.note.texte;
+    }
+    coupe := Mesure {
+        text: root.note.texte;
+        width: max(1px, root.largeur - 20px - root.du-bouton);
+        wrap: word-wrap;
+    }
+    bouton := Mesure {
+        text: root.note.bouton;
+    }
+}
+
+component BoutonLancer inherits ChoixDeRecherche {
+    in property <CoteUi> cote;
+    in property <string> libelle;
+    in property <bool> lance;
+
+    nom: root.lance ? "Lancement…" : root.libelle;
+    bascule: false;
+    clic => {
+        Panneaux.lancer-everything(root.cote);
+    }
+    fermer => {
+        Panneaux.fermer-recherche(root.cote);
+    }
+    descendre => {
+        Panneaux.recherche-descend(root.cote, false);
+    }
+    changed a-le-clavier => {
+        ClavierDeLaRecherche.au-lancement = self.a-le-clavier;
+    }
+
+    width: large.preferred-width + 24px;
+    height: 28px;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: root.lance ? transparent : root.presse ? Balise.appui : root.survole ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+
+    // Il garde sa largeur en se lançant.
+    large := Mesure {
+        text: root.libelle;
+    }
+    Text {
+        text: root.nom;
+        color: root.lance ? Balise.texte-2 : Balise.texte;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component NoteDeRecherche inherits HorizontalLayout {
+    in property <CoteUi> cote;
+    in property <NoteUi> note;
+    // Sous les filtres, elle commence à gauche, sur autant de lignes qu'il lui en faut.
+    in property <bool> dessous;
+    spacing: 10px;
+
+    Text {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        text: root.note.texte;
+        color: Balise.texte-2;
+        horizontal-alignment: root.dessous ? left : right;
+        vertical-alignment: center;
+        wrap: root.dessous ? word-wrap : no-wrap;
+        overflow: elide;
+    }
+    if root.note.bouton != "": VerticalLayout {
+        alignment: center;
+        BoutonLancer {
+            cote: root.cote;
+            libelle: root.note.bouton;
+            lance: root.note.lance;
+        }
+    }
+}

@@ -1,0 +1,43 @@
+# La page Jeux (plan 7) : quatorze jeux inventés, leur jaquette d'abord. Une mise à jour attend, deux jeux n'ont pas
+# de jaquette (une icône de programme, un pictogramme), un ajouté à la main n'est plus là, un autre est sur un
+# partage muet, et une jaquette est couchée. « Le phare » est choisi, le bouton « Lancer » de « Rue Néon »
+# survolé.
+# Rendu par `just rendu jeux` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Jeux/Éclats/", "Jeux/Grande plaine/", "Jeux/Le phare/", "Jeux/Les cimes/", "Jeux/Marée haute/",
+  "Jeux/Orbite/", "Jeux/Roi de pique/", "Jeux/Rue Néon/", "Jeux/Sylve/", "Jeux/Un titre/", "Jeux/Atelier/",
+  "Jeux/Petit moteur/", "Travaux/",
+]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/damier.png", source = "medias/jaquettes/damier.png" },
+  { nom = "Jaquettes/maree.png", source = "medias/jaquettes/maree.png" },
+  { nom = "Jaquettes/neon.png", source = "medias/jaquettes/neon.png" },
+  { nom = "Jaquettes/orbite.png", source = "medias/jaquettes/orbite.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+  { nom = "Jaquettes/plaine.png", source = "medias/jaquettes/plaine.png" },
+  { nom = "Jaquettes/prisme.png", source = "medias/jaquettes/prisme.png" },
+  { nom = "Jaquettes/sylve.png", source = "medias/jaquettes/sylve.png" },
+  { nom = "Jeux/Petit moteur/moteur.exe", source = "@recif" },
+]
+jeux_trouves = [
+  { nom = "Éclats", dossier = "Jeux/Éclats/", jaquette = "Jaquettes/prisme.png", magasin = "epic" },
+  { nom = "Grande plaine", dossier = "Jeux/Grande plaine/", jaquette = "Jaquettes/plaine.png", magasin = "xbox" },
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png", sauvegardes = true },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png", a_mettre_a_jour = true },
+  { nom = "Marée haute", dossier = "Jeux/Marée haute/", jaquette = "Jaquettes/maree.png", magasin = "gog" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", jaquette = "Jaquettes/orbite.png" },
+  { nom = "Petit moteur", dossier = "Jeux/Petit moteur/", programme = "Jeux/Petit moteur/moteur.exe", magasin = "ea" },
+  { nom = "Roi de pique", dossier = "Jeux/Roi de pique/", jaquette = "Jaquettes/damier.png", magasin = "ubisoft" },
+  { nom = "Rue Néon", dossier = "Jeux/Rue Néon/", jaquette = "Jaquettes/neon.png" },
+  { nom = "Sylve", dossier = '\\nas\jeux\Sylve/', jaquette = "Jaquettes/sylve.png" },
+  { nom = "Un titre vraiment très long qui ne tiendra jamais sur deux lignes sous sa jaquette", dossier = "Jeux/Un titre/", jaquette = "Jaquettes/cimes.png", magasin = "epic", a_mettre_a_jour = true },
+  { nom = "Vieille gloire", dossier = "Jeux/Atelier/", jaquette = "Jaquettes/damier.png", masque = true },
+  { nom = "Zénith", dossier = "Jeux/Sylve/" },
+]
+pages = { jeux = ["Jeux/Parti/", "Travaux/"] }
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ choisir = "Jeux/Le phare" }, { survol = [540.0, 540.0] }, { survol = [500.0, 717.0] }, { attendre = 900 }]

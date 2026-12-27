@@ -1,0 +1,15 @@
+# Ce que toute compilation de Récif emploie, essais compris : ce qui s'essaie est ce qui part.
+
+# Les bibliothèques de Visual C++ dans les programmes : un Windows neuf ne les a pas (R3080). UnRAR, en C++, suit.
+#
+# Sous `cfg(…)`, cargo ajoute ces options à celles que chacun peut avoir dans son ~/.cargo/config.toml. Sous le nom de la
+# cible, il refuserait de réunir ce texte et une liste, et plus aucune commande ne marcherait dans le dépôt.
+# Un texte, pas une liste : cargo lit aussi ce fichier dans les dossiers du dessus, où une copie de travail peut se
+# trouver. Deux listes s'ajouteraient, l'option doublée, et la copie recompilerait tout ce que l'autre a déjà fait.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = "-C target-feature=+crt-static"
+
+# Les données d'ICU4X (la coupure des mots et des lignes, que Slint emploie), sans le dictionnaire chinois et japonais : 2 Mo
+# de moins dans l'exe (R3089). Voir .cargo/icu/mod.rs. `force` : ce qui s'essaie est ce qui part.
+[env]
+ICU4X_DATA_DIR = { value = ".cargo/icu", relative = true, force = true }

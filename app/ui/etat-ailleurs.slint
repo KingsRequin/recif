@@ -1,0 +1,102 @@
+// Ce qu'un lieu distant montre à la place de la liste, sous sa phrase (`liste.slint`) : « Arrêter », « Réessayer » ou « Se
+// connecter », ou les téléphones entre lesquels choisir. Un téléphone n'est pas un fichier : il a son propre bouton.
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { PetitBouton } from "petit-bouton.slint";
+
+export struct TelephoneUi {
+    nom: string,
+    // Pourquoi il n'est pas prêt ; vide s'il l'est.
+    panne: string,
+    // Entrée l'ouvrirait ; les flèches en visent un autre.
+    vise: bool,
+}
+
+component BoutonTelephone inherits Rectangle {
+    in property <TelephoneUi> telephone;
+    callback clic();
+
+    height: root.telephone.panne == "" ? 40px : 56px;
+    border-width: root.telephone.vise ? 2px : 1px;
+    border-color: root.telephone.vise ? Balise.focus : Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.telephone.nom + (root.telephone.panne == "" ? "" : " : " + root.telephone.panne);
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: @image-url("../icones/lucide/smartphone.svg");
+                colorize: Balise.c-voix;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.telephone.nom;
+                color: Balise.texte;
+                overflow: elide;
+                min-width: 0px;
+            }
+            if root.telephone.panne != "": Text {
+                text: root.telephone.panne;
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                overflow: elide;
+                min-width: 0px;
+            }
+        }
+    }
+}
+
+export component EtatAilleurs inherits Rectangle {
+    // Vide : aucun bouton.
+    in property <string> bouton;
+    in property <[TelephoneUi]> telephones;
+    // Ce que disait le bouton pressé.
+    callback agir(string);
+    callback choisir(int);
+
+    height: root.telephones.length > 0 ? choix.preferred-height : 28px;
+
+    if root.bouton != "": PetitBouton {
+        x: (parent.width - self.width) / 2;
+        y: 0;
+        texte: root.bouton;
+        clic => {
+            root.agir(self.presse);
+        }
+    }
+
+    choix := VerticalLayout {
+        x: (parent.width - self.width) / 2;
+        y: 0;
+        width: min(400px, parent.width);
+        height: self.preferred-height;
+        spacing: 8px;
+        for telephone[i] in root.telephones: BoutonTelephone {
+            telephone: telephone;
+            clic => {
+                root.choisir(i);
+            }
+        }
+    }
+}

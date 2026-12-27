@@ -1,0 +1,17 @@
+// La section « Lieux » de la barre latérale : ce qui s'ouvre comme une page sans en être une, les Récents et la
+// corbeille.
+// Ses lignes sont celles des pages (`section-pages.slint`).
+
+import { PageDeLaBarre } from "section-pages.slint";
+import { Rect } from "zones.slint";
+
+// Les lieux, toujours les mêmes (`barre_laterale::lieux`).
+export global SectionLieux {
+    in property <[PageDeLaBarre]> lieux;
+    // Le rang de celui que montre l'actif ; -1 : aucun.
+    in property <int> ouvert: -1;
+    // Son rang, et vrai pour l'ouvrir dans un nouvel onglet.
+    callback ouvrir(int, bool);
+    // Sa zone de dépôt : rien ne s'y dépose, et le geste le dit.
+    callback zone-depot(int, Rect);
+}

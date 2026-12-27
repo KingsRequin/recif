@@ -1,0 +1,279 @@
+// Ce qu'une archive demande : un mot de passe, ou s'il faut continuer. Remplie et menée par `liaison::outils::archives`.
+//
+// Un voile sur toute la fenêtre : un clic dessus renonce, comme Échap et « Annuler ». Le clavier fait tout : Tab et Maj+Tab
+// passent du champ à l'œil puis aux boutons, Entrée répond, sauf sur l'œil et « Annuler ».
+
+import { Balise } from "theme.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { BoutonIcone, Bulle, Icone } from "icone.slint";
+import { Champ } from "recherche.slint";
+import { Rect } from "zones.slint";
+
+export global Extraction {
+    in property <string> titre;
+    // Il nomme l'archive.
+    in property <string> message;
+    // Ce qui n'allait pas dans la réponse d'avant ; vide le plus souvent.
+    in property <string> erreur;
+    // Le bouton qui répond.
+    in property <string> bouton;
+    // La réponse est un mot de passe.
+    in property <bool> secret;
+    // Continuer peut nuire : « Annuler » a le clavier d'abord.
+    in property <bool> prudent;
+    // Une autre question : elle peut prendre la place d'une boîte qui se ferme, sans que celle-ci renaisse.
+    in property <int> question;
+    // Ce que l'utilisateur tape, et s'il le voit. Vidé à la fermeture.
+    in-out property <string> mot-de-passe;
+    in-out property <bool> visible;
+    callback repondre();
+    // L'utilisateur a fini ce qui occupait la fenêtre (`FenetrePrincipale.occupee`).
+    callback libre();
+}
+
+export component BoiteExtraction inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Où est le clavier : 0 le champ, 1 l'œil, 2 « Annuler », 3 le bouton qui répond.
+    private property <int> zone;
+    private property <length> marge: 20px;
+    private property <length> largeur: min(420px, root.width - 16px);
+    private property <bool> pret: !Extraction.secret || Extraction.mot-de-passe != "";
+    private property <int> premiere: Extraction.secret ? 0 : 2;
+    private property <int> derniere: root.pret ? 3 : 2;
+
+    background: Balise.ombre-menu;
+
+    function aller(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            champ.focus();
+        } else {
+            clavier.focus();
+        }
+    }
+    function commencer() {
+        root.aller(Extraction.secret ? 0 : Extraction.prudent ? 2 : 3);
+    }
+    function voir() {
+        Extraction.visible = !Extraction.visible;
+    }
+    function repondre() {
+        if root.pret {
+            Extraction.repondre();
+        }
+    }
+    function touche-commune(e: KeyEvent) -> EventResult {
+        if e.text == Key.Escape {
+            root.renoncer();
+        } else if e.text == Key.Return || (e.text == " " && root.zone != 0) {
+            // Tenue depuis ce qui a ouvert la boîte, ou déjà partie, elle ne répond pas.
+            if !e.repeat && !root.sourde {
+                if root.zone == 1 {
+                    root.voir();
+                } else if root.zone == 2 {
+                    root.renoncer();
+                } else {
+                    root.repondre();
+                }
+            }
+        } else if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+            root.aller(root.zone <= root.premiere ? root.derniere : root.zone - 1);
+        } else if e.text == Key.Tab {
+            root.aller(root.zone >= root.derniere ? root.premiere : root.zone + 1);
+        } else {
+            return EventResult.reject;
+        }
+        return EventResult.accept;
+    }
+
+    private property <int> question: Extraction.question;
+    changed question => {
+        root.sourde = true;
+        root.commencer();
+    }
+    // Elle surgit sous la souris et sous les doigts : voir `BoiteConflit`.
+    private property <bool> sourde: true;
+    Timer {
+        interval: 400ms;
+        running: root.sourde;
+        triggered => {
+            root.sourde = false;
+        }
+    }
+    init => {
+        root.commencer();
+    }
+
+    TouchArea {
+        clicked => {
+            root.renoncer();
+        }
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        height: colonne.preferred-height;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: Extraction.titre;
+
+        // Un clic dans la boîte, hors de ses boutons, ne renonce pas.
+        TouchArea { }
+
+        colonne := VerticalLayout {
+            padding: root.marge;
+            HorizontalLayout {
+                spacing: 10px;
+                if Extraction.prudent: VerticalLayout {
+                    alignment: start;
+                    Icone {
+                        width: 20px;
+                        height: 20px;
+                        source: @image-url("../icones/lucide/triangle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                // Une largeur fixe : voir `BoiteConfirmation`.
+                Text {
+                    width: root.largeur - 2 * root.marge - (Extraction.prudent ? 30px : 0px);
+                    text: Extraction.titre;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+            }
+            Rectangle {
+                height: 12px;
+            }
+            Text {
+                width: root.largeur - 2 * root.marge;
+                text: Extraction.message;
+                color: Balise.texte-2;
+                wrap: word-wrap;
+            }
+            // Toujours là, pour que `aller` le trouve ; sans mot de passe à demander, sans hauteur.
+            Rectangle {
+                height: Extraction.secret ? 44px : 0px;
+                visible: Extraction.secret;
+
+                Rectangle {
+                    y: 12px;
+                    height: 32px;
+                    background: Balise.ecran;
+                    border-width: champ.has-focus ? 2px : 1px;
+                    border-color: champ.has-focus ? Balise.focus : Balise.trait-net;
+                    border-radius: Balise.rayon-petit;
+
+                    Rectangle {
+                        x: 9px;
+                        width: parent.width - 9px - 40px;
+                        clip: true;
+                        champ := Champ {
+                            width: 100%;
+                            height: 100%;
+                            text <=> Extraction.mot-de-passe;
+                            input-type: Extraction.visible ? InputType.text : InputType.password;
+                            accessible-label: "Mot de passe";
+                            changed has-focus => {
+                                if self.has-focus {
+                                    root.zone = 0;
+                                }
+                            }
+                            key-pressed(e) => {
+                                root.touche-commune(e)
+                            }
+                        }
+                    }
+                    BoutonIcone {
+                        x: parent.width - self.width - 2px;
+                        y: 2px;
+                        width: 28px;
+                        height: 28px;
+                        border-radius: Balise.rayon-petit;
+                        // Ce que fera un clic.
+                        icone: Extraction.visible ? @image-url("../icones/lucide/eye-off.svg") : @image-url("../icones/lucide/eye.svg");
+                        libelle: Extraction.visible ? "Cacher le mot de passe" : "Voir le mot de passe";
+                        // Le clavier reste où il est, sauf s'il n'est nulle part.
+                        clic => {
+                            root.voir();
+                            root.aller(root.zone);
+                        }
+                        if root.zone == 1: Rectangle {
+                            border-radius: Balise.rayon-petit;
+                            border-width: 2px;
+                            border-color: Balise.focus;
+                        }
+                        Tooltip {
+                            Bulle {
+                                texte: Extraction.visible ? "Cacher le mot de passe" : "Voir le mot de passe";
+                            }
+                        }
+                    }
+                }
+            }
+            if Extraction.erreur != "": HorizontalLayout {
+                padding-top: 8px;
+                spacing: 7px;
+                VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        source: @image-url("../icones/lucide/circle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                Text {
+                    text: Extraction.erreur;
+                    color: Balise.texte;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+            }
+            HorizontalLayout {
+                padding-top: 16px;
+                alignment: end;
+                spacing: 8px;
+                BoutonBoite {
+                    libelle: "Annuler";
+                    cible: root.zone == 2;
+                    clic => {
+                        root.renoncer();
+                    }
+                }
+                BoutonBoite {
+                    libelle: Extraction.bouton;
+                    eteint: !root.pret;
+                    cible: root.zone == 3;
+                    clic => {
+                        root.repondre();
+                    }
+                }
+            }
+        }
+    }
+
+    if root.sourde: TouchArea { }
+
+    // Tout le clavier va à la boîte : aucune touche ne passe à la fenêtre derrière elle.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            root.touche-commune(e);
+            accept
+        }
+    }
+}

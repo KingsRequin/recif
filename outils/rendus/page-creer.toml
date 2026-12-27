@@ -1,0 +1,20 @@
+# « Nouvelle page », cliquée sous la section Pages : la boîte où une page se nomme, un nom tapé, un autre
+# pictogramme choisi aux flèches (le clavier y est) ; la tuile suit.
+# Rendu par `just rendu page-creer` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "Vacances/", "budget.xlsx:24576", "notes.txt:2048"]
+pages = { projets = ["Captures/"] }
+pages_creees = [
+  { nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/"] },
+  { nom = "Photos à trier", picto = "camera", couleur = "ciel", elements = ["Vacances/"] },
+]
+gestes = [
+  { clic = [100.0, 421.0] },
+  { saisie = "Voyage au Japon" },
+  { touche = "Tab" },
+  { touche = "Bas" },
+  { touche = "Droite", repetitions = 2 },
+  { attendre = 300 },
+]

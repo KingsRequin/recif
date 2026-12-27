@@ -1,0 +1,15 @@
+# Un lien cassé d'un Markdown, cliqué dans la vue en grand : sa tête le dit à la place de l'aide
+# (R497). Rendu par `just rendu apercu-lien-casse-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "guide.md" },
+  { touche = "Espace" },
+  { clic = [694.0, 717.0] },
+  { survol = [300.0, 600.0] },
+]

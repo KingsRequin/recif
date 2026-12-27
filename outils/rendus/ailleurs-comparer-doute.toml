@@ -1,0 +1,11 @@
+# Le même chemin chez deux serveurs dont rien ne dit s'ils n'en font qu'un : la comparaison se fait, et le bandeau le dit.
+# Rendu par `just rendu ailleurs-comparer-doute` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "etc/a.conf:12", "root/bilan.txt:900" ] },
+  { nom = "beta", fichiers = ["srv/jeux/cartes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:900@-7200"] },
+]
+fichiers = ["cartes/", "joueur.py:18432@-86399", "serveur.toml:900", "Carte du monde.png:2411724@-50000", "bilan 2026.pdf:845120"]
+gestes = [{ touche = "l", ctrl = true }, { saisie = "beta:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { touche = "F10" }, { touche = "Tab" }, { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { clic = [833.0, 560.0] }, { attendre = 600 }]

@@ -1,0 +1,144 @@
+// Les actions de la barre du bas (`barre-bas.slint`), à gauche : leurs boutons et « Plus ».
+
+import { Balise } from "theme.slint";
+import { BoutonIcone, BulleAuDessus, Icone } from "icone.slint";
+import { ActionUi, Actions, LigneAction } from "menu-actions.slint";
+
+// Un bouton d'action (`.ep-act`) : pictogramme, libellé si la place le permet, sinon infobulle
+// au-dessus de lui. Éteint (`actif` faux), il ne réagit plus (« Désactivé » de `balise-notes.md`).
+component BoutonAction inherits Rectangle {
+    in property <image> icone;
+    in property <string> libelle;
+    // « Couper (Ctrl+X) ».
+    in property <string> infobulle;
+    in property <bool> actif: true;
+    // Pourquoi il est éteint, pour son infobulle ; vide sinon.
+    in property <string> pourquoi;
+    // Supprimer : picto rouge, fond rouge sombre au survol.
+    in property <bool> danger;
+    // Le menu du bouton est ouvert : il garde le fond du survol.
+    in property <bool> ouvert;
+    in property <bool> avec-libelle: true;
+    in property <length> marge: 9px;
+    // La place de son bord gauche jusqu'au bout de la barre : l'infobulle y tient.
+    in property <length> place-a-droite: 100000px;
+    callback clic();
+
+    height: 30px;
+    border-radius: Balise.rayon-petit;
+    background: !root.actif ? transparent
+        : souris.pressed ? (root.danger ? Balise.danger-fond : Balise.appui)
+        : souris.has-hover || root.ouvert ? (root.danger ? Balise.danger-fond : Balise.survol)
+        : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-action-default => {
+        if root.actif {
+            root.clic();
+        }
+    }
+
+    // Éteint avec sa raison, il suit encore le pointeur, pour la dire ; son clic ne fait plus rien que
+    // valider un renommage en cours, comme à côté.
+    souris := TouchArea {
+        enabled: root.actif || root.pourquoi != "";
+        clicked => {
+            root.clic();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: root.marge;
+        padding-right: root.marge;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.icone;
+                colorize: !root.actif ? Balise.icone-eteinte : root.danger ? Balise.c-rouge : souris.has-hover ? Balise.texte : Balise.icone;
+            }
+        }
+        if root.avec-libelle: Text {
+            text: root.libelle;
+            color: root.actif ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+        }
+    }
+
+    // Le libellé visible dit déjà tout : l'infobulle ne sert qu'aux pictogrammes seuls, et aux boutons
+    // éteints qui disent pourquoi.
+    if !root.avec-libelle || root.pourquoi != "": BulleAuDessus {
+        texte: root.pourquoi != "" ? root.pourquoi : root.infobulle;
+        survol: souris.has-hover;
+        place-a-droite: root.place-a-droite;
+    }
+}
+
+// Le trait qui sépare deux groupes (`.ep-trait`) : 1 × 20 px, et sa marge de part et d'autre.
+export component Trait inherits HorizontalLayout {
+    in property <length> marge: 6px;
+
+    padding-left: root.marge;
+    padding-right: root.marge;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 1px;
+            height: 20px;
+            background: Balise.trait-net;
+        }
+    }
+}
+
+// Les actions (`.ep-actions`), dans l'ordre de la maquette. Les boutons et leurs textes viennent
+// du Rust (`actions::lignes_de_la_barre`, avec les libellés et raccourcis de `actions::ligne`) ;
+// un séparateur y est le trait. Sans libellés, chaque bouton garde son infobulle.
+export component RangeeActions inherits HorizontalLayout {
+    in property <[LigneAction]> boutons;
+    // Le menu « Plus » est ouvert.
+    in property <bool> plus-ouvert;
+    in property <bool> avec-libelles;
+    in property <length> marge-bouton;
+    in property <length> marge-trait;
+    // Le bord droit de la barre, moins sa marge, dans la fenêtre : la place des infobulles.
+    in property <length> bord-droit;
+    callback choisir-action(ActionUi);
+    // Le coin haut-gauche du bouton « Plus », dans la fenêtre : son menu s'ouvre au-dessus.
+    callback ouvrir-plus(length, length);
+
+    spacing: 2px;
+    cross-axis-alignment: center;
+    for bouton in root.boutons: HorizontalLayout {
+        cross-axis-alignment: center;
+        if bouton.separateur: Trait {
+            marge: root.marge-trait;
+        }
+        if !bouton.separateur: BoutonAction {
+            icone: Actions.picto(bouton);
+            libelle: bouton.libelle;
+            infobulle: bouton.raccourci != "" ? "\{bouton.libelle} (\{bouton.raccourci})" : bouton.libelle;
+            actif: bouton.active;
+            pourquoi: bouton.pourquoi;
+            danger: bouton.danger;
+            avec-libelle: root.avec-libelles;
+            marge: root.marge-bouton;
+            place-a-droite: root.bord-droit - self.absolute-position.x;
+            clic => {
+                root.choisir-action(bouton.action);
+            }
+        }
+    }
+    plus := BoutonAction {
+        icone: @image-url("../icones/lucide/ellipsis.svg");
+        libelle: "Plus";
+        infobulle: "Autres actions";
+        ouvert: root.plus-ouvert;
+        avec-libelle: root.avec-libelles;
+        marge: root.marge-bouton;
+        place-a-droite: root.bord-droit - self.absolute-position.x;
+        clic => {
+            root.ouvrir-plus(plus.absolute-position.x, plus.absolute-position.y);
+        }
+    }
+}

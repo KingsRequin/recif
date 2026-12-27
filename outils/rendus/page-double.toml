@@ -1,0 +1,31 @@
+# À gauche, une page où l'on cherche : ce qui se tape filtre ses fiches par leur nom, et « Ici » n'est pas
+# offert. À droite, une autre page dans un panneau éteint, sa fiche choisie.
+# Rendu par `just rendu page-double` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Travaux/Site web/index.html:2048",
+  "Travaux/Potager/pyproject.toml:180",
+  "Notes/idées.txt:1536",
+  "Ludothèque/Les îles/",
+  "Ludothèque/Labyrinthe.exe:812000",
+]
+medias = [{ nom = "Ludothèque/plan.png", source = "medias/affiche.png" }]
+pages = { projets = [
+  "Travaux/Site web/",
+  "Travaux/Potager/",
+  "Notes/idées.txt",
+  "Travaux/Site d'avant/",
+], jeux = ["Ludothèque/Les îles/", "Ludothèque/Labyrinthe.exe", "Ludothèque/plan.png"] }
+session = [{ double = true, rangees = [
+  { onglets = [{ page = "projets" }], actif = 0 },
+  { onglets = [{ page = "jeux" }, "Travaux"], actif = 0 },
+] }]
+gestes = [
+  { touche = "Tab" },
+  { choisir = "Ludothèque/Labyrinthe.exe" },
+  { touche = "Tab" },
+  { touche = "f", ctrl = true },
+  { saisie = "sit" },
+]

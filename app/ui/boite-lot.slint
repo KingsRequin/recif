@@ -1,0 +1,599 @@
+// Renommer plusieurs éléments : ce qui change dans les noms, et dessous la liste entière, avant et après. Un voile
+// sur toute la fenêtre mange les clics ; il ne ferme rien, un modèle commencé se perdrait. Remplie et menée par
+// `liaison::outils::lot`.
+//
+// Le clavier fait tout : Tab et Maj+Tab passent d'un champ au suivant, à la casse, à la liste, puis aux boutons ;
+// Page haut et Page bas font défiler la liste de partout ; Entrée renomme, sauf sur « Annuler », ou montre le nom à
+// corriger ; Échap renonce.
+
+import { ListView } from "std-widgets.slint";
+import { NomDuLot } from "nom-du-lot.slint";
+import { Balise } from "theme.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonBoite, ChoixDeLaBoite } from "confirmation.slint";
+import { Icone } from "icone.slint";
+import { Champ } from "recherche.slint";
+import { Rect } from "zones.slint";
+
+// Un élément : son nom d'aujourd'hui, et celui qu'il prendrait. D'un nom long, la fin est à part : elle se voit
+// toujours, son numéro y est.
+export struct LigneDuLot {
+    avant: string,
+    fin-avant: string,
+    nom: string,
+    fin-nom: string,
+    // Point compris ; elle ne change jamais.
+    extension: string,
+    change: bool,
+    // Pourquoi ce nom est refusé ; vide : il ne l'est pas.
+    refus: string,
+}
+
+export global RenommageEnLot {
+    in property <string> titre;
+    in property <int> nombre;
+    // Ce que l'utilisateur a mis. `casse` : 0 comme avant, 1 minuscules, 2 majuscules, 3 première lettre.
+    in-out property <string> modele;
+    in-out property <string> depart;
+    in-out property <string> cherche;
+    in-out property <string> par;
+    in-out property <int> casse;
+    // Les extensions, au bout du champ du nom.
+    in property <string> extensions;
+    // Ce que le Rust en prévoit.
+    in property <[LigneDuLot]> lignes;
+    // Le rang des lignes refusées.
+    in property <[int]> refusees;
+    in property <string> phrase;
+    in property <string> bouton;
+    // Ce qui se voit est ce qui se fera, et se peut.
+    in property <bool> pret;
+    // Change avec la prévision montrée.
+    in property <int> prevision;
+
+    callback changer();
+    callback renommer();
+}
+
+// Un champ de 32 px, son invite, et au bout ce qui ne se change pas.
+component ChampDuLot inherits Rectangle {
+    in property <string> nom;
+    in property <string> invite;
+    in property <string> fin;
+    in property <InputType> genre: InputType.text;
+    in-out property <string> texte;
+    // Vide, l'invite prend toute la place.
+    private property <string> fin-montree: champ.text == "" ? "" : root.fin;
+    callback change();
+    // Il a le clavier.
+    callback pris();
+    // Les touches qui sont celles de la boîte.
+    callback touche(KeyEvent) -> EventResult;
+
+    public function prendre() {
+        champ.focus();
+        champ.select-all();
+    }
+
+    height: 32px;
+    background: Balise.ecran;
+    border-width: champ.has-focus ? 2px : 1px;
+    border-color: champ.has-focus ? Balise.focus : Balise.trait-net;
+    border-radius: Balise.rayon-petit;
+
+    // Un texte plus long que le champ y défile, son curseur toujours visible.
+    Rectangle {
+        x: 9px;
+        width: bout.x - self.x - (root.fin-montree == "" ? 0px : 8px);
+        clip: true;
+
+        champ := Champ {
+            width: 100%;
+            height: 100%;
+            text <=> root.texte;
+            input-type: root.genre;
+            accessible-label: root.nom;
+            accessible-placeholder-text: root.invite;
+            edited => {
+                root.change();
+            }
+            changed has-focus => {
+                if self.has-focus {
+                    root.pris();
+                }
+            }
+            key-pressed(e) => {
+                root.touche(e)
+            }
+        }
+        if champ.text == "": Text {
+            x: 0;
+            width: parent.width;
+            height: 100%;
+            text: root.invite;
+            color: Balise.texte-2;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    bout := Text {
+        x: root.width - self.width - 9px;
+        width: root.fin-montree == "" ? 0px : min(self.preferred-width, 130px);
+        height: root.height;
+        text: root.fin-montree;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+component Etiquette inherits Text {
+    height: 32px;
+    color: Balise.texte-2;
+    vertical-alignment: center;
+}
+
+// Une ligne de la liste : avant, une flèche si le nom change, après. Refusée : sur fond rouge, et pourquoi à droite.
+component LigneAvantApres inherits Rectangle {
+    in property <LigneDuLot> ligne;
+    // Celle que « Voir » vient de montrer.
+    in property <bool> visee;
+
+    private property <bool> refusee: root.ligne.refus != "";
+    private property <length> colonne: (root.width - 20px - 30px) / 2;
+    private property <length> debut-apres: 10px + root.colonne + 30px;
+    private property <length> place-apres: (root.refusee ? refus.x - 10px : root.width - 10px) - root.debut-apres;
+
+    background: root.refusee ? Balise.danger-fond : transparent;
+    border-width: root.visee ? 2px : 0px;
+    border-color: Balise.focus;
+    accessible-role: list-item;
+    accessible-label: root.ligne.change
+        ? root.ligne.avant + root.ligne.fin-avant + ", " + root.ligne.nom + root.ligne.fin-nom + root.ligne.extension + (root.refusee ? ", " + root.ligne.refus : "")
+        : root.ligne.avant + root.ligne.fin-avant;
+
+    NomDuLot {
+        x: 10px;
+        height: root.height;
+        place: root.colonne;
+        debut: root.ligne.avant;
+        fin: root.ligne.fin-avant;
+        couleur: Balise.texte-2;
+    }
+    if root.ligne.change: Icone {
+        x: 10px + root.colonne + 8px;
+        width: 14px;
+        height: 14px;
+        source: root.refusee ? @image-url("../icones/lucide/circle-alert.svg") : @image-url("../icones/lucide/arrow-right.svg");
+        colorize: root.refusee ? Balise.c-rouge : Balise.icone;
+    }
+    nom := NomDuLot {
+        x: root.debut-apres;
+        height: root.height;
+        visible: root.ligne.change;
+        place: max(0px, root.place-apres - extension.width);
+        debut: root.ligne.nom;
+        fin: root.ligne.fin-nom;
+        couleur: Balise.texte;
+    }
+    extension := Text {
+        x: nom.x + nom.width;
+        width: self.text == "" ? 0px : min(self.preferred-width, root.place-apres / 2);
+        height: root.height;
+        visible: root.ligne.change;
+        text: root.ligne.extension;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    refus := Text {
+        x: root.width - self.width - 10px;
+        width: root.refusee ? self.preferred-width : 0px;
+        height: root.height;
+        text: root.ligne.refus;
+        font-size: Balise.t-petit;
+        color: Balise.texte;
+        vertical-alignment: center;
+    }
+}
+
+export component BoiteLot inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Où est le clavier : 0 le nom, 1 le départ, 2 « Remplacer », 3 « par », 4 la casse, 5 la liste, 6 « Voir »,
+    // 7 « Annuler », 8 « Renommer ».
+    private property <int> zone;
+    private property <length> marge: 20px;
+    private property <length> largeur: min(640px, root.width - 16px);
+    private property <length> colonne-des-noms: 96px;
+    private property <length> h-ligne: 26px;
+    // Tout sauf la liste.
+    private property <length> h-reste: 2 * root.marge + 20px + 14px + 32px + 8px + 32px + 8px + 28px + 14px + 8px + 32px + 8px + 32px;
+    private property <int> nombre: RenommageEnLot.nombre;
+    // La liste prend la place de ses lignes, entre cinq et douze ; dans une fenêtre basse, ce qui reste.
+    private property <length> h-liste: max(2 * root.h-ligne, min(clamp(root.nombre, 5, 12) * root.h-ligne + 2px, root.height - 16px - root.h-reste));
+    // La ligne que « Voir » a montrée, et la refusée qu'il montrera ensuite.
+    private property <int> visee: -1;
+    private property <int> suivante;
+    private property <int> prevision: RenommageEnLot.prevision;
+
+    background: Balise.ombre-menu;
+
+    changed prevision => {
+        root.visee = -1;
+        root.suivante = 0;
+        root.defiler-a(-vue.content-y);
+        // « Voir » est parti avec le dernier refus.
+        if root.zone == 6 && RenommageEnLot.refusees.length == 0 {
+            root.aller(8);
+        }
+    }
+
+    function defiler-a(haut: length) {
+        vue.content-y = -clamp(haut, 0px, max(0px, root.nombre * root.h-ligne - vue.height));
+    }
+    function aller(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            modele.prendre();
+        } else if zone == 1 {
+            depart.prendre();
+        } else if zone == 2 {
+            cherche.prendre();
+        } else if zone == 3 {
+            par.prendre();
+        } else {
+            clavier.focus();
+        }
+    }
+    // « Voir » n'est là que s'il y a un nom à corriger ; « Renommer », éteint, se saute.
+    function avancer() {
+        if root.zone == 5 && RenommageEnLot.refusees.length == 0 {
+            root.aller(7);
+        } else if root.zone == 8 || (root.zone == 7 && !RenommageEnLot.pret) {
+            root.aller(0);
+        } else {
+            root.aller(root.zone + 1);
+        }
+    }
+    function reculer() {
+        if root.zone == 0 {
+            root.aller(RenommageEnLot.pret ? 8 : 7);
+        } else if root.zone == 7 && RenommageEnLot.refusees.length == 0 {
+            root.aller(5);
+        } else {
+            root.aller(root.zone - 1);
+        }
+    }
+    function changer-la-casse(casse: int) {
+        RenommageEnLot.casse = casse;
+        RenommageEnLot.changer();
+    }
+    // Montre un nom refusé, puis le suivant.
+    function voir() {
+        if RenommageEnLot.refusees.length > 0 {
+            root.visee = RenommageEnLot.refusees[mod(root.suivante, RenommageEnLot.refusees.length)];
+            root.suivante += 1;
+            root.defiler-a(root.visee * root.h-ligne - (vue.height - root.h-ligne) / 2);
+        }
+    }
+    function valider() {
+        if RenommageEnLot.pret {
+            RenommageEnLot.renommer();
+        } else {
+            root.voir();
+        }
+    }
+    // Les touches communes à toutes les zones ; les autres restent à celle qui a le clavier.
+    function touche-commune(e: KeyEvent) -> EventResult {
+        if e.text == Key.Escape {
+            root.renoncer();
+        } else if e.text == Key.Return {
+            // Tenue depuis le menu qui a ouvert la boîte, elle ne valide pas.
+            if !e.repeat {
+                if root.zone == 7 {
+                    root.renoncer();
+                } else if root.zone == 6 {
+                    root.voir();
+                } else {
+                    root.valider();
+                }
+            }
+        } else if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+            root.reculer();
+        } else if e.text == Key.Tab {
+            root.avancer();
+        } else if e.text == Key.PageDown {
+            root.defiler-a(-vue.content-y + vue.height - root.h-ligne);
+        } else if e.text == Key.PageUp {
+            root.defiler-a(-vue.content-y - vue.height + root.h-ligne);
+        } else {
+            return EventResult.reject;
+        }
+        return EventResult.accept;
+    }
+
+    init => {
+        root.aller(0);
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        height: root.h-reste + root.h-liste;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: RenommageEnLot.titre;
+
+        VerticalLayout {
+            padding: root.marge;
+            Text {
+                height: 20px;
+                text: RenommageEnLot.titre;
+                font-size: 15px;
+                font-weight: 700;
+                color: Balise.texte;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                height: 14px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                Etiquette {
+                    width: root.colonne-des-noms;
+                    text: "Nouveau nom";
+                }
+                modele := ChampDuLot {
+                    horizontal-stretch: 1;
+                    nom: "Nouveau nom";
+                    invite: "Exemple : Plage # (# = numéro)";
+                    fin: RenommageEnLot.extensions;
+                    texte <=> RenommageEnLot.modele;
+                    change => {
+                        RenommageEnLot.changer();
+                    }
+                    pris => {
+                        root.zone = 0;
+                    }
+                    touche(e) => {
+                        root.touche-commune(e)
+                    }
+                }
+                Rectangle {
+                    width: 16px;
+                }
+                Etiquette {
+                    text: "Numéros à partir de";
+                }
+                Rectangle {
+                    width: 8px;
+                }
+                depart := ChampDuLot {
+                    width: 72px;
+                    nom: "Numéros à partir de";
+                    invite: "1";
+                    genre: InputType.number;
+                    texte <=> RenommageEnLot.depart;
+                    change => {
+                        RenommageEnLot.changer();
+                    }
+                    pris => {
+                        root.zone = 1;
+                    }
+                    touche(e) => {
+                        root.touche-commune(e)
+                    }
+                }
+            }
+            Rectangle {
+                height: 8px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                Etiquette {
+                    width: root.colonne-des-noms;
+                    text: "Remplacer";
+                }
+                cherche := ChampDuLot {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    nom: "Remplacer";
+                    texte <=> RenommageEnLot.cherche;
+                    change => {
+                        RenommageEnLot.changer();
+                    }
+                    pris => {
+                        root.zone = 2;
+                    }
+                    touche(e) => {
+                        root.touche-commune(e)
+                    }
+                }
+                Etiquette {
+                    width: 44px;
+                    text: "par";
+                    horizontal-alignment: center;
+                }
+                par := ChampDuLot {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    nom: "Remplacer par";
+                    invite: "(rien)";
+                    texte <=> RenommageEnLot.par;
+                    change => {
+                        RenommageEnLot.changer();
+                    }
+                    pris => {
+                        root.zone = 3;
+                    }
+                    touche(e) => {
+                        root.touche-commune(e)
+                    }
+                }
+            }
+            Rectangle {
+                height: 8px;
+            }
+            HorizontalLayout {
+                height: 28px;
+                spacing: 6px;
+                alignment: start;
+                accessible-role: groupbox;
+                accessible-label: "Lettres";
+                Etiquette {
+                    width: root.colonne-des-noms - 6px;
+                    height: 28px;
+                    text: "Lettres";
+                }
+                for libelle[i] in ["Comme avant", "minuscules", "MAJUSCULES", "Une majuscule au début"]: ChoixDeLaBoite {
+                    libelle: libelle;
+                    choisi: i == RenommageEnLot.casse;
+                    cible: self.choisi && root.zone == 4;
+                    clic => {
+                        root.changer-la-casse(i);
+                        root.aller(4);
+                    }
+                }
+            }
+            Rectangle {
+                height: 14px;
+            }
+            Rectangle {
+                height: root.h-liste;
+                background: Balise.ecran;
+                border-width: root.zone == 5 ? 2px : 1px;
+                border-color: root.zone == 5 ? Balise.focus : Balise.trait;
+                border-radius: Balise.rayon-petit;
+                accessible-role: list;
+                accessible-label: "Avant et après";
+
+                vue := ListView {
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 12px;
+                    height: parent.height - 2px;
+                    vertical-scrollbar-policy: always-off;
+                    horizontal-scrollbar-policy: always-off;
+
+                    for ligne[i] in RenommageEnLot.lignes: LigneAvantApres {
+                        height: root.h-ligne;
+                        ligne: ligne;
+                        visee: i == root.visee;
+                    }
+                }
+                BarreDefilement {
+                    x: parent.width - 11px;
+                    y: 1px;
+                    height: vue.height;
+                    hauteur-contenu: root.nombre * root.h-ligne;
+                    haut: -vue.content-y;
+                    aller(haut) => {
+                        root.defiler-a(haut);
+                    }
+                }
+            }
+            Rectangle {
+                height: 8px;
+            }
+            // Toujours là : rien ne bouge quand un nom est refusé.
+            HorizontalLayout {
+                height: 32px;
+                spacing: 8px;
+                if RenommageEnLot.refusees.length > 0: VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        source: @image-url("../icones/lucide/circle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                Text {
+                    text: RenommageEnLot.phrase;
+                    color: RenommageEnLot.refusees.length > 0 ? Balise.texte : Balise.texte-2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                }
+                if RenommageEnLot.refusees.length > 0: BoutonBoite {
+                    libelle: root.suivante > 0 && RenommageEnLot.refusees.length > 1 ? "Suivant" : "Voir";
+                    cible: root.zone == 6;
+                    clic => {
+                        root.voir();
+                    }
+                }
+            }
+            Rectangle {
+                height: 8px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                alignment: end;
+                spacing: 8px;
+                BoutonBoite {
+                    libelle: "Annuler";
+                    cible: root.zone == 7;
+                    clic => {
+                        root.renoncer();
+                    }
+                }
+                BoutonBoite {
+                    libelle: RenommageEnLot.bouton;
+                    eteint: !RenommageEnLot.pret;
+                    cible: root.zone == 8;
+                    clic => {
+                        root.valider();
+                    }
+                }
+            }
+        }
+    }
+
+    // Le clavier de la casse, de la liste et des boutons : aucune touche ne passe à la fenêtre derrière la boîte. Un
+    // clic ne le lui donne pas de lui-même : il le prendrait au champ.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if root.touche-commune(e) == EventResult.accept {
+                return accept;
+            }
+            if e.text == Key.Space && root.zone >= 6 {
+                if !e.repeat {
+                    if root.zone == 6 {
+                        root.voir();
+                    } else if root.zone == 7 {
+                        root.renoncer();
+                    } else {
+                        root.valider();
+                    }
+                }
+            } else if root.zone == 4 && (e.text == Key.LeftArrow || e.text == Key.RightArrow) {
+                root.changer-la-casse(clamp(RenommageEnLot.casse + (e.text == Key.RightArrow ? 1 : -1), 0, 3));
+            } else if root.zone == 5 && (e.text == Key.UpArrow || e.text == Key.DownArrow) {
+                root.defiler-a(-vue.content-y + (e.text == Key.DownArrow ? root.h-ligne : -root.h-ligne));
+            } else if root.zone == 5 && e.text == Key.Home {
+                root.defiler-a(0px);
+            } else if root.zone == 5 && e.text == Key.End {
+                root.defiler-a(root.nombre * root.h-ligne);
+            } else if root.zone >= 7 && (e.text == Key.LeftArrow || e.text == Key.RightArrow) {
+                root.aller(root.zone == 7 && RenommageEnLot.pret ? 8 : 7);
+            }
+            accept
+        }
+    }
+}

@@ -1,0 +1,13 @@
+# Les Récents en étroit : la barre latérale en rail, l'emplacement cédé, et l'infobulle d'une ligne qui le dit.
+# Rendu par `just rendu recents-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 480
+hauteur = 620
+apercu = false
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "C:/Vacances/Bretagne/", minutes = 11 },
+  { chemin = "D:/Chantiers/un dossier au nom vraiment très long/avec un sous-dossier/notes de la réunion.md", minutes = 1500 },
+  { chemin = "//serveur/Films/", minutes = 1600, non_verifie = true },
+]
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]
+gestes = [{ choisir = "bilan 2026.pdf" }, { survol = [180.0, 302.0] }, { attendre = 1000 }]

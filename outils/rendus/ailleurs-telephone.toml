@@ -1,0 +1,9 @@
+# Le téléphone, seul joint : son dossier de départ.
+# Rendu par `just rendu ailleurs-telephone` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/Music/", "sdcard/recette.txt:1200"] },
+  { nom = "alpha" },
+]
+gestes = [{ clic = [70.0, 679.0] }]

@@ -1,0 +1,11 @@
+# Un menu plus haut que la fenêtre, après Fin : sa dernière ligne est en vue, et sa barre tout en bas.
+# Rendu par `just rendu menu-bas-fin` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 480
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048", "sauvegarde.zip:7340032"]
+gestes = [
+  { clic = [560.0, 168.0], bouton = "droit" },
+  { touche = "Fin" },
+  { attendre = 300 },
+]

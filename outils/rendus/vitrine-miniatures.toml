@@ -1,0 +1,43 @@
+# Les miniatures, en clair, avec des étiquettes de couleur. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-miniatures clair` (format : app/src/rendu/scenario.rs).
+montre = 'C:\'
+largeur = 1360
+hauteur = 680
+theme = "clair"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+apercu = false
+fichiers = [
+  "Vacances/Affiches/", "Vacances/Randonnées/", "Vacances/Recettes/", "Vacances/Recettes/pain.txt:950",
+  "Vacances/budget du voyage.xlsx:24576",
+  "Vacances/carnet de route.docx:58200",
+  "Vacances/enregistrement du port.wav:10485760",
+  "Vacances/présentation.pptx:3355443",
+]
+medias = [
+  { nom = "Vacances/Affiches/concert.png", source = "medias/affiche.png" },
+  { nom = "Vacances/Randonnées/sommet.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "Vacances/coucher de soleil.jpg", source = "medias/photo.jpg" },
+  { nom = "Vacances/extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "Vacances/fond d'écran.webp", source = "medias/fond.webp" },
+  { nom = "Vacances/logo.svg", source = "medias/logo.svg" },
+  { nom = "Vacances/plan de la cabane.pdf", source = "medias/bilan.pdf" },
+  { nom = "Vacances/sauvegarde.zip", source = "medias/sauvegarde.zip" },
+]
+etiquettes = { "Vacances/Affiches" = "bleu", "Vacances/carnet de route.docx" = "orange", "Vacances/coucher de soleil.jpg" = "rouge", "Vacances/budget du voyage.xlsx" = "vert", "Vacances/extrait.mp4" = "violet" }
+gestes = [
+  { choisir = "coucher de soleil.jpg" },
+  { touche = "2", ctrl = true, maj = true },
+  { attendre = 300 },
+]
+session = [{ rangees = [{ onglets = ["Vacances"], actif = 0 }] }]

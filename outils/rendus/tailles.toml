@@ -1,0 +1,29 @@
+# La taille des dossiers, dite par Everything, à la place de leur nombre d'éléments ; « Archives », dont il
+# ne la sait pas, garde le sien. Deux dossiers et un fichier choisis : la barre d'état et la fiche les comptent.
+# Rendu par `just rendu tailles` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+everything = true
+fichiers = [
+  "Archives/ancien.txt:2048",
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Musique/album/",
+  "Projets/",
+  "Projets/site/",
+  "Projets/outils/",
+  "Vidéos/",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "compte rendu.docx:58200",
+  "enregistrement.wav:10485760",
+  "présentation.pptx:3355443",
+  "script.py:1536",
+]
+tailles = { "Captures" = 812345, "Musique" = 41875931136, "Projets" = 734003200, "Projets/site" = 52428800, "Projets/outils" = 1331, "Vidéos" = 1319413953331 }
+gestes = [
+  { choisir = "Archives" },
+  { ajouter = "Musique" },
+  { ajouter = "bilan 2026.pdf" },
+]

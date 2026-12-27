@@ -1,0 +1,14 @@
+# Un dossier sans doublon.
+# Rendu par `just rendu doublons-aucun` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 860
+corbeille = [{ origine = "C:/Travaux/ancien.txt", octets = 1536, minutes = 9000 }]
+fichiers = ["Photos/", "Photos/port.jpg:3145728", "Photos/phare.jpg:2097152", "Photos/liste.txt:2048"]
+gestes = [
+  { clic = [560.0, 168.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

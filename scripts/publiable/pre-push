@@ -1,0 +1,16 @@
+#!/bin/sh
+# Crochet pre-push : rien ne part tant que la garde (scripts/publiable.ps1) n'a pas tout fouillé (R3027). Tout échec arrête
+# l'envoi. Git donne le distant et son adresse en arguments, et ce qui part sur son entrée.
+#
+# UN CLONE NE LE REÇOIT PAS : le poser dans chacun, et de nouveau quand ce fichier change, par
+#   cp scripts/publiable/pre-push "$(git rev-parse --git-path hooks/pre-push)"
+# Pas de core.hooksPath : une branche sans ce fichier enverrait sans garde.
+#
+# La garde, ses endroits permis et ses fichiers regardés sont ceux du dernier commit, pas ceux de l'arbre de travail.
+# Une garde affaiblie PUIS COMMITÉE laisse donc tout partir : relire tout commit qui touche scripts/publiable.
+racine=$(git rev-parse --show-toplevel) || exit 1
+garde=$(mktemp -d) || exit 1
+trap 'rm -rf "$garde"' EXIT
+git archive --format=tar -o "$garde/garde.tar" HEAD scripts/publiable.ps1 scripts/publiable || exit 1
+tar -xf "$garde/garde.tar" -C "$garde" || exit 1
+pwsh -NoLogo -NoProfile -File "$(cygpath -m "$garde")/scripts/publiable.ps1" -Depot "$racine" -Crochet -Adresse "$2"

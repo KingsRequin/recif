@@ -1,0 +1,28 @@
+# La vue à plat en miniatures : le sous-dossier d'un fichier est dans son infobulle, sous son nom.
+# Rendu par `just rendu a-plat-miniatures` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 760
+apercu = false
+fichiers = [
+  "note.txt:2048", "plan.txt:5120", "Voyage/", "Voyage/billets.pdf:88000", "Voyage/note.txt:900",
+  "Voyage/Photos/port.jpg:1153434", "Voyage/Photos/plage au coucher du soleil.jpg:2453434",
+  "Voyage/Photos/À trier/port.jpg:950000", "Projets/site/index.html:4200",
+  "Projets/site/images/bannière.png:310000", "Projets/lisez-moi.md:1800",
+  "Projets/Archives 2024/Comptes rendus des réunions de préparation/compte rendu du premier trimestre avec les annexes.docx:64000",
+  "Musique/Un album sans titre/01 Ouverture.mp3:7340032", "Vide/",
+]
+medias = [
+  { nom = "Voyage/Photos/À trier/plage.jpg", source = "medias/photo.jpg" },
+  { nom = "Voyage/Photos/carte.jpg", source = "medias/portrait.jpg" },
+  { nom = "affiche.png", source = "medias/affiche.png" },
+]
+gestes = [
+  { clic = [1469.0, 731.0] },
+  { touche = "Fin" },
+  { touche = "Espace" },
+  { touche = "Echap" },
+  { touche = "2", ctrl = true, maj = true },
+  { choisir = 'Voyage\note.txt' },
+  { survol = [560.0, 200.0] },
+  { attendre = 600 },
+]

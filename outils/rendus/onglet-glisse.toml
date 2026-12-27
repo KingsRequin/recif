@@ -1,0 +1,35 @@
+# Un onglet qu'on glisse dans sa rangée : son fantôme suit le pointeur, et le repère montre le rang où il
+# tomberait, entre les deux autres (R623). L'aperçu est ouvert.
+# Rendu par `just rendu onglet-glisse` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { touche = "T", ctrl = true },
+  { choisir = "Projets" },
+  { touche = "Entree" },
+  { touche = "T", ctrl = true },
+  { choisir = "docs" },
+  { touche = "Entree" },
+  { touche = "Tab", ctrl = true },
+  { choisir = "notes.txt" },
+  { appui = [94.0, 24.0] },
+  { survol = [304.0, 26.0] },
+]

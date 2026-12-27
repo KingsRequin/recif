@@ -1,0 +1,6 @@
+# Des signes de plusieurs caractères dans l'aperçu : touches, drapeaux, coréen décomposé, hébreu, arabe, thaï,
+# émojis joints (R294). Rendu par `just rendu apercu-choix-composes` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+medias = [{ nom = "signes-composes.txt", source = "medias/signes-composes.txt" }]
+gestes = [{ choisir = "signes-composes.txt" }]

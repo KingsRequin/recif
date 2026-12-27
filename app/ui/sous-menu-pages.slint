@@ -1,0 +1,268 @@
+// Le sous-menu d'« Ajouter à une page » : les pages, une coche devant celles qui ont déjà l'élément, puis
+// « Nouvelle page… ». Au-delà de la hauteur de la fenêtre, les pages défilent au-dessus d'elle.
+
+import { BarreDeMenu } from "barre-de-menu.slint";
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { Pictos, SigneUi } from "pictos.slint";
+
+// Ce qu'une page a des éléments choisis (`recif_core::pages::Presence`).
+export enum PresenceUi { aucun, certains, tous }
+
+export struct PageDuMenu {
+    nom: string,
+    signe: SigneUi,
+    presence: PresenceUi,
+}
+
+// Remplies quand le menu s'ouvre, puis à chaque changement (`liaison::menus::pages`).
+export global PagesDuMenu {
+    in property <[PageDuMenu]> pages;
+    // Le rang de la page : les éléments choisis s'y ajoutent, ou la quittent s'ils y sont tous.
+    callback choisir(int);
+    // En créer une, avec eux.
+    callback nouvelle();
+}
+
+component LigneDuSousMenu inherits Rectangle {
+    in property <string> libelle;
+    // Une page, qui a une coche ou non.
+    in property <bool> cochable: true;
+    in property <PresenceUi> presence;
+    in property <image> picto;
+    in property <color> couleur;
+    // Le clavier est dans le sous-menu : la ligne du pointeur ne s'allume plus.
+    in property <bool> au-clavier;
+    in property <bool> visee;
+    callback choisir();
+    // Le pointeur y bouge (vrai), ou la quitte.
+    callback survoler(bool);
+
+    height: 30px;
+    border-radius: Balise.rayon-petit;
+    background: souris.pressed ? Balise.appui : (root.au-clavier ? root.visee : souris.has-hover) ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-checkable: root.cochable;
+    accessible-checked: root.presence == PresenceUi.tous;
+    accessible-action-default => {
+        root.choisir();
+    }
+
+    souris := TouchArea {
+        property <bool> dessus: self.has-hover;
+        changed dessus => {
+            if !self.dessus {
+                root.survoler(false);
+            }
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move {
+                root.survoler(true);
+            }
+        }
+        clicked => {
+            root.choisir();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 14px;
+        spacing: 10px;
+        // La place de la coche, cochée ou non : les noms s'alignent. Un trait : certains y sont, pas tous.
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                visible: root.presence != PresenceUi.aucun;
+                source: root.presence == PresenceUi.certains ? @image-url("../icones/lucide/minus.svg") : @image-url("../icones/lucide/check.svg");
+                colorize: Balise.texte;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.picto;
+                colorize: root.couleur;
+            }
+        }
+        Text {
+            text: root.libelle;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+export component SousMenuPages inherits Rectangle {
+    in property <length> hauteur-max;
+    // La ligne du clavier, « Nouvelle page… » après les pages ; -1 : il est resté au menu.
+    out property <int> curseur: -1;
+    // La ligne du pointeur ; -1 : aucune.
+    out property <int> survolee: -1;
+    // Le pointeur est dans le sous-menu.
+    callback survoler();
+
+    private property <length> h-ligne: 30px;
+    // Celle des menus (`FondDeMenu`).
+    private property <length> marge: 7px;
+    // Le trait et « Nouvelle page… », sous les pages.
+    private property <length> h-pied: 11px + root.h-ligne;
+    private property <int> nombre: PagesDuMenu.pages.length;
+
+    width: max(200px, min(300px, contenu.preferred-width + 2 * root.marge));
+    // Les pages, entre les marges et au-dessus du pied. Quand toutes ne tiennent pas, la dernière se voit à
+    // moitié : la liste défile.
+    private property <length> h-libre: root.hauteur-max - root.h-pied - 2 * root.marge;
+    private property <length> h-pages: contenu.preferred-height <= root.h-libre ? contenu.preferred-height
+        : (floor(root.h-libre / root.h-ligne - 0.5) + 0.5) * root.h-ligne;
+    height: root.h-pages + root.h-pied + 2 * root.marge;
+    background: Balise.menu;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-blur: 32px;
+    drop-shadow-color: Balise.ombre-menu;
+
+    // Le clavier va à la ligne `i`, que la liste fait voir.
+    public function aller(i: int) {
+        root.curseur = max(0, min(root.nombre, i));
+        if root.curseur == root.nombre {
+            return;
+        }
+        if root.curseur * root.h-ligne < -liste.content-y {
+            liste.content-y = -root.curseur * root.h-ligne;
+        } else if (root.curseur + 1) * root.h-ligne > liste.height - liste.content-y {
+            liste.content-y = liste.height - (root.curseur + 1) * root.h-ligne;
+        }
+    }
+    // Le clavier y entre : à la ligne que le pointeur survole, sinon à la première.
+    public function entrer() {
+        root.aller(max(0, root.survolee));
+    }
+    // Le clavier revient au menu, ou n'est pas encore venu.
+    public function rendre-le-clavier() {
+        root.curseur = -1;
+    }
+    // Le pointeur bouge sur la ligne `i`, ou la quitte : celle du clavier, s'il est là, le suit.
+    function pointer(i: int, dessus: bool) {
+        if !dessus {
+            if root.survolee == i {
+                root.survolee = -1;
+            }
+            return;
+        }
+        root.survolee = i;
+        if root.curseur >= 0 {
+            root.curseur = i;
+        }
+        root.survoler();
+    }
+    function choisir(i: int) {
+        if i < root.nombre {
+            PagesDuMenu.choisir(i);
+        } else {
+            PagesDuMenu.nouvelle();
+        }
+    }
+    // La touche `touche`, le clavier dans le sous-menu ; vrai s'il la prend. Tenue (`repetee`) depuis le menu,
+    // Entrée ne choisit rien.
+    public function touche(touche: string, repetee: bool) -> bool {
+        if touche == Key.DownArrow {
+            root.aller(root.curseur + 1);
+            return true;
+        }
+        if touche == Key.UpArrow {
+            root.aller(root.curseur - 1);
+            return true;
+        }
+        if touche == Key.Home {
+            root.aller(0);
+            return true;
+        }
+        if touche == Key.End {
+            root.aller(root.nombre);
+            return true;
+        }
+        if touche == Key.Return {
+            if !repetee {
+                root.choisir(root.curseur);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    TouchArea {
+        property <bool> dessus: self.has-hover;
+        changed dessus => {
+            if self.dessus {
+                root.survoler();
+            }
+        }
+    }
+
+    liste := Flickable {
+        x: root.marge;
+        y: root.marge;
+        width: parent.width - 2 * root.marge;
+        height: parent.height - 2 * root.marge - root.h-pied;
+        content-width: self.width;
+        content-height: contenu.preferred-height;
+
+        contenu := VerticalLayout {
+            for page[i] in PagesDuMenu.pages: LigneDuSousMenu {
+                libelle: page.nom;
+                presence: page.presence;
+                picto: Pictos.de(page.signe.picto);
+                couleur: Balise.de-page(page.signe.couleur);
+                au-clavier: root.curseur >= 0;
+                visee: i == root.curseur;
+                choisir => {
+                    root.choisir(i);
+                }
+                survoler(dessus) => {
+                    root.pointer(i, dessus);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: root.marge + 4px;
+        y: root.height - root.marge - root.h-pied + 5px;
+        width: parent.width - 2 * self.x;
+        height: 1px;
+        background: Balise.trait-net;
+    }
+    LigneDuSousMenu {
+        x: root.marge;
+        y: root.height - root.marge - self.height;
+        width: parent.width - 2 * root.marge;
+        libelle: "Nouvelle page…";
+        cochable: false;
+        picto: @image-url("../icones/lucide/plus.svg");
+        couleur: Balise.icone;
+        au-clavier: root.curseur >= 0;
+        visee: root.curseur == root.nombre;
+        choisir => {
+            root.choisir(root.nombre);
+        }
+        survoler(dessus) => {
+            root.pointer(root.nombre, dessus);
+        }
+    }
+
+    if liste.content-height > liste.height: BarreDeMenu {
+        x: root.width - 5px;
+        haut: root.marge;
+        vue: liste.height;
+        contenu: liste.content-height;
+        defile: liste.content-y;
+    }
+}

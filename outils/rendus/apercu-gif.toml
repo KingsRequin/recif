@@ -1,0 +1,14 @@
+# Un GIF animé dans l'aperçu (R267) : 160 × 120, douze images de 80 ms (une bille qui traverse),
+# composées et lues à la taille du média, jamais agrandies par Slint (240 × 180 à 1,5, par WIC).
+# L'image montrée suit l'horloge du rendu (R297) : reçu à 0, il en est à 1 000 ms à la fin du
+# rendu (la seconde des animations), soit 40 ms dans sa première image. Avec `attendre = 80`
+# avant la fin, l'image 1 ; avec `attendre = 960`, un tour de plus, la même que sans geste.
+# Rendu par `just rendu apercu-gif` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "bille.gif", source = "medias/anime.gif" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "bille.gif" }]

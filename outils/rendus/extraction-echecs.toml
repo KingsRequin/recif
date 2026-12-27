@@ -1,0 +1,11 @@
+# Le dernier avis d'un geste sur plusieurs archives, qui redit ce qui a raté avant lui.
+# Rendu par `just rendu extraction-echecs` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { choisir = "Photos de vacances.7z" },
+  { avis = "1 fichier extrait. « Vacances 2025.7z », « Projet.zip », « Archives.rar » et 2 autres ne sont pas extraits." },
+  { attendre = 300 },
+]

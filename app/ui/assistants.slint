@@ -1,0 +1,103 @@
+// Les assistants que Récif ouvre dans un dossier : Claude Code et Codex. Chacun se montre s'il est allumé dans la page
+// de réglages et installé (`crate::choix`), partout à la fois : barre d'adresse, fiches, aperçu, menus. Chez un serveur, le
+// réglage décide seul.
+
+import { Balise } from "theme.slint";
+import { Bulle, Icone } from "icone.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Mêmes valeurs que `recif_core::assistants::Assistant`.
+export enum AssistantUi { claude-code, codex }
+
+// Ceux qui se montrent.
+export struct AssistantsMontres {
+    claude-code: bool,
+    codex: bool,
+}
+
+export global AssistantsUi {
+    in property <AssistantsMontres> ici: { claude-code: true, codex: true };
+    in property <AssistantsMontres> chez-un-serveur: { claude-code: true, codex: true };
+
+    public pure function montres(chez-un-serveur: bool) -> AssistantsMontres {
+        return chez-un-serveur ? root.chez-un-serveur : root.ici;
+    }
+    public pure function nombre(montres: AssistantsMontres) -> int {
+        return (montres.claude-code ? 1 : 0) + (montres.codex ? 1 : 0);
+    }
+
+    public pure function nom(a: AssistantUi) -> string {
+        return a == AssistantUi.codex ? "Codex" : "Claude Code";
+    }
+    public pure function picto(a: AssistantUi) -> image {
+        return a == AssistantUi.codex ? @image-url("../icones/lucide/bot.svg") : @image-url("../icones/lucide/square-terminal.svg");
+    }
+    // Comme `Assistants::touche` : la première ouvre celui qui est seul. Vide sans raccourci.
+    public pure function touche(a: AssistantUi, montres: AssistantsMontres) -> string {
+        return a == AssistantUi.codex && montres.claude-code ? Raccourcis.assistant-2 : Raccourcis.assistant-1;
+    }
+}
+
+// Son bouton dans la barre d'adresse, à la couleur des applis ; le pictogramme seul quand la place manque.
+export component BoutonAssistant inherits Rectangle {
+    in property <AssistantUi> assistant;
+    in property <AssistantsMontres> montres;
+    in property <bool> sans-libelle;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    // Pourquoi il est éteint ; vide : il est allumé.
+    in property <string> refus;
+    // « ce dossier », ou celui d'un projet de Docker.
+    in property <string> ou-ouvrir: "ce dossier";
+    private property <bool> actif: root.refus == "";
+    private property <string> geste: Raccourcis.avec("Ouvrir \{root.ou-ouvrir} dans \{AssistantsUi.nom(root.assistant)}", AssistantsUi.touche(root.assistant, root.montres));
+    callback clic();
+
+    height: 34px;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: !root.actif ? transparent : souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.geste;
+    accessible-description: root.refus;
+    accessible-enabled: root.actif;
+    accessible-action-default => {
+        if root.actif {
+            root.clic();
+        }
+    }
+
+    Tooltip {
+        Bulle {
+            texte: root.actif ? root.geste : root.refus;
+        }
+    }
+
+    souris := TouchArea {
+        enabled: root.actif;
+        clicked => {
+            root.clic();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: root.sans-libelle ? 0px : 11px;
+        padding-right: root.sans-libelle ? 0px : 13px;
+        spacing: 8px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: AssistantsUi.picto(root.assistant);
+                colorize: root.actif ? Balise.eteindre(souris.pressed ? Balise.vive(Balise.c-applis) : Balise.c-applis, Balise.icone, root.extinction) : Balise.icone-eteinte;
+            }
+        }
+        if !root.sans-libelle: Text {
+            text: AssistantsUi.nom(root.assistant);
+            color: root.actif ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+        }
+    }
+}

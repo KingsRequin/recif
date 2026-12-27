@@ -1,0 +1,112 @@
+, | adresse : Recherche ; recherche : true "," false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ",,," false ; choisis :  ; clavier ailleurs : true
+5 | adresse : Recherche ; recherche : true "5" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "555" false ; choisis :  ; clavier ailleurs : true
+; | adresse : Recherche ; recherche : true ";" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ";;;" false ; choisis :  ; clavier ailleurs : true
+< | adresse : Recherche ; recherche : true "<" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "<<<" false ; choisis :  ; clavier ailleurs : true
+Alt+D | adresse : Saisie ; clavier ailleurs : true
+Alt+Entrée | lancés : [Proprietes(["a\\k2.txt"])]
+Alt+Maj+D | adresse : Saisie ; clavier ailleurs : true
+Alt+Maj+P | aperçu : false
+Alt+Maj+d | adresse : Saisie ; clavier ailleurs : true
+Alt+Maj+p | aperçu : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; choisis : 
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus)
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis : 
+Alt+P | aperçu : false
+Alt+d | adresse : Saisie ; clavier ailleurs : true
+Alt+p | aperçu : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; choisis : 
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus)
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis : 
+Ctrl+, | boîte : Reglages ; clavier ailleurs : true
+Ctrl+A | choisis : k1.txt k2.txt k3.txt
+Ctrl+B | barre : 56
+Ctrl+C | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: false, d_ailleurs: false }) ; avis : 1 élément copié.
+Ctrl+F | adresse : Recherche ; recherche : true "" false ; clavier ailleurs : true
+Ctrl+F10 | double : true true
+Ctrl+Fin | choisis : k3.txt
+Ctrl+L | adresse : Saisie ; clavier ailleurs : true
+Ctrl+Maj+, | boîte : Reglages ; clavier ailleurs : true
+Ctrl+Maj+2 | vue : Miniatures || tenue : 
+Ctrl+Maj+5 | vue : Compacte || tenue : 
+Ctrl+Maj+6 | vue : Details || tenue : 
+Ctrl+Maj+C | texte copié : Some("\"a\\k2.txt\"") ; avis : Chemin copié.
+Ctrl+Maj+F | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; clavier ailleurs : true
+Ctrl+Maj+Fin | choisis : k2.txt k3.txt
+Ctrl+Maj+L | adresse : Saisie ; clavier ailleurs : true
+Ctrl+Maj+N | opérations : [Creer { dossier: "a", nom: "Nouveau dossier", genre: Dossier }]
+Ctrl+Maj+Origine | choisis : k1.txt k2.txt
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  || tenue : 
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  || tenue : 
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; choisis : 
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; choisis :  || tenue : 
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  || tenue : 
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis : 
+Ctrl+Maj+c | texte copié : Some("\"a\\k2.txt\"") ; avis : Chemin copié.
+Ctrl+Maj+f | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; clavier ailleurs : true
+Ctrl+Maj+l | adresse : Saisie ; clavier ailleurs : true
+Ctrl+Maj+n | opérations : [Creer { dossier: "a", nom: "Nouveau dossier", genre: Dossier }]
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; choisis : 
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis : 
+Ctrl+Maj+↑ | choisis : k1.txt k2.txt
+Ctrl+Maj+↓ | choisis : k2.txt k3.txt
+Ctrl+Origine | choisis : k1.txt
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  || tenue : 
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  || tenue : 
+Ctrl+T | onglets : e a d a [3] ; choisis : 
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; choisis :  || tenue : 
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  || tenue : 
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis : 
+Ctrl+X | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: true, d_ailleurs: false }) ; avis : 1 élément coupé. Ctrl+V pour le coller.
+Ctrl+Z | opérations : [Inverse(Corbeille(["a\\Nouveau dossier"]))] ; avis : Annulé : la création de « Nouveau dossier ».
+Ctrl+a | choisis : k1.txt k2.txt k3.txt
+Ctrl+b | barre : 56
+Ctrl+c | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: false, d_ailleurs: false }) ; avis : 1 élément copié.
+Ctrl+f | adresse : Recherche ; recherche : true "" false ; clavier ailleurs : true
+Ctrl+l | adresse : Saisie ; clavier ailleurs : true
+Ctrl+t | onglets : e a d a [3] ; choisis : 
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis : 
+Ctrl+x | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: true, d_ailleurs: false }) ; avis : 1 élément coupé. Ctrl+V pour le coller.
+Ctrl+z | opérations : [Inverse(Corbeille(["a\\Nouveau dossier"]))] ; avis : Annulé : la création de « Nouveau dossier ».
+Ctrl+↑ | choisis : k1.txt
+Ctrl+↓ | choisis : k3.txt
+Entrée | lancés : [Ouvrir("a\\k2.txt")]
+Espace | en grand : true ; clavier ailleurs : true
+F10 | double : false false
+F12 | lancés : [ClaudeCode("a")]
+F2 | nom : 1 "k2.txt"
+F3 | adresse : Recherche ; recherche : true "" false ; clavier ailleurs : true
+F5 | disques : 4
+F7 | opérations : [Copier { sources: ["a\\k2.txt"], dossier: "c" }] ; avis : 1 élément copié dans « c ».
+F8 | opérations : [Deplacer { sources: ["a\\k2.txt"], dossier: "c" }] ; avis : 1 élément déplacé dans « c ».
+Fin | choisis : k3.txt
+K | adresse : Recherche ; recherche : true "K" false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "KKK" false ; choisis :  ; clavier ailleurs : true
+Maj+, | adresse : Recherche ; recherche : true "," false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ",,," false ; choisis :  ; clavier ailleurs : true
+Maj+5 | adresse : Recherche ; recherche : true "5" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "555" false ; choisis :  ; clavier ailleurs : true
+Maj+; | adresse : Recherche ; recherche : true ";" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ";;;" false ; choisis :  ; clavier ailleurs : true
+Maj+< | adresse : Recherche ; recherche : true "<" false ; choisis :  ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "<<<" false ; choisis :  ; clavier ailleurs : true
+Maj+Entrée | lancés : [Ouvrir("a\\k2.txt")]
+Maj+F10 | menu : Actions -1 false ; clavier ailleurs : true
+Maj+F12 | lancés : [Codex("a")]
+Maj+F3 | adresse : Recherche ; recherche : true "" false ; clavier ailleurs : true
+Maj+F5 | disques : 4
+Maj+Fin | choisis : k2.txt k3.txt
+Maj+K | adresse : Recherche ; recherche : true "K" false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "KKK" false ; choisis :  ; clavier ailleurs : true
+Maj+Menu | menu : Actions -1 false ; clavier ailleurs : true
+Maj+Origine | choisis : k1.txt k2.txt
+Maj+Page préc. | choisis : k1.txt k2.txt
+Maj+Page suiv. | choisis : k2.txt k3.txt
+Maj+Retour arrière | onglets : e b d [1] ; dossier : Some("b") ; choisis : 
+Maj+Suppr | boîte : Confirmation ; clavier ailleurs : true
+Maj+k | adresse : Recherche ; recherche : true "k" false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "kkk" false ; choisis :  ; clavier ailleurs : true
+Maj+↑ | choisis : k1.txt k2.txt
+Maj+↓ | choisis : k2.txt k3.txt
+Menu | menu : Actions -1 false ; clavier ailleurs : true
+Origine | choisis : k1.txt
+Page préc. | choisis : k1.txt
+Page suiv. | choisis : k3.txt
+Retour arrière | onglets : e b d [1] ; dossier : Some("b") ; choisis : 
+Suppr | opérations : [Corbeille { cibles: ["a\\k2.txt"] }] ; avis : 1 élément mis à la corbeille. Ctrl+Z pour annuler.
+Tab | panneau : Second ; dossier : Some("c") ; choisis : 
+k | adresse : Recherche ; recherche : true "k" false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "kkk" false ; choisis :  ; clavier ailleurs : true
+↑ | choisis : k1.txt
+↓ | choisis : k3.txt

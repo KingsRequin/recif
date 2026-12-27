@@ -1,0 +1,86 @@
+// Une miniature de la liste (`liste.slint`, maquette : `.ep-tuile`) : l'image entière dans sa case
+// carrée, ou le pictogramme au trait fin, puis le nom sur deux lignes.
+
+import { Balise, Famille } from "theme.slint";
+import { ElementListe, Extinctions, TriangleDeLecture } from "element-liste.slint";
+import { Rect } from "zones.slint";
+
+export global MesuresMiniatures {
+    // Du bord de la tuile à sa case (le cadre de 1 px, puis la marge de 5 px), et de la case au nom.
+    out property <length> bord: 6px;
+    out property <length> ecart: 6px;
+    // Une ligne du nom.
+    out property <length> ligne: 16px;
+}
+
+export component Tuile inherits ElementListe {
+    // Le côté de la case, le même pour toutes, et l'image dedans, à ses pixels (`liste/vignettes.rs`).
+    in property <length> cote-image;
+    in property <length> image-l;
+    in property <length> image-h;
+    // Ce qui met les lignes du nom à 16 px l'une de l'autre.
+    in property <float> interligne;
+
+    private property <float> opacite: Extinctions.de-l-image(root.ligne);
+    // Le milieu d'un reste, sur un pixel entier de l'écran.
+    pure function milieu(reste: length) -> length {
+        return round(reste / 2 / 1phx) * 1phx;
+    }
+
+    arrondi: Balise.rayon;
+    barre: root.en-haut(root.ligne.etiquette != 0 ? 16px : 0px);
+    bande-dedans: true;
+    bande: root.en-haut(root.marque-au-bord ? -16px : 0px);
+    // Au milieu du haut ; la bande et la barre s'y rangent côte à côte, à 4 px, quand il y a les deux.
+    pure function en-haut(decalage: length) -> Rect {
+        return { x: (root.width - 28px) / 2 + decalage, y: 2px, largeur: 28px, hauteur: 3px };
+    }
+
+    // Peu d'éléments, et sans condition : un écran 4K en montre plus de cinq cents, redessinées à chaque
+    // image du défilement.
+    Rectangle {
+        x: root.milieu(root.width - root.cote-image);
+        y: MesuresMiniatures.bord;
+        width: root.cote-image;
+        height: root.cote-image;
+        background: Balise.boitier;
+        border-width: 1px;
+        border-color: Balise.trait;
+        border-radius: Balise.rayon-petit;
+        // Seule une image presque carrée atteint les coins arrondis.
+        clip: root.ligne.a-image && min(root.image-l, root.image-h) > root.cote-image - 2 * Balise.rayon-petit;
+
+        // L'image, dans le trait de la case, ou le pictogramme.
+        Image {
+            x: root.milieu(root.cote-image - self.width);
+            y: root.milieu(root.cote-image - self.height);
+            width: root.ligne.a-image ? root.image-l : 44px;
+            height: root.ligne.a-image ? root.image-h : 44px;
+            source: root.ligne.a-image ? root.ligne.image : root.ligne.picto;
+            colorize: root.ligne.a-image ? transparent : Balise.eteindre(Balise.couleur(root.ligne.famille), Balise.icone, root.extinction);
+            image-fit: fill;
+            opacity: root.opacite;
+        }
+        if root.ligne.a-image && root.ligne.famille == Famille.video: TriangleDeLecture {
+            x: root.cote-image - self.width - 4px;
+            y: root.cote-image - self.height - 4px;
+            cote: 20px;
+            extinction: root.extinction;
+            opacity: root.opacite;
+        }
+    }
+    Text {
+        x: MesuresMiniatures.bord;
+        y: MesuresMiniatures.bord + root.cote-image + MesuresMiniatures.ecart;
+        width: max(0px, root.width - 2 * self.x);
+        height: 2 * MesuresMiniatures.ligne;
+        text: root.ligne.nom;
+        font-size: Balise.t-petit;
+        color: root.couleur-du-nom;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+        overflow: elide;
+        max-lines: 2;
+        line-height-factor: root.interligne;
+    }
+}

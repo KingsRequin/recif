@@ -1,0 +1,20 @@
+# Un résultat trouvé partout vient de disparaître : le supprimer ne lance rien, sa ligne part et la barre d'état
+# le dit.
+largeur = 1000
+hauteur = 680
+apercu = false
+everything = true
+fichiers = [
+  "Voyage/", "Voyage/billets.pdf:88000@-86400", "Voyage/plan du voyage.txt:900@-3600",
+  "Projets/", "Projets/budget du voyage.xlsx:24576@-7200",
+  "bagages.txt:2048", "voyage.docx:58200@-1800",
+]
+gestes = [
+  { touche = "F", ctrl = true, maj = true },
+  { saisie = "voyage" },
+  { touche = "Bas" },
+  { touche = "Bas" },
+  { disparait = "voyage.docx" },
+  { touche = "Suppr" },
+  { attendre = 300 },
+]

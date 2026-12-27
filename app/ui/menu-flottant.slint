@@ -1,0 +1,75 @@
+// Le menu ouvert d'une fenêtre, sur toute sa surface : son fond, qui le ferme, et le menu d'actions
+// ou des options, placé d'après sa taille. Il reste à 8 px des bords, et sa largeur aussi.
+
+import { ActionUi, LigneAction, MenuActions, PlaceDuMenu, VoileDeMenu } from "menu-actions.slint";
+import { MenuAffichage } from "menu-affichage.slint";
+import { GenreMenuUi, LigneOption, MenuOptions } from "menu-options.slint";
+
+export component MenuFlottant inherits Rectangle {
+    in property <GenreMenuUi> genre;
+    in property <[LigneAction]> actions;
+    in property <[LigneOption]> options;
+    private property <bool> du-plus: root.genre == GenreMenuUi.plus;
+    // D'où il s'ouvre : voir `menu-actions-place` et `menu-actions-haut` (`fenetre.slint`).
+    in property <Point> place;
+    in property <length> haut;
+    in property <int> curseur: -1;
+    callback choisir(ActionUi);
+    callback choisir-option(int);
+    callback deplacer(depart: int, sens: int);
+    callback fermer();
+
+    VoileDeMenu {
+        fermer => {
+            root.fermer();
+        }
+    }
+    if root.du-plus || root.genre == GenreMenuUi.actions: MenuActions {
+        x: PlaceDuMenu.x(root.du-plus, root.place, self.width, root.width);
+        y: PlaceDuMenu.y(root.du-plus, root.place, root.haut, self.height, root.height);
+        largeur-max: root.width - 16px;
+        largeur-fenetre: root.width;
+        hauteur-fenetre: root.height;
+        lignes: root.actions;
+        curseur: root.curseur;
+        choisir(a) => {
+            root.choisir(a);
+        }
+        deplacer(depart, sens) => {
+            root.deplacer(depart, sens);
+        }
+        fermer => {
+            root.fermer();
+        }
+    }
+    if root.genre == GenreMenuUi.affichage: MenuAffichage {
+        x: PlaceDuMenu.cale-a-droite(root.place.x, self.width);
+        y: PlaceDuMenu.au-dessus-y(root.place.y, self.height);
+        lignes: root.options;
+        curseur: root.curseur;
+        choisir(i) => {
+            root.choisir-option(i);
+        }
+        deplacer(depart, sens) => {
+            root.deplacer(depart, sens);
+        }
+        fermer => {
+            root.fermer();
+        }
+    }
+    if root.genre == GenreMenuUi.tri: MenuOptions {
+        x: PlaceDuMenu.x(false, root.place, self.width, root.width);
+        y: PlaceDuMenu.y(false, root.place, root.haut, self.height, root.height);
+        lignes: root.options;
+        curseur: root.curseur;
+        choisir(i) => {
+            root.choisir-option(i);
+        }
+        deplacer(depart, sens) => {
+            root.deplacer(depart, sens);
+        }
+        fermer => {
+            root.fermer();
+        }
+    }
+}

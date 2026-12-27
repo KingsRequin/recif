@@ -1,0 +1,15 @@
+# Un terminal et les assistants chez un serveur : la barre du haut et le pied de l'aperçu allumés, le menu d'un dossier et celui du fond ; puis un téléphone, qui dit pourquoi il n'en a pas.
+# Rendu par `just rendu ailleurs-terminal` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/", "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/sauvegardes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200" ] },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", libre = 88046829568, fichiers = ["sdcard/DCIM/", "sdcard/Download/", "sdcard/recette.txt:1200"] },
+]
+gestes = [
+  { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { choisir = "musique" },
+  { clic = [700.0, 197.0], bouton = "droit" }, { attendre = 300 }, { photo = "ailleurs-terminal-dossier.png" }, { touche = "Echap" },
+  { clic = [700.0, 800.0], bouton = "droit" }, { attendre = 300 }, { photo = "ailleurs-terminal-fond.png" }, { touche = "Echap" },
+  { clic = [70.0, 679.0] }, { choisir = "Download" }, { survol = [1300.0, 63.0] }, { attendre = 1500 },
+]

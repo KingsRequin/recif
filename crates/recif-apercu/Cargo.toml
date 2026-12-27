@@ -1,0 +1,94 @@
+[package]
+name = "recif-apercu"
+description = "Récif : les lecteurs de l'aperçu (images, texte, archives, PDF, son, Office…), sans Slint"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Garde-fou des essais : les lecteurs qui touchent à un programme réel (mpv, gestionnaires
+# d'aperçu d'Office) s'y plient, et le processus des PDF y est un fil. Posé
+# par les tests de l'exe.
+garde-essais = []
+
+[dependencies]
+# Le GIF animé (R267) et le SVG (R268) : les versions et les fonctions que Slint compile déjà.
+flate2.workspace = true
+gif.workspace = true
+imagesize.workspace = true
+recif-core.workspace = true
+resvg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Le texte : la coloration du code (R271), et le Markdown en blocs (R272), par le paquet et les
+# fonctions que Slint compile déjà.
+pulldown-cmark.workspace = true
+syntect.workspace = true
+two-face.workspace = true
+# Les archives, listées (R281) et extraites (R1700), et les polices (R282).
+ab_glyph.workspace = true
+lzma-rust2.workspace = true
+owned_ttf_parser.workspace = true
+ruzstd.workspace = true
+sevenz-rust2.workspace = true
+tar.workspace = true
+unrar.workspace = true
+unrar_sys.workspace = true
+zeroize.workspace = true
+zip.workspace = true
+# La forme d'onde (R273) et les étiquettes (R459) d'un son.
+lofty.workspace = true
+symphonia.workspace = true
+# libmpv, chargée à la demande (R274) : la version que Slint compile déjà.
+libloading.workspace = true
+windows-core.workspace = true
+windows = { workspace = true, features = [
+    "Data_Pdf",
+    "Foundation",
+    "Storage",
+    "Storage_Streams",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Security",
+    "Win32_Storage_EnhancedStorage",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    # Les programmes d'Office nés de l'aperçu, et le site donné à un gestionnaire (R279) : des
+    # fonctions que `recif-sys` donne déjà à `windows`, rien ne se recompile.
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_Variant",
+    # Le réveil du filet de Word, à chaque fenêtre montrée (R932).
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+essais-par-regles.workspace = true
+# Les images d'essai, faites par les tests (la version de l'exe, mêmes fonctions).
+png = "0.18"
+# Les mesures de la mémoire : un PNG entrelacé (Adam7), compressé par `fdeflate` comme le fait
+# `png` (même version, mêmes fonctions), et un JPEG progressif, que ni `png` ni WIC n'écrivent.
+fdeflate = "0.3"
+jpeg-encoder = { version = "0.7", default-features = false, features = ["std"] }
+# Les archives d'essai, faites par les tests : les compresseurs 7z et xz.
+lzma-rust2 = { workspace = true, features = ["encoder"] }
+sevenz-rust2 = { workspace = true, features = ["compress"] }
+# Les jonctions des essais.
+recif-sys = { workspace = true, features = ["garde-essais"] }
+tempfile.workspace = true

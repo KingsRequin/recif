@@ -1,0 +1,12 @@
+# La corbeille en étroit pendant que sept disques se lisent encore : le compte cède la place aux boutons.
+# Rendu par `just rendu corbeille-lecture` (format : app/src/rendu/scenario.rs).
+largeur = 400
+hauteur = 480
+apercu = false
+corbeille = [
+  { origine = "C:/Vacances/Bretagne/plage.jpg", octets = 1153434, minutes = 12 },
+  { origine = "C:/Travaux/bilan 2026.pdf", octets = 845120, minutes = 75 },
+]
+corbeilles_muettes = ["D:/", "E:/", "F:/", "G:/", "H:/", "I:/", "J:/"]
+session = [{ rangees = [{ onglets = [{ page = "corbeille" }], actif = 0 }] }]
+gestes = [{ choisir = "bilan 2026.pdf" }]

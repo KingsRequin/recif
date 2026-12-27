@@ -1,0 +1,208 @@
+# Ce que quelqu'un a regardé en entier : images, sons, vidéos, PDF, polices, programmes, et tout genre que la garde n'ouvre pas.
+# Une ligne : empreinte SHA-256, état, chemin, et après # ce qu'il porte. État : `vu`, regardé ; `fermé`, il ne s'ouvre pas, et
+# c'est accepté. Un octet changé, et le fichier est à regarder de nouveau. publiable.ps1 donne les lignes qui manquent : une
+# ligne ne se recopie qu'après avoir ouvert le fichier. Elle ne vaut que pour ce chemin.
+# Celle d'une archive vue vaut pour ce qu'elle renferme ; celle d'une archive fermée, pour elle seule.
+
+# Les icônes Lucide et un logo d'essai, vus sur deux planches le 27/12/2026
+085c68fe9ff134fa7ee4dbd0e17af15aa4671ca3bdcb0f56ae1256c31283b5e3  vu     app/icones/lucide-fin/app-window.svg  # dessin
+3d6b853db96a9027b47f9ad642dcd777b4c0e374ae6bf809394a7e6f1f406f43  vu     app/icones/lucide-fin/audio-lines.svg  # dessin
+b222aa8f2350d3e154ba6554ce2868424375919346ee38f1e16a6a27af3adf20  vu     app/icones/lucide-fin/box.svg  # dessin
+4a1f1676aa5be2e28e361060f1862e1d9c1f229f35151ea2555daeb6d3045bca  vu     app/icones/lucide-fin/file-archive.svg  # dessin
+28b5b6a6282cd55dcbdb9fe2306fe81bdd7f5d0f5b8a4763d1bffd932244dad3  vu     app/icones/lucide-fin/file-code.svg  # dessin
+98d8ff5329ea351069102acc54642f4a3a76a0514d7cae76440840c0348e91c4  vu     app/icones/lucide-fin/file-cog.svg  # dessin
+0dc48e1360a8ae1bd82ddbc323169657c6cf3360cb0ad89f2d28c8e155437740  vu     app/icones/lucide-fin/file-image.svg  # dessin
+07d67fb63864dc131b0c535083210e44989cf56f709d6e970890f945b1782b11  vu     app/icones/lucide-fin/file-json.svg  # dessin
+55d86304f43d659d9a5c75f639fc5f695eecd530715ddac16e584d7794355061  vu     app/icones/lucide-fin/file-music.svg  # dessin
+1d908c7c996441e26b0fefc1d2b2e278d427cef39cac36629eba334d4b027c40  vu     app/icones/lucide-fin/file-spreadsheet.svg  # dessin
+c1966fd5af6a4c6a3663ebc4a3eedab755c25a86e7466e6f6e891ebe1ba972cc  vu     app/icones/lucide-fin/file-terminal.svg  # dessin
+d63f9c5e0250484087a8f12da1eb417757c7f1ae920913cbf02a7bd91cb5e57e  vu     app/icones/lucide-fin/file-text.svg  # dessin
+aabd387e25e756fdcee00fdb622753d80de895587b02c5a6c7691508e5bc52d8  vu     app/icones/lucide-fin/file-type.svg  # dessin
+3ede93f14efbf865c2694aef67043a44a6374502bc48e74c3b39b036d2d52a5f  vu     app/icones/lucide-fin/file-video.svg  # dessin
+ff813f32601892471cff045ecf4799cea63e24506b91c0bd56df1a6739325330  vu     app/icones/lucide-fin/file.svg  # dessin
+778b73e59bdc1df61579134b456bbac77e61e70bd25e98b56b0e8cb4b77fd4f0  vu     app/icones/lucide-fin/film.svg  # dessin
+48602490d610bacfd87a878ac2b97e616af6c298382b4f7984ae019b98fd2865  vu     app/icones/lucide-fin/folder.svg  # dessin
+09b767bce1fac9a495ba5e6b1da963eef833b03af0b7aaf5de49815f75b6ef46  vu     app/icones/lucide-fin/gamepad-2.svg  # dessin
+4e4633a62a66b24925d7e196016964a85b4e80f7cea1df07400872292a222f8e  vu     app/icones/lucide-fin/image.svg  # dessin
+1a276d05bba8ef5f7ca04d07ea0c020cce4a5ea58da603f6bb7c0e13f443315e  vu     app/icones/lucide-fin/package.svg  # dessin
+d5efc8e26d474db149af3b1a2407fcb4b7bda2c121c4488f6078f7a98229fa0e  vu     app/icones/lucide/align-justify.svg  # dessin
+18ae537ec0ee4339aac93cec5bf43bfc12f87bc867e1068931eda1361d2c3b8f  vu     app/icones/lucide/app-window.svg  # dessin
+0a917d2df310abdbbf8a6ab38498216b3b1a15a1b3971307e8b030bfd374f115  vu     app/icones/lucide/archive-restore.svg  # dessin
+cd317a6a17eed204ad643a4e4460738283ebea54254058f9c79212aee7b98105  vu     app/icones/lucide/archive.svg  # dessin
+45d5832a81a85343e2c725a1ebeb1b709c1fc3b9124513b10553fea1a7607da4  vu     app/icones/lucide/arrow-down-to-line.svg  # dessin
+ed250ac87659b7b3ade342399e044323ec828384bf56e8f992163d30e881793f  vu     app/icones/lucide/arrow-down-up.svg  # dessin
+3ddbd11c20d88292693c18227bcfdc8b5f07407ed2fc3b3de37e4d2d8f90d4b0  vu     app/icones/lucide/arrow-down.svg  # dessin
+a7c971390c06f8094f740484e091a2b946f25cadc7222924fafc74c02b705521  vu     app/icones/lucide/arrow-left-right.svg  # dessin
+75d429befb815c75a20fb3e0be8ffcebadb7e5f932156ff868a07a9cf8198328  vu     app/icones/lucide/arrow-left-to-line.svg  # dessin
+36e308511d88b74cf4f32714a12a7259b60c0db0b62bfb0c93fb58e8cc326161  vu     app/icones/lucide/arrow-left.svg  # dessin
+c2b6976b953100baa3797f7505e79e5f32cb43ee3675e9177bf743bf656ffa29  vu     app/icones/lucide/arrow-right-to-line.svg  # dessin
+d4f3b56b60b975b129f0943f3bb0d12d549c85d457e46a37a2b136bbf1661c44  vu     app/icones/lucide/arrow-right.svg  # dessin
+5e5ca4d941fb596f66f32489efb192af65179a3844b815f517278d01ca852138  vu     app/icones/lucide/arrow-up-to-line.svg  # dessin
+2799514c6f4c39ef4ff2d383f3b276eda7da1ebc3b8c9544256419ef752cbf38  vu     app/icones/lucide/arrow-up.svg  # dessin
+d4ff831aee48c9d1fb7ace29409aa67b4989ce3b71b3bc119391a90235369a8a  vu     app/icones/lucide/audio-lines.svg  # dessin
+4cf286ca0c3b8c904eee071433e9417968f65c65e4010835fff633184cdb8187  vu     app/icones/lucide/book-open.svg  # dessin
+a04b0e69529ffa45e209f92a7286792e1cc03f5e0f46ffa83ae265e1df21bccc  vu     app/icones/lucide/bookmark-minus.svg  # dessin
+886848a94f4f1bf6a9fc4ba08f478320b43c712a00164cce3aa3973bf6044050  vu     app/icones/lucide/bookmark-plus.svg  # dessin
+d91a7893f9f6a7b6e519464f10fac093ad3cd10f9f747ba41760359a60c2ea4a  vu     app/icones/lucide/bookmark.svg  # dessin
+342f3300d42355068660e0b0649288c83ce4e2f284d979c7110dcc2dc1f3fae8  vu     app/icones/lucide/bot.svg  # dessin
+bec443177a99fa4db4389d5953144debd1fec00aa4550d8bae1e9a1e2727a7a5  vu     app/icones/lucide/box.svg  # dessin
+f4209ca82ce9c0221bd0ac0f6c0232d8852c868b3326290f846080098fd80ec0  vu     app/icones/lucide/briefcase.svg  # dessin
+5388c29f288d9e94d9f927a85a6319fd1d73a49993184bfa0a1237aa64ef0b13  vu     app/icones/lucide/camera.svg  # dessin
+526c12157eaa6db1b691530b70a70c884bcbe53d62363a10fac269ad38541df5  vu     app/icones/lucide/car.svg  # dessin
+03c8e362a064c4a094016be85e63289825cf3ecbccb73714138df2b7df2d5026  vu     app/icones/lucide/check.svg  # dessin
+c1032432d9942c344c9f80008b3028458c07580c1f2895830782f6b720075f53  vu     app/icones/lucide/chevron-down.svg  # dessin
+dea43281e5f8f297efb8229840e01ed1d43a464c94ea2db39a07659b7a68bff9  vu     app/icones/lucide/chevron-left.svg  # dessin
+856bf29117b586fa854be23f4c6cc9249557a1a5d7cadcbc466f9fdfd7dc699f  vu     app/icones/lucide/chevron-right.svg  # dessin
+6bb0adce788c3338278172e7a19937707e98ebb06284554a1fa28dc86e78f505  vu     app/icones/lucide/chevron-up.svg  # dessin
+9ec104faf5f6c24160b7423477b74e0d40d965c12ac887394960681194081545  vu     app/icones/lucide/circle-alert.svg  # dessin
+345ff8e28738db7635a64e3adb609a9a37aeea04d42e05b59b5504454b2b1aaf  vu     app/icones/lucide/clapperboard.svg  # dessin
+552445b4d2d74aba7673f21b6c62ca6c40bfad1ea357c99b76147ac23d570803  vu     app/icones/lucide/clipboard-copy.svg  # dessin
+889a226e5d8da0c447bfe8c3a914fd878170820f15e154ca47699859c9f55057  vu     app/icones/lucide/clipboard-paste.svg  # dessin
+bd9ad475fddf6e119e22c877753e9664cf50f0f57fa3cba25d7d344eba4c2830  vu     app/icones/lucide/code.svg  # dessin
+6b7f60fe0ecafa23707f59b46d82b4a171bc52ed4d19b692a6bfc1323445421d  vu     app/icones/lucide/columns-2.svg  # dessin
+8a202a6a987cd8e592f1d51d3dedb4f2ebda1cb2cdbbfc5e37a27ec7b2926f36  vu     app/icones/lucide/container.svg  # dessin
+84b2427311d6396a93571894aa2bec3ab6ba994da71f1b67a058635d5cc98b40  vu     app/icones/lucide/copy-check.svg  # dessin
+86b3f682398f7c4a523c1285fdb62478b3c9e72fe6cf856f3cc88984cec2d2cc  vu     app/icones/lucide/copy.svg  # dessin
+cdda733743d5c37fe1ab67dcbd7092c6402adf27dc59f15a8fa41880916f6243  vu     app/icones/lucide/download.svg  # dessin
+cec4bbddf22045647066dbaadfe19da38b864f6fbf976cfcf58e874bb7044c79  vu     app/icones/lucide/ellipsis.svg  # dessin
+9fb3fbfd4b813a599f903942b883f88f79d24dca29259694f04c8e5e066f46fb  vu     app/icones/lucide/eraser.svg  # dessin
+9cd8428c11484ea9d5b3e850934349f864758e579c4851f2b0cf217432ad9462  vu     app/icones/lucide/external-link.svg  # dessin
+a971105f144cd935896f34900b010bcedffbbf1b4499635ff40cbbb79f31fc01  vu     app/icones/lucide/eye-off.svg  # dessin
+d533c57039e9e47dcd50a960ac34dce1f5f4901feb21d3c83de5627fbdfd827e  vu     app/icones/lucide/eye.svg  # dessin
+7e55855a6c48415797d826e9f56cb2eba88964111b3e87be744d3eaa52a3c871  vu     app/icones/lucide/file-archive.svg  # dessin
+b1227c53077af833b9c58b2e5aa53a2d2271b5dacf161075f1359dbbd28f1103  vu     app/icones/lucide/file-code.svg  # dessin
+82ffda721216955c44b57b506027438011928e9bd5d5db632af7574e25187d34  vu     app/icones/lucide/file-cog.svg  # dessin
+7e2321733ae4a6187a35793799af1e5e10779d34a26240db54ec43eb78255e38  vu     app/icones/lucide/file-image.svg  # dessin
+e4137bf8db69dd02f2edcde97cf1a119afe5a1d9bab1ead550f695b87201eb14  vu     app/icones/lucide/file-json.svg  # dessin
+4f2b4c03ad2141763d92dfe196ba861e33c5a2a0f9373a6a340548a7dae5024f  vu     app/icones/lucide/file-music.svg  # dessin
+cfde1264bca060c89c9a27411229759ca703f5cbec2f627e02e18ce2f653d312  vu     app/icones/lucide/file-plus.svg  # dessin
+1a8ea1b520c69deb6cf0458c98965650d356b525f216548a255b67ca3faf4e4f  vu     app/icones/lucide/file-spreadsheet.svg  # dessin
+4c5e20df7f032c9118461071c8a258060e7a54b27dd8a0a4dca1fb712247149d  vu     app/icones/lucide/file-terminal.svg  # dessin
+089227d1e6ca2358233c09c6f2bb08b135f2ff2f3fc62109d98a3ec9d8c2785d  vu     app/icones/lucide/file-text.svg  # dessin
+925fd50f0106e64dcb771722466501de6a766a3e01c3a3afac3c1ed0caf0123c  vu     app/icones/lucide/file-type.svg  # dessin
+6a4dea34996a25a2cfcd8bf27155cebe6f80c8d05e66e11c081e27c8e453312b  vu     app/icones/lucide/file-video.svg  # dessin
+5b23be338b702bdb4cb494ba91d720a93793a33afde5d7686fc365db0f37afe5  vu     app/icones/lucide/file.svg  # dessin
+465eb6f948fc05bf06dc88d6cadb93067f456020a13aee3a7b1eb9c593e6d58d  vu     app/icones/lucide/film.svg  # dessin
+f9303bae0946e7a23cb35bee9e3236fcc8854cd1791f3c70501a9893c916a489  vu     app/icones/lucide/folder-kanban.svg  # dessin
+700b47a3b4d146c01267d908506cb42e7cfc5eb615ea9980a856bd1e3caebe75  vu     app/icones/lucide/folder-open.svg  # dessin
+7d0ae3fee442da9dae7d987429655cc244170b5e69f4fc660cfcd01b83e28982  vu     app/icones/lucide/folder-plus.svg  # dessin
+98f47d737d65007f0c7619f379efb60054ee21f67582362f003f002e8a8be469  vu     app/icones/lucide/folder-search.svg  # dessin
+3f1c2470986612c8eea2323d7dbcb5a3b85c4c37b464d4071f640295b1a8ccad  vu     app/icones/lucide/folder-tree.svg  # dessin
+9d544f71c482dc9fcaec1285c6b13375b4dd3b55defeb200fa5007360955ca51  vu     app/icones/lucide/folder.svg  # dessin
+c3bc06860ec4013cb9ec3a2931f9e87c3dca05437ba2ba57a8b1dfb705e5e3eb  vu     app/icones/lucide/gamepad-2.svg  # dessin
+3f27f87e3fcfa927f88a8bf0c0b257e5ba457b952932fa3f33a3161ddddc55b7  vu     app/icones/lucide/git-branch.svg  # dessin
+f7a304647cef7c2f54f032036751c9229fe958c7965f184086e2651cc5e50262  vu     app/icones/lucide/git-compare-arrows.svg  # dessin
+f6f5a4c67740bceada98a97d31aad490e9a3e43dd8eeec8fc3deef33fecdd5ca  vu     app/icones/lucide/graduation-cap.svg  # dessin
+69c06386262481f301b75776be069066fa3a24086cd8d0829369ee75eed8f858  vu     app/icones/lucide/hard-drive.svg  # dessin
+af431e104c6f30fdad52c0fc5e75c4da21ec9fbc9272864dabd883365832c584  vu     app/icones/lucide/heart.svg  # dessin
+bd6e284ca26e67a35dff106e519f74af7241bb38f0d60654c2f74be8fc2b1510  vu     app/icones/lucide/history.svg  # dessin
+9a58539fef2871ca76cae55ae876273db11caa5d3ae9e92630ff22fc00dd9feb  vu     app/icones/lucide/house.svg  # dessin
+3ecfbbab2ee5f80f5b39843a30833fbfb92287b780b6fa7c58e771bb5cfed3e0  vu     app/icones/lucide/image-plus.svg  # dessin
+9e71c159132ae5b2915203a8e660e2317053c22d12846e2231a9d272ed8246d1  vu     app/icones/lucide/image.svg  # dessin
+ebeb55800ab0188c5f375db9117b5f705f437116246d98ae67511f6618ea359f  vu     app/icones/lucide/info.svg  # dessin
+dd4e4a6d291155f128f82777dee5f70b0cfb9d47a92115789110aa43e31af4b7  vu     app/icones/lucide/keyboard.svg  # dessin
+9b4aaf142b53bb72cb0405a64486756ad96463555dd9d3ec5da4f7cef46b4345  vu     app/icones/lucide/layout-grid.svg  # dessin
+5235475b1e4cb7eee653c946c3a81c224b751d6f1175bdfccf67f2a0fa29f03a  vu     app/icones/lucide/list.svg  # dessin
+1ba95da5e655d88387f7ef1865248fb063af3010110fee502be3065df9d3a704  vu     app/icones/lucide/maximize-2.svg  # dessin
+191b2dc45d191c4215946a5d3226d8be2434c21a7e16ec268b43e7000dea0813  vu     app/icones/lucide/minus.svg  # dessin
+f129840889af78b6be55f883fa4c2d2399a7e2c4e32a77c1a6d667e7ec9dabc8  vu     app/icones/lucide/monitor.svg  # dessin
+ddbbb029f492365be212be314785f3b48c3ab432c9ad459886483b84ec8d888e  vu     app/icones/lucide/music.svg  # dessin
+4bd7ab24a2048aedc6920851e2f9fe2ae666a95c380af53383d8e16921be0acc  vu     app/icones/lucide/package-open.svg  # dessin
+e316f191c555c671584318d30294c875779c0ea06a83f7421d62ee2771816576  vu     app/icones/lucide/package.svg  # dessin
+001229ecced9084aa909b8df097d8fa5c34708fa5b19b1cbe3a509449c81c127  vu     app/icones/lucide/palette.svg  # dessin
+3f4508955f384a745d38679fd6e5f27d1ec5e077bfe6ad7955a341ef781d7b10  vu     app/icones/lucide/panel-bottom.svg  # dessin
+9686b869e1bbca7e2104bda55061e7a7fb0c52307eaacef39a87ec6cc9a81d24  vu     app/icones/lucide/panel-left.svg  # dessin
+8b6c5936eac65d998dd4365f55be6d5eac52ea0e472101311688052708aff83f  vu     app/icones/lucide/panel-right.svg  # dessin
+8d6ac6d118a4f7937a5c779f06058d82ab254fc140ffde439b8b48c077152b24  vu     app/icones/lucide/panel-top.svg  # dessin
+6b354af2f276df67117b62d6e617c03b72af5d10dd9a177fe5a043b9bbbbfe5d  vu     app/icones/lucide/pause.svg  # dessin
+353af176f9280d7d5d8e5b4813f774761eeb9d72c39df75fea15938a14accb0f  vu     app/icones/lucide/paw-print.svg  # dessin
+5e0740d90047e03088c2c1130122b51c68c7134a66ac219f6aba46a492ce91f2  vu     app/icones/lucide/pencil.svg  # dessin
+9155ffa7a46a8c93897c8078a0b61bd9abbb588557ad0d4ca4d0d6ac3d31a376  vu     app/icones/lucide/plane.svg  # dessin
+a82c6cedb32c2ef84f6a8f3608714f1a712455e6b3afb796a587ccd204da43be  vu     app/icones/lucide/play.svg  # dessin
+bf6084d1cb578acf5b8fa48831ecba8ae8f860957b9289ba81ab562f22604df6  vu     app/icones/lucide/plus.svg  # dessin
+15c34f471201500533f7d01dbab2328638c18a3fe5f97662cd0d945a4492d98d  vu     app/icones/lucide/replace.svg  # dessin
+7a47b85154ec0f9baf8cf4713ac6833603f39915cb3812a3a77adcb0197d60fd  vu     app/icones/lucide/rotate-cw.svg  # dessin
+90cdb9c01f747c9d80380cde096bc122675448e0c2dc0671b597330509a40bf2  vu     app/icones/lucide/save.svg  # dessin
+032b9786c80973b0bc02aa772bb091095927bc68dc948bd2d0b2a3bb59a8cae4  vu     app/icones/lucide/scissors.svg  # dessin
+a63f719fd335dc94079199dd9f3c2538e886d25e6ca1555bcd1d0bd58c2ec3b6  vu     app/icones/lucide/search.svg  # dessin
+27d0eaa254e7bc27282f6d03b17f30dc84cf9d9010c529e1fe838897a6e04e3e  vu     app/icones/lucide/server.svg  # dessin
+84c7db2736977ab865c2ca0b10684d8741551a734429c49c9495498837711fa2  vu     app/icones/lucide/settings.svg  # dessin
+d6f6a750e10b319e76ff2f3b65aae751aab4e459259930391caee72f515b3eac  vu     app/icones/lucide/sliders-horizontal.svg  # dessin
+a35f5ef0ed1e951bf0e058f241a2e723bf2bdace16cb69ab65bcfa06c0b13de0  vu     app/icones/lucide/smartphone.svg  # dessin
+3a0b9506ff062ccc6e94d3dc17097064db08666cf88035e0964686988eee0d11  vu     app/icones/lucide/sprout.svg  # dessin
+f9e3e2891d7a5fec77a2f66b2b137e040bcbabe10c6025ac8d246a155fb756dc  vu     app/icones/lucide/square-terminal.svg  # dessin
+4645687b40de37b41c497e6b7f48e42a7d4bd7d6a8d5364c6101d46aedd9c400  vu     app/icones/lucide/square.svg  # dessin
+ebc8483f1006df4cc16551ccbefc511e3cca2e17c7f3a727842e422fdac7a9b0  vu     app/icones/lucide/star.svg  # dessin
+b29d74e4d086f230b40982a16c94fba64535e99eb91a67becef899a6d0357065  vu     app/icones/lucide/tag.svg  # dessin
+b3f536fddb382588a68e8aeea831998b462ed5376ec2dcb37eaafe1c8bdae66c  vu     app/icones/lucide/terminal.svg  # dessin
+75ab58d99b4097cd705985c499d24cc9466bf0aa6842b22d253ac13d863aa6df  vu     app/icones/lucide/text-cursor-input.svg  # dessin
+5b508143049b8f0f01214867349ab67a0cd1ab22f57a0334dad7ebd60089b904  vu     app/icones/lucide/text-select.svg  # dessin
+24d21d148a2755b1745465a694662765c50ddefb3b3624c23cfc20878fc85522  vu     app/icones/lucide/trash-2.svg  # dessin
+841ff727a8126b0ae81e4d57c5edd9fdba198805445d33824c750a241e364416  vu     app/icones/lucide/triangle-alert.svg  # dessin
+63030cafa632c7cce406680b920d286696f136b3ea58218bdb21b6897a31eea9  vu     app/icones/lucide/undo-2.svg  # dessin
+ad10507eba0e5fda82f7504480f9c7e4ae6daaaf7389e8f8e67766c7f12143be  vu     app/icones/lucide/unplug.svg  # dessin
+9bb1bbe541d9f2e26e7bb27698ce6466e2bb42c23ca4b5a5d70ef947dbfb7f50  vu     app/icones/lucide/utensils.svg  # dessin
+3ca81e1b4869efd51a76a6c3dfa68e727967097844e5323e18c6b47d8be00b9d  vu     app/icones/lucide/volume-2.svg  # dessin
+3d57fd08c9f9f6343bdd7b8d9a84064be0af3590beb49efb40f158276473b600  vu     app/icones/lucide/volume-x.svg  # dessin
+a3b2028c5cb6ffeaad1c02287a77ec3e2838fc8237609f5d7416687e167c5bba  vu     app/icones/lucide/wallet.svg  # dessin
+78d76a997642d9118edd6388add05ee67abb27a8e88042311f8015ba0ca58643  vu     app/icones/lucide/wrench.svg  # dessin
+8ff3a4200c8dd2f2fdbdb0a490607c50aaab8913158809c250d19ec7ee808b48  vu     app/icones/lucide/x.svg  # dessin
+eefc97abb0a77208adcb1a0b59250f37aa5893e722bae72bbdef1fe6fc7df180  vu     outils/rendus/medias/logo.svg  # dessin
+
+# Ressources du programme et données des essais. Les trois RAR proviennent du paquet unrar 0.5.8.
+# Les cinq XZ, relus séparément, ne contiennent que les libellés des programmes fictifs.
+8bff34de268a993f7d6552439427faf47e883619df6738c4b6bc7947db15ab2d  vu     app/icones/lucide/shield.svg  # dessin
+0e141cb99609f6f10ad05313fd1807d5cc9e28658dcbb35ab162e52ff67dc718  vu     app/polices/CascadiaMono.ttf  # genre inconnu
+a2929d4e39e834522c63f2f7bcf01235ed13fbe4c4bb4b01ab63989886d9966f  vu     app/polices/KingsRequin-Bold.ttf  # genre inconnu, renferme 1 image
+2fe6f1d448fbd601364e74f04dc38f2fee5b9a683df6d2f1d3254ce390a75ee0  vu     app/polices/KingsRequin-Medium.ttf  # genre inconnu
+2619261e21d9bcab0f6dd22608eb879b3e51dd23abf45a6151f2db1acc59898c  vu     app/recif.ico  # image, renferme 4 images
+b64e082db122fac3616b8309afaaff78f939424767fbf0f097fa178ac9365548  fermé  crates/recif-apercu/tests/donnees/archive.part1.rar  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+fd8f694da8e807158943700bb369ae84e8191dec96b93fd874c897c9d7ccb2a1  fermé  crates/recif-apercu/tests/donnees/archive.part1.rar!tar  # ne s'ouvre pas : abîmé, chiffré ou inconnu
+a229c41c1dc8cfe5da81579def8cb03712673c02e571c8985ae9a55eba61b2f7  vu     crates/recif-apercu/tests/donnees/cff.otf  # genre inconnu
+dd47390a7fc73391183b38a4c140b595fdd52ab22afbdfa4e41db5023fc55f1b  fermé  crates/recif-apercu/tests/donnees/comment-hpw-password.rar  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+5afc4b84cb0eaa01b2ef08e761099149c2eec6dfb75ae497aed8431a6d224275  vu     crates/recif-apercu/tests/donnees/protege-r6.pdf  # PDF, titre, logiciel
+3b37d3ab7ff4d4492c9f8efdefa39b23bf8c152a5c8cfb0225223b59bdef16d6  vu     crates/recif-apercu/tests/donnees/protege.pdf  # PDF, titre, logiciel
+48cf1b3a18df8c03e7a332bcfbcb86adede069d8c94a3f788b1d927d7fb99d2a  vu     crates/recif-apercu/tests/donnees/symboles.ttf  # genre inconnu
+1fca3ee6148569ae2153dbb7b2514b0c9732485ec26903fe25cad3aa438971b2  vu     crates/recif-apercu/tests/donnees/verrouille.pdf  # PDF, titre, logiciel
+2c595ee9aaea2c837bd0e11a659b9b62b46251f18ab7b6675748da0fadd34460  vu     crates/recif-apercu/tests/donnees/version.rar  # archive, ouverte sans ses en-têtes
+f08f3bde17547b904ca99f770044e16c923d4391dd936acf8ebd4a5a55b8a75f  fermé  crates/recif-pose/tests/donnees/dictionnaire-de-64-mio.xz  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+e5cb06b885dabcff1c5765c0c5b9623a4805015f72d4266552ddc80fe644676e  fermé  crates/recif-pose/tests/donnees/neuve/libmpv-0123456789ab.dll.xz  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+d6c3c5ed2c5b4292fb064f6a070a8084ab26b3ee17cb290ce1b15fe0322f17ca  fermé  crates/recif-pose/tests/donnees/neuve/recif-porte.exe.xz  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+c1ad2ccadaa0403f15e54a96974b3c97520c8d2a126dad8dcc7e36a7fc4f701f  fermé  crates/recif-pose/tests/donnees/neuve/recif.exe.xz  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+f4d6dd8a29b6a39e5245f6f7ceac51bd8f17f8516b3abc4928c75c1328638d14  fermé  crates/recif-pose/tests/donnees/vieille/recif.exe.xz  # ne s'ouvre pas : abîmé, chiffré ou inconnu, archive, ouverte sans ses en-têtes
+25aca7a613656e377ce2116ca5fe3ced167eb535d46ee983bb129efc08892c1b  vu     outils/rendus/medias/affiche.png  # image
+0085731dcbf5e190265ff194147a5f0ac5b77a080d6df9fcd1e057cd477ebadb  vu     outils/rendus/medias/anime.gif  # image
+5920d6fd7ebafe3e9c9eb721a0eaca7f7b37139163a22d39c10d948b47cca313  vu     outils/rendus/medias/bilan.pdf  # PDF, titre, logiciel
+9bce4a5c33ba10110098be17b529de5a4d9543a62409864b1c8ac5f4b4df7a3d  vu     outils/rendus/medias/boite.glb  # genre inconnu
+782b3dcfb52a4e9bbb702328fe587add9c5e273368ccfb841154af4a9a24fb95  vu     outils/rendus/medias/chanson.mp3  # son ou vidéo, étiquettes, renferme 1 image
+3dbcdcc8c93b0c6bb4bb829bdcd677198ff4c6616ef0d3e5dce9a0a2d92b6899  vu     outils/rendus/medias/enchaine.ogg  # son ou vidéo, étiquettes
+380dc61738f3e12eaaf3650e2826fbb9afe52f22fd7cb4ca3f778c92a3b5f762  vu     outils/rendus/medias/extrait.mp4  # son ou vidéo, étiquettes
+1c0eefbbcb78fb9c84032709c09cc13725982576b4d0c307f4f6bfd802993cf6  vu     outils/rendus/medias/fond.webp  # image
+87f6c15e437c42fa23b1f56144f3ada57888b9f4c8570140539d93cce0caa2f2  vu     outils/rendus/medias/grue.glb  # genre inconnu
+ecdf25db9e08cf5d2d34be3442ba42066965a2960426fc644628640f37d30e6d  vu     outils/rendus/medias/jaquettes/cimes.png  # image
+91f2e23daaa7b65dddaaa6f6a1c960a48e18110eae7785cf63e5321bc8034776  vu     outils/rendus/medias/jaquettes/damier.png  # image
+65d195c751e90cfb8c7afe8654f8fe3c5719b4cade36c89ec96c9c9be6e53c7a  vu     outils/rendus/medias/jaquettes/maree.png  # image
+21ee1361aed6af3647b833295efa4c631b7faf62e44f47122fef25c5914bf905  vu     outils/rendus/medias/jaquettes/neon.png  # image
+6da1d1686a4d4031394cb4e4b0b997deee1904403b029fea266935a530e31c36  vu     outils/rendus/medias/jaquettes/orbite.png  # image
+fcffb38f994687bf90522ec0d326785a403c7e2eaf86fd446e1ea3c439d11239  vu     outils/rendus/medias/jaquettes/phare.png  # image
+0ad804ad5461d386b63f159be033b584bed8ff9d742dfabf99cefde6914f2afc  vu     outils/rendus/medias/jaquettes/plaine.png  # image
+f2a89333331aa0c045187a8b036fd6a17ddca9b9782ceb6d3758f32f80cdd724  vu     outils/rendus/medias/jaquettes/prisme.png  # image
+f4c467bd807fa378bfb0b3c51a39041b6ccdf194cadfdda28f38924e9da499d1  vu     outils/rendus/medias/jaquettes/sylve.png  # image
+6a0cae3d73ce7311af8b5ee11c96bc86e12a51a001aef7f614e323fea3c2790a  vu     outils/rendus/medias/photo.jpg  # image, marque de l'appareil, appareil, date
+1adfd71fae6ea835264d644f5be8a33696880b6c307a39bf41464e68b7529189  vu     outils/rendus/medias/pochette-seule.mp4  # son ou vidéo, étiquettes, renferme 1 image
+63349ecb4ef081b349acce30eeca6c073db94f522e893301719e7f4e04fe08bf  vu     outils/rendus/medias/portrait.jpg  # image
+c6c4fd61c660726c6c6f432a5caa2e60846d0d4fe2e0e6a0c0ede9b304715e4a  vu     outils/rendus/medias/rapport.pdf  # PDF, auteur, titre, logiciel
+adda1a233d617ecc043074416ea077ff97a67364e35ae195f348703f325bb3db  vu     outils/rendus/medias/son-seul.mp4  # son ou vidéo, étiquettes
+79d52948ed44f7a79c1f216f4be847b094821fbbc682e19040136d393643b27a  vu     outils/rendus/medias/tore.stl  # genre inconnu
+fb30ac8759d63a6c6c60cd5885e49adbb3f7b7d79b692828264bcefe99b539b6  vu     packaging/recif.png  # image
+f8deb2bba211697bdff01b48efe59866fb0772dfc877fdaaf5a5eb9eff83b8ef  vu     outils/rendus/medias/vacances.zip  # les 42 entrées ne contiennent que des octets nuls
+
+# Les huit scénarios vitrine.
+e0e6ee05453181d6232edaa5c71afec80fdbcc13020ce2299d3edfe0d8fa130e  vu     docs/images/accueil.png  # image
+3d4dec6936e4ee1ed7ffa638a7c2765cea54987e1f95347e50a14cc744cc924a  vu     docs/images/docker.png  # image
+7f5b2e7f74d2b00cf29cb84e45223aaf8d25295d507d73742a286e2e7a2a68bf  vu     docs/images/double.png  # image
+ebf0ef0f99e910b557494884bb05aa684c68d3abe84499bfcfe5585dfecee277  vu     docs/images/jeux.png  # image
+71e73139186ed37f5109afc3a078732c21426018bfe5ee7685d5c80f92affb12  vu     docs/images/miniatures.png  # image
+3b287af321da7431c6cc81aebd461b7dfe134c7c98f38f9a7c141ab32cb246fc  vu     docs/images/noms-d-asie.png  # image
+c36e7e769fe168a4c5581c4ad7ca3115a77f3dfd81c772c9f58c941e587db194  vu     docs/images/projets.png  # image
+1237d9380b81d07c57f1da80c880697fad68d3080417ee0987aa5045254ba87c  vu     docs/images/recherche.png  # image

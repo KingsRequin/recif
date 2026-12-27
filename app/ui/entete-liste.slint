@@ -1,0 +1,226 @@
+// L'en-tête de la liste en détails (maquette : `.ep-entete`) : ses colonnes cliquables, qui trient,
+// et la place des colonnes, que les lignes suivent (`ligne-liste.slint`).
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+
+// La place des colonnes, depuis le bord du contenu d'une ligne.
+export struct Colonnes {
+    l-nom: length,
+    // Dans la corbeille, d'où vient l'élément, et dans les Récents, où il est : juste après son nom.
+    x-origine: length,
+    l-origine: length,
+    voir-origine: bool,
+    x-date: length,
+    l-date: length,
+    x-type: length,
+    l-type: length,
+    x-taille: length,
+    l-taille: length,
+    voir-date: bool,
+    voir-type: bool,
+    voir-taille: bool,
+}
+
+// Ce que dit la colonne de la date : quand l'élément a changé, a été jeté, ou a servi.
+export enum DateMontree { modifie, supprime, ouvert }
+
+export global Mesures {
+    // Du bord d'une ligne à son contenu (le cadre de 1 px, puis la marge de 5 px), et à son nom.
+    out property <length> bord: 6px;
+    out property <length> x-nom: 38px;
+
+    // Les colonnes d'une liste de cette largeur, calculées une fois pour toutes les lignes.
+    public pure function colonnes(largeur: length) -> Colonnes {
+        // Le panneau, qui règle les colonnes comme les requêtes de conteneur de la maquette : la
+        // carte, cadre compris.
+        let panneau = largeur + 2px;
+        let etroit = panneau <= 899px;
+        let voir-date = panneau > 419px;
+        let voir-type = panneau > 499px;
+        // Le contenu d'une ligne : la carte moins les marges de la liste (8 + 8), les cadres des
+        // lignes (1 + 1) et leurs marges (5 + 7) ; l'en-tête a les mêmes bords (14 et 16).
+        let contenu = largeur - 30px;
+        let ecart = 14px;
+        let l-date = etroit ? 76px : 92px;
+        let l-type = etroit ? 88px : 130px;
+        // Assez pour « 200 000 éléments ».
+        let l-taille = 104px;
+        let fixes = (voir-date ? l-date + ecart : 0px) + (voir-type ? l-type + ecart : 0px) + l-taille + ecart;
+        // Large, la colonne Nom prend la moitié de la ligne, entre 600 et 900 px ; étroite, toute
+        // la place qui reste.
+        let l-nom = max(0px, etroit ? contenu - fixes : min(max(600px, min(900px, contenu * 50%)), contenu - fixes));
+        let x-date = l-nom + ecart;
+        let x-type = x-date + (voir-date ? l-date + ecart : 0px);
+        return {
+            l-nom: l-nom,
+            x-date: x-date,
+            l-date: l-date,
+            x-type: x-type,
+            l-type: l-type,
+            x-taille: x-type + (voir-type ? l-type + ecart : 0px),
+            l-taille: l-taille,
+            voir-date: voir-date,
+            voir-type: voir-type,
+            voir-taille: true,
+        };
+    }
+
+    // Celles de la corbeille et des Récents, qui n'ont pas la taille : toute la largeur est au nom et à
+    // l'emplacement, qui cède le premier.
+    public pure function colonnes-d-un-lieu(largeur: length, voir-taille: bool) -> Colonnes {
+        let panneau = largeur + 2px;
+        let voir-origine = panneau > 639px;
+        let voir-date = panneau > 419px;
+        let voir-type = panneau > 499px;
+        let contenu = largeur - 30px;
+        let ecart = 14px;
+        // Assez pour « Supprimé le » et la flèche du tri.
+        let l-date = 92px;
+        let l-type = panneau <= 899px ? 88px : 130px;
+        let l-taille = 104px;
+        let fixes = (voir-date ? l-date + ecart : 0px) + (voir-type ? l-type + ecart : 0px) + (voir-taille ? l-taille + ecart : 0px);
+        let reste = max(0px, contenu - fixes - (voir-origine ? ecart : 0px));
+        let l-nom = voir-origine ? reste * 50% : reste;
+        let l-origine = reste - l-nom;
+        let x-date = l-nom + ecart + (voir-origine ? l-origine + ecart : 0px);
+        let x-type = x-date + (voir-date ? l-date + ecart : 0px);
+        return {
+            l-nom: l-nom,
+            x-origine: l-nom + ecart,
+            l-origine: l-origine,
+            voir-origine: voir-origine,
+            x-date: x-date,
+            l-date: l-date,
+            x-type: x-type,
+            l-type: l-type,
+            x-taille: x-type + (voir-type ? l-type + ecart : 0px),
+            l-taille: l-taille,
+            voir-date: voir-date,
+            voir-type: voir-type,
+            voir-taille: voir-taille,
+        };
+    }
+}
+
+// Une colonne de l'en-tête (`.ep-col`) : son nom en petit, gris, blanc au survol et quand la
+// liste est triée par elle ; la flèche du tri la suit. Hors des Détails, elle est seule et dit le tri
+// (`entete-libre.slint`).
+export component Colonne inherits Rectangle {
+    in property <string> libelle;
+    in property <bool> trie;
+    in property <bool> croissant;
+    in property <bool> droite;
+    callback clic();
+
+    height: 26px;
+    accessible-role: button;
+    accessible-label: root.trie ? (root.croissant ? root.libelle + ", tri croissant" : root.libelle + ", tri décroissant") : root.libelle;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    HorizontalLayout {
+        alignment: root.droite ? LayoutAlignment.end : LayoutAlignment.start;
+        spacing: 4px;
+        Text {
+            text: root.libelle;
+            font-size: Balise.t-petit;
+            color: root.trie || souris.has-hover ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+        }
+        if root.trie: VerticalLayout {
+            alignment: center;
+            Icone {
+                width: 14px;
+                height: 14px;
+                source: root.croissant ? @image-url("../icones/lucide/chevron-up.svg") : @image-url("../icones/lucide/chevron-down.svg");
+                colorize: Balise.texte;
+            }
+        }
+    }
+}
+
+export component EnteteListe inherits Rectangle {
+    in property <Colonnes> colonnes;
+    // La colonne du tri (0 Nom, 1 Modifié, 2 Type, 3 Taille ; dans la corbeille, 4 Emplacement d'origine et
+    // 5 Supprimé le ; dans les Récents, 4 Emplacement et 6 Ouvert le) et son sens.
+    in property <int> tri-colonne;
+    in property <bool> tri-croissant;
+    in property <DateMontree> date;
+    private property <int> rang-de-la-date: root.date == DateMontree.supprime ? 5 : root.date == DateMontree.ouvert ? 6 : 1;
+    callback trier(int);
+
+    height: 32px;
+    background: Balise.ecran;
+
+    // Colonnes de 26 px, centrées sur les 31 px au-dessus du trait (2,5 px dans la maquette).
+    Colonne {
+        x: 14px;
+        y: 2px;
+        width: root.colonnes.l-nom;
+        libelle: "Nom";
+        trie: root.tri-colonne == 0;
+        croissant: root.tri-croissant;
+        clic => {
+            root.trier(0);
+        }
+    }
+    if root.colonnes.voir-date: Colonne {
+        x: 14px + root.colonnes.x-date;
+        y: 2px;
+        width: root.colonnes.l-date;
+        libelle: root.date == DateMontree.supprime ? "Supprimé le" : root.date == DateMontree.ouvert ? "Ouvert le" : "Modifié";
+        trie: root.tri-colonne == root.rang-de-la-date;
+        croissant: root.tri-croissant;
+        clic => {
+            root.trier(root.rang-de-la-date);
+        }
+    }
+    if root.colonnes.voir-origine: Colonne {
+        x: 14px + root.colonnes.x-origine;
+        y: 2px;
+        width: root.colonnes.l-origine;
+        libelle: root.date == DateMontree.supprime ? "Emplacement d'origine" : "Emplacement";
+        trie: root.tri-colonne == 4;
+        croissant: root.tri-croissant;
+        clic => {
+            root.trier(4);
+        }
+    }
+    if root.colonnes.voir-type: Colonne {
+        x: 14px + root.colonnes.x-type;
+        y: 2px;
+        width: root.colonnes.l-type;
+        libelle: "Type";
+        trie: root.tri-colonne == 2;
+        croissant: root.tri-croissant;
+        clic => {
+            root.trier(2);
+        }
+    }
+    if root.colonnes.voir-taille: Colonne {
+        x: 14px + root.colonnes.x-taille;
+        y: 2px;
+        width: root.colonnes.l-taille;
+        libelle: "Taille";
+        droite: true;
+        trie: root.tri-colonne == 3;
+        croissant: root.tri-croissant;
+        clic => {
+            root.trier(3);
+        }
+    }
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

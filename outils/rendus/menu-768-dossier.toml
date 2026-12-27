@@ -1,0 +1,10 @@
+# Le menu entier d'un dossier, sur un écran de 768 px de haut : étiquettes, archives et doublons ensemble.
+# Rendu par `just rendu menu-768-dossier` (format : app/src/rendu/scenario.rs).
+largeur = 1366
+hauteur = 768
+apercu = false
+fichiers = ["Captures/", "Musique/", "Projets/", "notes.txt:2048", "sauvegarde.zip:7340032"]
+gestes = [
+  { clic = [500.0, 197.0], bouton = "droit" },
+  { attendre = 300 },
+]

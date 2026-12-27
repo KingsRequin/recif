@@ -1,0 +1,88 @@
+// L'en-tête de la page Jeux : l'ordre de ses jeux, ceux qui sont masqués s'il y en a, et de quoi en ajouter un.
+
+import { Balise } from "theme.slint";
+import { BoutonDeLEntete } from "bouton-entete.slint";
+import { ActionUi } from "menu-actions.slint";
+
+// Ce que l'en-tête dit de la page (`liaison/vue.rs`).
+export struct EnteteJeuxUi {
+    par-nom: bool,
+    // Combien de jeux sont masqués, et s'ils se montrent quand même.
+    masques: int,
+    masques-montres: bool,
+}
+
+export component EnteteJeux inherits Rectangle {
+    in property <EnteteJeuxUi> jeux;
+    callback action(ActionUi);
+
+    // Étroit, « Ajouter un jeu » et les jeux masqués gardent leur pictogramme.
+    private property <bool> etroit: root.width < 480px;
+
+    height: 32px;
+    background: Balise.ecran;
+
+    HorizontalLayout {
+        x: 8px;
+        y: 4px;
+        width: root.width - 16px;
+        height: 24px;
+        spacing: 2px;
+
+        BoutonDeLEntete {
+            horizontal-stretch: 0;
+            libelle: "Par nom";
+            nom-accessible: "Trier les jeux par nom";
+            allume: root.jeux.par-nom;
+            clic => {
+                if !root.jeux.par-nom {
+                    root.action(ActionUi.trier-les-jeux);
+                }
+            }
+        }
+        BoutonDeLEntete {
+            horizontal-stretch: 0;
+            libelle: "Ordre choisi";
+            nom-accessible: "Garder l'ordre choisi en glissant les jeux";
+            allume: !root.jeux.par-nom;
+            clic => {
+                if root.jeux.par-nom {
+                    root.action(ActionUi.trier-les-jeux);
+                }
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        if root.jeux.masques > 0 || root.jeux.masques-montres: BoutonDeLEntete {
+            horizontal-stretch: 0;
+            a-icone: true;
+            icone: root.jeux.masques-montres ? @image-url("../icones/lucide/eye.svg") : @image-url("../icones/lucide/eye-off.svg");
+            libelle: root.etroit ? root.jeux.masques : root.jeux.masques + (root.jeux.masques > 1 ? " jeux masqués" : " jeu masqué");
+            nom-accessible: root.jeux.masques-montres ? "Cacher les jeux masqués" : "Montrer les jeux masqués";
+            infobulle: root.etroit ? self.nom-accessible : "";
+            allume: root.jeux.masques-montres;
+            clic => {
+                root.action(ActionUi.montrer-les-masques);
+            }
+        }
+        BoutonDeLEntete {
+            horizontal-stretch: 0;
+            a-icone: true;
+            icone: @image-url("../icones/lucide/plus.svg");
+            libelle: root.etroit ? "" : "Ajouter un jeu";
+            nom-accessible: "Ajouter un jeu";
+            infobulle: root.etroit ? self.nom-accessible : "";
+            bascule: false;
+            clic => {
+                root.action(ActionUi.ajouter-un-jeu);
+            }
+        }
+    }
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

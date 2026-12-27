@@ -1,0 +1,15 @@
+# Huit onglets, l'aperçu ouvert : la rangée passe au-dessus de l'aperçu, et l'onglet actif, le
+# dernier, ouvre sur le trait du haut de sa carte comme sur celui de la liste.
+# Rendu par `just rendu onglets` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+gestes = [
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+  { touche = "T", ctrl = true },
+]

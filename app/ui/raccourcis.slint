@@ -1,0 +1,27 @@
+// Le raccourci en cours de chaque commande qui se montre (`recif_core::raccourcis`) ; vide pour une commande qui n'en a
+// pas. Le Rust les pose à la naissance d'une fenêtre et à chaque changement (`liaison/rappels/raccourcis.rs`). Les touches
+// qui ne se changent pas (R2820) s'écrivent là où elles servent.
+
+export global Raccourcis {
+    in property <string> nouvel-onglet;
+    in property <string> fermer-onglet;
+    in property <string> taper-chemin;
+    in property <string> rechercher;
+    in property <string> rechercher-partout;
+    in property <string> double-panneau;
+    in property <string> barre-laterale;
+    in property <string> apercu;
+    in property <string> vue-details;
+    in property <string> vue-miniatures;
+    in property <string> vue-compacte;
+    in property <string> reglages;
+    in property <string> copier-en-face;
+    in property <string> deplacer-en-face;
+    in property <string> assistant-1;
+    in property <string> assistant-2;
+
+    // « Fermer l'onglet (Ctrl+W) » ; sans raccourci, le libellé seul.
+    public pure function avec(libelle: string, touche: string) -> string {
+        return touche == "" ? libelle : "\{libelle} (\{touche})";
+    }
+}

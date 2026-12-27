@@ -1,0 +1,6 @@
+# Un son dans un aperçu trop bas pour son onde : la barre a la piste. Rendu par `just rendu
+# apercu-son-bas` (format : app/src/rendu/scenario.rs).
+largeur = 900
+hauteur = 520
+medias = [{ nom = "chanson.mp3", source = "medias/chanson.mp3" }]
+gestes = [{ choisir = "chanson.mp3" }, { attendre = 200 }]

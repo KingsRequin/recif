@@ -1,0 +1,23 @@
+# Le clic droit complet sur une archive.
+# Rendu par `just rendu menu-archive` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { clic = [600.0, 467.0], bouton = "droit" },
+  { attendre = 300 },
+]

@@ -1,0 +1,99 @@
+// Le menu des options d'une liste : des choix à coche, dont un porte le sens du tri. Celui du tri
+// hors des Détails (R822) ; ses lignes viennent du Rust, qui apprend le choix par son rang.
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { ClavierDeMenu, FondDeMenu } from "menu-actions.slint";
+
+// Le menu ouvert de la fenêtre, d'où qu'il s'ouvre : « Plus », le tri ou les options d'affichage, dont le
+// bouton se montre enfoncé, ou un autre menu d'actions (le clic droit, un dépôt).
+export enum GenreMenuUi { aucun, actions, plus, tri, affichage }
+
+// Une ligne : cochée, elle montre à droite le sens du tri. Ce que dit l'infobulle d'une option, s'il y en
+// a une.
+export struct LigneOption {
+    libelle: string,
+    coche: bool,
+    croissant: bool,
+    infobulle: string,
+    // Pourquoi elle est éteinte, que dit alors son infobulle ; vide : elle se choisit.
+    pourquoi: string,
+}
+
+export component MenuOptions inherits FondDeMenu {
+    in property <[LigneOption]> lignes;
+    // La ligne du curseur clavier (-1 : aucune), tenue par le Rust.
+    in property <int> curseur: -1;
+    callback choisir(int);
+    callback deplacer <=> clavier.deplacer;
+    callback fermer <=> clavier.fermer;
+
+    width: max(240px, colonne.preferred-width);
+    height: colonne.preferred-height;
+
+    clavier := ClavierDeMenu {
+        curseur: root.curseur;
+        nombre: root.lignes.length;
+        valider(i) => {
+            root.choisir(i);
+        }
+    }
+
+    colonne := VerticalLayout {
+        padding: root.marge;
+        for ligne[i] in root.lignes: Rectangle {
+            height: 30px;
+            border-radius: Balise.rayon-petit;
+            background: souris.pressed ? Balise.appui : clavier.allumee(i, souris.has-hover) ? Balise.survol : transparent;
+            animate background { duration: Balise.duree-fond; }
+            accessible-role: button;
+            accessible-label: ligne.libelle;
+            accessible-checkable: true;
+            accessible-checked: ligne.coche;
+            accessible-action-default => {
+                root.choisir(i);
+            }
+
+            souris := TouchArea {
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.move {
+                        clavier.suivre(i);
+                    }
+                }
+                clicked => {
+                    root.choisir(i);
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 10px;
+                // La place de la coche, cochée ou non : les libellés s'alignent.
+                VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        visible: ligne.coche;
+                        source: @image-url("../icones/lucide/check.svg");
+                        colorize: Balise.texte;
+                    }
+                }
+                Text {
+                    text: ligne.libelle;
+                    color: Balise.texte;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if ligne.coche: VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        width: 14px;
+                        height: 14px;
+                        source: ligne.croissant ? @image-url("../icones/lucide/chevron-up.svg") : @image-url("../icones/lucide/chevron-down.svg");
+                        colorize: Balise.texte;
+                    }
+                }
+            }
+        }
+    }
+}

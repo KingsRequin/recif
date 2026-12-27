@@ -1,0 +1,22 @@
+# « voyage » cherché partout dans le second panneau, le dossier d'essai choisi en face : rien ne peut aller à
+# « Partout », Copier et Déplacer sont éteints et leur infobulle dit pourquoi (tâche 4 du plan 6).
+largeur = 1920
+hauteur = 1030
+apercu = false
+everything = true
+fichiers = [
+  "Voyage/", "Voyage/billets.pdf:88000@-86400", "Voyage/plan du voyage.txt:900@-3600",
+  "Voyage/Photos/port.jpg:1153434", "Voyage/Photos/voyage en train.jpg:2453434@-172800",
+  "Projets/", "Projets/target/voyage.exe:310000@-600", "Projets/voyage de printemps/",
+  "Projets/voyage de printemps/budget du voyage.xlsx:24576@-7200",
+  "bagages.txt:2048", "voyage.docx:58200@-1800",
+]
+gestes = [
+  { touche = "F10" },
+  { clic = [1300.0, 900.0] },
+  { partout = "voyage" },
+  { clic = [420.0, 900.0] },
+  { choisir = "bagages.txt" },
+  { survol = [1066.0, 400.0] },
+  { attendre = 900 },
+]

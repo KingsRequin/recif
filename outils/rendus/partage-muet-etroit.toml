@@ -1,0 +1,9 @@
+# Le même, dans une fenêtre étroite : la phrase tient à côté du compte.
+# Rendu par `just rendu partage-muet-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 620
+hauteur = 480
+apercu = false
+fichiers = [
+  "Budget 2026.xlsx:48230", "Vacances/plage.jpg:1153434", "Factures/", "Recettes.md:2210", "Plan du jardin.pdf:845120",
+]
+gestes = [{ choisir = "Recettes.md" }, { ne_repond_plus = "" }, { touche = "F5" }]

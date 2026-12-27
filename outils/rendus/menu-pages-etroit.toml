@@ -1,0 +1,32 @@
+# Le sous-menu d'« Ajouter à une page », sans place à droite du menu, avec plus de pages que la fenêtre n'en
+# montre : il s'ouvre à gauche et défile, un nom trop long s'abrège.
+# Rendu par `just rendu menu-pages-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 480
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048"]
+pages_creees = [
+  { nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/"] },
+  { nom = "Photos à trier avant la fin de l'année prochaine", picto = "camera", couleur = "ciel" },
+  { nom = "Maison", picto = "house", couleur = "sons" },
+  { nom = "Jardin", picto = "sprout", couleur = "mixage" },
+  { nom = "Voyages", picto = "plane", couleur = "voix" },
+  { nom = "Recettes", picto = "utensils", couleur = "anis" },
+  { nom = "Livres", picto = "book-open", couleur = "jeux" },
+  { nom = "Études", picto = "graduation-cap", couleur = "applis" },
+  { nom = "Films", picto = "clapperboard", couleur = "lumiere" },
+  { nom = "Dessins", picto = "palette", couleur = "musique" },
+  { nom = "Voiture", picto = "car", couleur = "systeme" },
+  { nom = "Comptes", picto = "wallet", couleur = "mixage" },
+  { nom = "Atelier", picto = "wrench", couleur = "sons" },
+  { nom = "Animaux", picto = "paw-print", couleur = "anis" },
+  { nom = "Scripts", picto = "code", couleur = "applis" },
+  { nom = "Vieilleries", picto = "archive", couleur = "systeme" },
+]
+gestes = [
+  { clic = [560.0, 168.0], bouton = "droit" },
+  { touche = "Haut", repetitions = 5 },
+  { touche = "Droite" },
+  { touche = "Fin" },
+  { attendre = 300 },
+]

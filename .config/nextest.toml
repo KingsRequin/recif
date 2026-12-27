@@ -1,0 +1,20 @@
+# Les essais des fenêtres de Récif passent un par un. Plusieurs processus qui montrent, réduisent et
+# détruisent une fenêtre au même moment se gênent : Windows réduit alors parfois une fenêtre sans lui
+# envoyer un seul message (R953).
+[test-groups]
+fenetres = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'package(recif-sys) & test(/^chrome::/)'
+test-group = 'fenetres'
+
+# Ils disent combien de fois ils ont redemandé l'affiche à Windows : un défaut passager se voit ainsi sans échec.
+[[profile.default.overrides]]
+filter = '(package(recif) & test(=apercu::video::apercu_d_une_video)) | (package(recif-sys) & test(=affiche_d_une_video_a_la_taille_exacte))'
+success-output = 'final'
+
+# Aucun retrait propre au serveur à ce jour. Les essais manuels portent chacun
+# leur raison dans #[ignore]. La fin du journal donne leurs noms et leur nombre.
+[profile.ci]
+default-filter = 'all()'
+final-status-level = 'skip'

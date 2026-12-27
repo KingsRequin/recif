@@ -1,0 +1,13 @@
+# La même, un modèle tapé, le départ laissé : tous les éléments choisis, dossiers compris.
+# Rendu par `just rendu lot-modele` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Croquis/", "Départ/", "plage 004.jpg:1153434", "plage 011.jpg:2204101", "plage 012.JPG:1893200", "phare.png:804211", "marée basse.jpg:930112", "Marché du dimanche, premier passage.jpg:1204000", "liste.txt:2048"]
+gestes = [
+  { choisir = "phare.png" },
+  { touche = "a", ctrl = true },
+  { touche = "F2" },
+  { saisie = "Vacances #" },
+  { attendre = 300 },
+]

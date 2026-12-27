@@ -1,0 +1,10 @@
+# Un son dans la vue en grand (R286), pas encore lu : l'onde ne dépasse pas 800 px. Rendu par `just
+# rendu apercu-son-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "chanson.mp3", source = "medias/chanson.mp3" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "chanson.mp3" }, { attendre = 200 }, { touche = "Espace" }]

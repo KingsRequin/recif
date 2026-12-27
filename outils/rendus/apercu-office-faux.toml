@@ -1,0 +1,6 @@
+# Une photo au nom d'un document Office : sa fiche, et la phrase qui le dit (R931).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "notes.txt:2048"]
+medias = [{ nom = "compte rendu.docx", source = "medias/photo.jpg" }]
+gestes = [{ choisir = "compte rendu.docx" }, { attendre = 200 }]

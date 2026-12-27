@@ -1,0 +1,69 @@
+// « Récif 0.4.0 est prêt », au bas de la barre latérale (R3003). Rempli par `liaison::mise_a_jour`. Rien ici ne prend jamais
+// le clavier : la même chose se fait à la rubrique « À propos » des réglages.
+
+import { PetitBouton } from "petit-bouton.slint";
+import { Balise } from "theme.slint";
+
+export global MiseAJourUi {
+    // Le numéro de la version prête ; vide : rien ne se montre.
+    in property <string> prete;
+    // Pourquoi « Redémarrer Récif » est éteint ; vide : il est allumé.
+    in property <string> refus;
+    out property <bool> montree: root.prete != "";
+    out property <string> phrase: "Récif " + root.prete + " est prêt";
+    // Pour un pictogramme, qui n'a que son infobulle.
+    out property <string> infobulle: root.phrase + (root.refus == "" ? " : redémarrer Récif" : ". " + root.refus);
+    callback redemarrer();
+    // Ce qui retient le bouton a pu changer.
+    callback regarder();
+}
+
+// Dans la barre dépliée. Sa raison s'ajoute au-dessus : le bouton ne bouge pas.
+export component LigneDeMiseAJour inherits Rectangle {
+    height: colonne.preferred-height;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+
+    souris := TouchArea {
+        changed has-hover => {
+            MiseAJourUi.regarder();
+        }
+    }
+    colonne := VerticalLayout {
+        padding: 8px;
+        Text {
+            height: 18px;
+            text: MiseAJourUi.phrase;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: text;
+            accessible-label: self.text;
+            accessible-live-region: polite;
+        }
+        if MiseAJourUi.refus != "": Text {
+            height: 16px;
+            text: MiseAJourUi.refus;
+            font-size: Balise.t-petit;
+            color: Balise.texte-2;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Rectangle {
+            height: 6px;
+        }
+        HorizontalLayout {
+            alignment: start;
+            PetitBouton {
+                petit: true;
+                texte: "Redémarrer Récif";
+                eteint: MiseAJourUi.refus != "";
+                accessible-description: MiseAJourUi.refus;
+                clic => {
+                    MiseAJourUi.redemarrer();
+                }
+            }
+        }
+    }
+}

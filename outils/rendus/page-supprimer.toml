@@ -1,0 +1,15 @@
+# « Supprimer la page », au clic droit sur « Photos à trier » : la confirmation dit que rien ne bouge du disque.
+# Rendu par `just rendu page-supprimer` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "Vacances/", "budget.xlsx:24576", "notes.txt:2048"]
+pages_creees = [
+  { nom = "Photos à trier", picto = "camera", couleur = "ciel", elements = ["Captures/", "Vacances/"] },
+]
+gestes = [
+  { clic = [100.0, 361.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

@@ -1,0 +1,142 @@
+// Un son dans l'aperçu (dessin D) : sa pochette, son titre, sa forme d'onde, et sa barre dessous. Le
+// Rust en donne les places (`app/src/apercu/son.rs`), sur des pixels entiers.
+
+import { Balise, Famille } from "theme.slint";
+import { BarreDeLecture } from "apercu-barre.slint";
+import { ApercuUi } from "apercu-vue.slint";
+
+export component VueSon inherits Rectangle {
+    // Pourquoi il ne se lit pas ; à la place de sa barre.
+    in property <string> message;
+    // Le pictogramme fin de sa famille, sans pochette.
+    in property <image> picto;
+    in property <Famille> famille;
+
+    if ApercuUi.le-son.pochette.width == 0: Image {
+        x: ApercuUi.le-son.tete.x;
+        y: ApercuUi.le-son.tete.y;
+        width: ApercuUi.le-son.tete.hauteur;
+        height: self.width;
+        source: root.picto;
+        colorize: Balise.couleur(root.famille);
+    }
+    // Le liseré se dessine en dernier : dessous, la pochette le couvrirait.
+    if ApercuUi.le-son.pochette.width > 0: Rectangle {
+        x: ApercuUi.le-son.place-pochette.x;
+        y: ApercuUi.le-son.place-pochette.y;
+        width: ApercuUi.le-son.place-pochette.largeur;
+        height: ApercuUi.le-son.place-pochette.hauteur;
+        Rectangle {
+            border-radius: 4px;
+            clip: true;
+            Image {
+                width: parent.width;
+                height: parent.height;
+                source: ApercuUi.le-son.pochette;
+                image-fit: fill;
+            }
+        }
+        Rectangle {
+            border-radius: 4px;
+            border-width: 1px;
+            border-color: Balise.trait-net;
+        }
+    }
+
+    VerticalLayout {
+        x: ApercuUi.le-son.tete.x + ApercuUi.le-son.tete.hauteur + 14px;
+        y: ApercuUi.le-son.tete.y;
+        width: max(0px, ApercuUi.le-son.tete.x + ApercuUi.le-son.tete.largeur - self.x);
+        height: ApercuUi.le-son.tete.hauteur;
+        alignment: center;
+        spacing: 4px;
+        Text {
+            text: ApercuUi.le-son.titre;
+            font-size: 15px;
+            font-weight: 700;
+            color: Balise.texte;
+            overflow: elide;
+        }
+        if ApercuUi.le-son.sous-titre != "": Text {
+            text: ApercuUi.le-son.sous-titre;
+            font-size: 13px;
+            color: Balise.texte-2;
+            overflow: elide;
+        }
+    }
+
+    // L'onde, un masque à ses pixels : la part lue par-dessus le reste.
+    if ApercuUi.le-son.onde.width > 0: TouchArea {
+        x: ApercuUi.le-son.place-onde.x;
+        y: ApercuUi.le-son.place-onde.y;
+        width: ApercuUi.le-son.place-onde.largeur;
+        height: ApercuUi.le-son.place-onde.hauteur;
+        enabled: ApercuUi.piste-active;
+        mouse-cursor: self.enabled ? pointer : default;
+        accessible-role: slider;
+        accessible-label: "Position";
+        accessible-value: ApercuUi.temps;
+        clicked => {
+            ApercuUi.aller-a(clamp(self.mouse-x / self.width, 0, 1));
+        }
+
+        Rectangle {
+            x: self.width == 0px ? 0px : parent.width - self.width;
+            width: parent.width * (1 - ApercuUi.avance);
+            clip: true;
+            Image {
+                x: parent.width - self.width;
+                width: ApercuUi.le-son.place-onde.largeur;
+                height: ApercuUi.le-son.place-onde.hauteur;
+                source: ApercuUi.le-son.onde;
+                colorize: Balise.icone;
+                image-fit: fill;
+            }
+        }
+        Rectangle {
+            x: 0;
+            width: parent.width * ApercuUi.avance;
+            clip: true;
+            Image {
+                x: 0;
+                width: ApercuUi.le-son.place-onde.largeur;
+                height: ApercuUi.le-son.place-onde.hauteur;
+                source: ApercuUi.le-son.onde;
+                colorize: Balise.c-sons;
+                image-fit: fill;
+            }
+        }
+    }
+    if ApercuUi.le-son.message != "": Text {
+        x: ApercuUi.le-son.place-onde.x;
+        y: ApercuUi.le-son.place-onde.y;
+        width: ApercuUi.le-son.place-onde.largeur;
+        height: ApercuUi.le-son.place-onde.hauteur;
+        text: ApercuUi.le-son.message;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        wrap: word-wrap;
+        vertical-alignment: center;
+    }
+
+    if root.message == "": BarreDeLecture {
+        x: ApercuUi.place-barre.x;
+        y: ApercuUi.place-barre.y;
+        width: ApercuUi.place-barre.largeur;
+        height: ApercuUi.place-barre.hauteur;
+        cadre: false;
+        // Sans onde où cliquer, la barre a sa piste.
+        piste: ApercuUi.le-son.onde.width == 0;
+        couleur: Balise.c-sons;
+    }
+    if root.message != "": Text {
+        x: ApercuUi.place-barre.x;
+        y: ApercuUi.place-barre.y;
+        width: ApercuUi.place-barre.largeur;
+        height: ApercuUi.place-barre.hauteur;
+        text: root.message;
+        color: Balise.texte-2;
+        wrap: word-wrap;
+        vertical-alignment: center;
+    }
+}

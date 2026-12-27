@@ -1,0 +1,21 @@
+# La même sans place : un point sur l'engrenage.
+# Rendu par `just rendu maj-rail-serre` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 560
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+]
+apercu = false
+mise_a_jour = { etat = "prete", minutes = 12 }
+gestes = [
+  { survol = [28.0, 530.0] },
+  { attendre = 700 },
+]

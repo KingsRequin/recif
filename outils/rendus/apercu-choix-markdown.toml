@@ -1,0 +1,16 @@
+# Des blocs d'un Markdown choisis (R294), un lien et une citation compris.
+# Rendu par `just rendu apercu-choix-markdown` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "signes.txt", source = "medias/signes.txt" },
+]
+gestes = [
+  { choisir = "guide.md" },
+  { appui = [1500.0, 150.0] },
+  { survol = [1500.0, 420.0] },
+  { relache = [1500.0, 420.0] },
+]

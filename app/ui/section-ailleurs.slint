@@ -1,0 +1,47 @@
+// La section « Ailleurs » de la barre latérale : le téléphone et les serveurs. Aucune ligne ne dit si l'hôte répond :
+// personne n'est joint avant un clic.
+
+import { Balise } from "theme.slint";
+import { LigneAPicto } from "element-barre.slint";
+import { Pictos, SigneUi } from "pictos.slint";
+
+// Un hôte, tel que le Rust le prépare.
+export struct HoteDeLaBarre {
+    nom: string,
+    signe: SigneUi,
+    // Ses autres noms (« Aussi : … ») ; vide sinon.
+    infobulle: string,
+    // Les conteneurs du serveur de la ligne au-dessus ; dans le rail, son menu les ouvre.
+    docker: bool,
+    // Une lecture n'y a pas trouvé Docker.
+    eteinte: bool,
+}
+
+// Les hôtes, que chaque fenêtre tient à jour (`barre_laterale::ailleurs`). Aucun : la section ne se montre pas.
+export global SectionAilleurs {
+    in property <[HoteDeLaBarre]> hotes;
+    // Le rang de celui où est l'actif ; -1 : aucun.
+    in property <int> ouvert: -1;
+    // L'actif est sur cette ligne ; dans le rail, qui cache la ligne « Docker », sur le serveur ou ses conteneurs.
+    public pure function est-ouvert(rang: int, rail: bool) -> bool {
+        return rail && root.hotes[root.ouvert].docker ? rang + 1 == root.ouvert : rang == root.ouvert;
+    }
+    // Son rang, et vrai pour l'ouvrir dans un nouvel onglet.
+    callback ouvrir(int, bool);
+    // Le clic droit, à ce point de la fenêtre.
+    callback menu(int, length, length);
+}
+
+export component LigneHote inherits LigneAPicto {
+    in property <HoteDeLaBarre> hote;
+
+    visible: !root.hote.docker || !root.rail;
+    height: root.hote.docker ? (root.rail ? 0px : 28px) : root.rail ? 36px : 30px;
+    retrait: root.hote.docker ? 22px : 0px;
+    couleur-du-nom: root.hote.eteinte && !root.ouvert ? Balise.texte-2 : Balise.texte;
+    accessible-label: root.hote.docker ? root.hote.infobulle : root.hote.nom;
+    picto: Pictos.de(root.hote.signe.picto);
+    couleur: root.hote.eteinte ? Balise.icone : Balise.de-page(root.hote.signe.couleur);
+    nom: root.hote.nom;
+    infobulle: root.hote.infobulle;
+}

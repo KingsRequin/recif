@@ -1,0 +1,62 @@
+// « Comparer tout », le second bouton du pont : aussi ce que contiennent les sous-dossiers (`liaison::outils::profondeur`).
+// Tant qu'elle est allumée, un bandeau sous les deux panneaux dit où elle en est. « Comparer » s'en sert aussi, pour ses réserves.
+
+import { Balise } from "theme.slint";
+import { Mesure } from "citation.slint";
+import { PetitBouton } from "petit-bouton.slint";
+import { Rect } from "zones.slint";
+
+export global ComparaisonProfonde {
+    // Pourquoi le bouton est éteint ; vide sinon.
+    in property <string> refus;
+    in property <bool> allumee;
+    // Allumée, ce qu'elle a trouvé ; éteinte, les réserves de « Comparer ».
+    in property <string> bilan;
+    // Des fichiers ne sont que supposés pareils : « Tout lire » les lirait.
+    in property <bool> a-lire;
+    // La place du bandeau, dans la fenêtre.
+    in property <Rect> place;
+    callback basculer();
+    callback tout-lire();
+}
+
+export component BandeauComparaison inherits Rectangle {
+    private property <length> bord: 10px;
+    private property <length> pour-le-bouton: ComparaisonProfonde.a-lire ? bouton.width + 12px : 0px;
+    private property <length> pour-le-texte: root.width - 2 * root.bord - root.pour-le-bouton;
+    private property <bool> tient: mesure.preferred-width <= root.pour-le-texte;
+
+    x: ComparaisonProfonde.place.x;
+    y: ComparaisonProfonde.place.y;
+    width: ComparaisonProfonde.place.largeur;
+    height: ComparaisonProfonde.place.hauteur;
+
+    mesure := Mesure {
+        text: ComparaisonProfonde.bilan;
+    }
+    // Trop long pour une ligne, il en prend deux en petit ; l'infobulle du pont le dit toujours en entier.
+    texte := Text {
+        x: root.bord;
+        width: root.tient ? mesure.preferred-width : root.pour-le-texte;
+        height: 100%;
+        text: ComparaisonProfonde.bilan;
+        font-size: root.tient ? Balise.t : Balise.t-petit;
+        color: Balise.texte;
+        vertical-alignment: center;
+        wrap: root.tient ? no-wrap : word-wrap;
+        overflow: elide;
+        max-lines: root.tient ? 1 : 2;
+    }
+    // Au bout : il ne bouge pas quand la phrase change.
+    bouton := PetitBouton {
+        visible: ComparaisonProfonde.a-lire;
+        x: root.width - root.bord - self.width;
+        y: (root.height - self.height) / 2;
+        texte: "Tout lire";
+        dit: "Tout lire : " + self.infobulle;
+        infobulle: "Lit chaque fichier en entier sur le disque, des deux côtés, et compare leur contenu. Un partage ou un tout petit fichier peut venir de la mémoire de Windows. Ne compare pas les droits, les attributs ni les flux cachés.";
+        clic => {
+            ComparaisonProfonde.tout-lire();
+        }
+    }
+}

@@ -1,0 +1,7 @@
+# Un dossier d'un partage muet, jamais lu : la phrase prend la place de la liste.
+# Rendu par `just rendu partage-muet-jamais-lu` (format : app/src/rendu/scenario.rs).
+largeur = 1100
+hauteur = 620
+apercu = false
+fichiers = ["Photos/a.jpg:12"]
+gestes = [{ ne_repond_plus = "Photos" }, { choisir = "Photos" }, { touche = "Entree" }]

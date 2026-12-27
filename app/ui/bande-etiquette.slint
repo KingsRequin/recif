@@ -1,0 +1,16 @@
+// La bande d'une étiquette de couleur, comme un voyant : dans la marge d'un élément de la liste, devant son nom dans
+// le sous-menu et dans l'aperçu.
+
+import { Balise } from "theme.slint";
+
+export component BandeEtiquette inherits Rectangle {
+    // Celui de l'étiquette (`LigneUi.etiquette`) ; 0 : rien ne se voit.
+    in property <int> numero;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main) : elle devient grise.
+    in property <float> extinction;
+
+    width: 3px;
+    height: 14px;
+    border-radius: 1.5px;
+    background: root.numero == 0 ? transparent : Balise.eteindre(Balise.d-etiquette(root.numero), Balise.icone, root.extinction);
+}

@@ -1,0 +1,33 @@
+# Des noms en chinois, en japonais et en coréen, dans la liste, l'aperçu et les onglets, long nom abrégé compris. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-noms-d-asie clair` (format : app/src/rendu/scenario.rs).
+montre = 'C:\Voyages'
+largeur = 1000
+hauteur = 680
+theme = "clair"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+fichiers = [
+  "旅行/", "旅行/京都.txt:900", "旅行/富士山.txt:700",
+  "音楽/",
+  "写真 2026/", "写真 2026/桜.txt:400",
+  "会议记录.docx:58200@-3600",
+  "预算表.xlsx:24576@-86400",
+  "おいしいカレーの作り方.txt:2048@-7200",
+  "とても長い名前のファイルはどこかで省略されなければならないので途中で切れます.txt:1200",
+  "这是一个非常长的文件名用来检查列表在中间缩短名称时是否仍然正确显示.pdf:845120",
+  "여행 계획.txt:1800",
+  "Carnet 旅の記録 (copie).txt:640",
+  "ｶﾀｶﾅ.csv:4300",
+]
+medias = [{ nom = "夕焼けの海.jpg", source = "medias/photo.jpg" }]
+session = [{ rangees = [{ onglets = [".", "旅行", "写真 2026"], actif = 0 }] }]
+gestes = [{ choisir = "夕焼けの海.jpg" }]

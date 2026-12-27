@@ -1,0 +1,173 @@
+// Les pièces du chemin de la barre d'adresse : ses segments, leurs flèches et « … ».
+
+import { Balise, Famille } from "theme.slint";
+import { Icone } from "icone.slint";
+import { IconeDeRacine, SigneUi } from "pictos.slint";
+import { Rect, Zones } from "zones.slint";
+
+// Un segment du chemin, comme le Rust le donne.
+export struct SegmentVue {
+    nom: string,
+    // La racine (disque, partage, ou hôte distant) : son pictogramme, à la couleur de son rôle.
+    disque: bool,
+    // Celui de l'hôte ; vide pour un disque.
+    signe: SigneUi,
+    famille: Famille,
+    // Il n'a aucun sous-dossier à dérouler : pas de flèche (« Docker »).
+    sans-suite: bool,
+    // Replié derrière « … ».
+    replie: bool,
+    // Le bouton « … » se montre juste avant ce segment.
+    plis: bool,
+    // La largeur laissée au dossier courant quand il ne tient pas ; 0 : sa largeur naturelle.
+    largeur: length,
+}
+
+// Un petit bouton du chemin, 26 px de haut : segment, flèche, « … », crayon.
+export component BoutonChemin inherits Rectangle {
+    in property <string> libelle;
+    in property <bool> enfonce;
+    // Il recevrait le dépôt en cours : fond d'appui, cadre de 2 px du focus (dessin E, R219).
+    in property <bool> cible;
+    callback clic();
+    out property <bool> survole: souris.has-hover;
+
+    height: 26px;
+    border-radius: Balise.rayon-petit;
+    border-width: root.cible ? 2px : 0px;
+    border-color: Balise.focus;
+    background: souris.pressed || root.enfonce || root.cible ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    @children
+}
+
+// Un segment et sa flèche (maquette : `.ep-paire`), précédé de « … » s'il le faut. Comme dans
+// la maquette, « … » n'a pas de flèche : il suit celle du disque (`C: › … Temp ›`).
+export component PaireChemin inherits Rectangle {
+    in property <SegmentVue> seg;
+    in property <bool> courant;
+    // La part éteinte du panneau (0 à 1).
+    in property <float> extinction;
+    // La flèche dont le menu est ouvert.
+    in property <bool> ouvert;
+    in property <bool> plis-ouvert;
+    // Le segment recevrait le dépôt en cours.
+    in property <bool> cible;
+    // Les bords de la zone du chemin dans la fenêtre, qui coupe ce qui la dépasse.
+    in property <length> bord-gauche;
+    in property <length> bord-droit;
+    callback aller();
+    // La position de la flèche ou de « … » dans la fenêtre : le menu s'ouvre dessous.
+    callback derouler(length);
+    callback derouler-plis(length);
+    callback mesure(length);
+    // Sa zone de dépôt : le segment et sa flèche (sans « … »), rien s'il est replié.
+    callback zone-depot(Rect);
+
+    // Marges 6 + 6, pictogramme du disque 16 et son écart 6, flèche 20.
+    out property <length> naturelle: 12px + (root.seg.disque ? 22px : 0px) + mesure-texte.preferred-width + 20px;
+    private property <length> l-plis: root.seg.plis ? 28px : 0px;
+    private property <length> l-paire: root.seg.largeur > 0 ? root.seg.largeur : root.naturelle;
+    private property <Rect> zone: Zones.couper-largeur({
+        x: root.absolute-position.x + root.l-plis,
+        y: root.absolute-position.y,
+        largeur: root.seg.replie ? 0px : root.l-paire,
+        hauteur: root.height,
+    }, root.bord-gauche, root.bord-droit);
+    changed zone => {
+        root.zone-depot(root.zone);
+    }
+
+    width: root.seg.replie ? 0px : root.l-plis + root.l-paire;
+    visible: !root.seg.replie;
+    height: 26px;
+    init => {
+        root.mesure(root.naturelle);
+        root.zone-depot(root.zone);
+    }
+    changed naturelle => {
+        root.mesure(root.naturelle);
+    }
+
+    // Mesure le nom entier, à sa graisse, quelle que soit la place qu'il reçoit.
+    mesure-texte := Text {
+        visible: false;
+        text: root.seg.nom;
+        font-weight: root.courant ? 700 : 500;
+    }
+
+    if root.seg.plis: BoutonChemin {
+        x: 0;
+        width: 28px;
+        libelle: "Dossiers repliés du chemin";
+        enfonce: root.plis-ouvert;
+        clic => {
+            root.derouler-plis(self.absolute-position.x);
+        }
+        Icone {
+            source: @image-url("../icones/lucide/ellipsis.svg");
+            colorize: Balise.texte;
+        }
+    }
+
+    BoutonChemin {
+        x: root.l-plis;
+        width: root.l-paire - 20px;
+        libelle: root.seg.nom;
+        cible: root.cible;
+        clic => {
+            root.aller();
+        }
+
+        HorizontalLayout {
+            padding-left: 6px;
+            padding-right: 6px;
+            spacing: 6px;
+            if root.seg.disque: VerticalLayout {
+                alignment: center;
+                IconeDeRacine {
+                    signe: root.seg.signe;
+                    famille: root.seg.famille;
+                    extinction: root.extinction;
+                }
+            }
+            Text {
+                text: root.seg.nom;
+                color: Balise.texte;
+                font-weight: root.courant ? 700 : 500;
+                overflow: elide;
+                vertical-alignment: center;
+                min-width: 0px;
+                horizontal-stretch: 1;
+            }
+        }
+    }
+
+    if !root.seg.sans-suite: BoutonChemin {
+        x: root.l-plis + root.l-paire - 20px;
+        width: 20px;
+        libelle: "Sous-dossiers de " + root.seg.nom;
+        enfonce: root.ouvert;
+        clic => {
+            root.derouler(self.absolute-position.x);
+        }
+        // Ouverte, la flèche pointe vers le menu (le moteur logiciel ne tourne pas les images).
+        Icone {
+            width: 14px;
+            height: 14px;
+            source: root.ouvert ? @image-url("../icones/lucide/chevron-down.svg") : @image-url("../icones/lucide/chevron-right.svg");
+        }
+    }
+}

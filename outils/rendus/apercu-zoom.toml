@@ -1,0 +1,15 @@
+# Le zoom de l'image (R266, dessin B) : six crans de molette au milieu de la photo (1,25⁶ ≈ 3,8
+# fois l'ajusté), la partie visible redécodée aux pixels de l'écran, nette, et la pastille du
+# zoom en bas à droite du média (« 161 % » des pixels réels à 1,0).
+# Rendu par `just rendu apercu-zoom` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [
+  { choisir = "photo de vacances.jpg" },
+  { molette = [1644.0, 406.0, 360.0] },
+]

@@ -1,0 +1,16 @@
+# Le sous-menu des étiquettes dans une petite fenêtre, sans place à droite du menu : il s'ouvre à gauche, et le menu
+# ouvert près du bas remonte. Deux éléments aux étiquettes différentes : aucune coche.
+# Rendu par `just rendu etiquettes-menu-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 480
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048"]
+etiquettes = { "Musique" = "rose", "notes.txt" = "vert" }
+gestes = [
+  { choisir = "Musique" },
+  { ajouter = "notes.txt" },
+  { clic = [560.0, 198.0], bouton = "droit" },
+  { touche = "Haut", repetitions = 3 },
+  { touche = "Droite" },
+  { attendre = 300 },
+]

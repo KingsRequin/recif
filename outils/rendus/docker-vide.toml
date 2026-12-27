@@ -1,0 +1,10 @@
+# Un serveur sans aucun conteneur.
+# Rendu par `just rendu docker-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 700
+hotes = [
+  { nom = "alpha" },
+  { nom = "beta", docker_panne = "Absent" },
+  { nom = "gamma" },
+]
+gestes = [{ docker = "alpha" }]

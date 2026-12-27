@@ -1,0 +1,99 @@
+// Les bascules du coin de la barre de titre (maquette : `.ep-bascule`) : le double panneau et
+// l'aperçu.
+
+import { Balise } from "theme.slint";
+import { Bulle, Icone, Touche } from "icone.slint";
+import { ApercuUi, PlaceVue } from "apercu-vue.slint";
+import { Panneaux } from "panneaux.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Une bascule : cadre `trait-net`, voyant 18 × 3 en haut, allumé quand elle est enclenchée. Son
+// libellé et sa touche suivent le pictogramme quand le Rust le demande (1800 px et plus, R264).
+component Bascule inherits Rectangle {
+    in property <image> picto;
+    in property <string> libelle;
+    // Sa touche de raccourci, montrée après le libellé ; vide : dans l'infobulle seulement.
+    in property <string> touche;
+    in property <string> infobulle;
+    in property <bool> enclenchee;
+    callback clic();
+
+    private property <bool> large: ApercuUi.libelle-bascule;
+
+    height: 30px;
+    width: root.large ? contenu.preferred-width : 32px;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-checkable: true;
+    accessible-checked: root.enclenchee;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    Rectangle {
+        y: 2px;
+        width: 18px;
+        height: 3px;
+        border-radius: 2px;
+        background: root.enclenchee ? Balise.voyant : Balise.voyant-eteint;
+    }
+
+    contenu := HorizontalLayout {
+        padding-left: root.large ? 10px : 0;
+        padding-right: root.large ? 7px : 0;
+        spacing: 8px;
+        alignment: center;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.picto;
+                colorize: root.enclenchee || souris.has-hover ? Balise.texte : Balise.icone;
+            }
+        }
+        if root.large: Text {
+            text: root.libelle;
+            color: Balise.texte;
+            vertical-alignment: center;
+        }
+        if root.large && root.touche != "": VerticalLayout {
+            alignment: center;
+            Touche {
+                texte: root.touche;
+            }
+        }
+    }
+
+    Tooltip {
+        Bulle {
+            texte: root.infobulle;
+        }
+    }
+}
+
+// Le second panneau, ouvert ou fermé ; allumée aussi quand la fenêtre n'a la place que d'un (R604).
+export component BasculeDouble inherits Bascule {
+    picto: @image-url("../icones/lucide/columns-2.svg");
+    libelle: "Double panneau";
+    touche: Raccourcis.double-panneau;
+    infobulle: Raccourcis.avec("Double panneau", Raccourcis.double-panneau);
+    enclenchee: Panneaux.second-ouvert;
+}
+
+// L'aperçu, ouvert ou fermé (R264) ; le pictogramme dit sa place, à droite ou en bas.
+export component BasculeApercu inherits Bascule {
+    picto: ApercuUi.place == PlaceVue.bas ? @image-url("../icones/lucide/panel-bottom.svg") : @image-url("../icones/lucide/panel-right.svg");
+    libelle: "Aperçu";
+    infobulle: Raccourcis.avec("Aperçu", Raccourcis.apercu);
+    enclenchee: ApercuUi.ouvert;
+}

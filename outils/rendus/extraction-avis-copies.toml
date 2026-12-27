@@ -1,0 +1,12 @@
+# La fin d'une extraction où des copies manquent : la plus longue des phrases, dans une petite fenêtre.
+# Rendu par `just rendu extraction-avis-copies` (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 600
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "copies" },
+  { choisir = "Photos de vacances.7z" },
+  { action = "extraire" },
+  { attendre = 300 },
+]

@@ -1,0 +1,34 @@
+# Le dossier de référence (le même que simple.toml, médias compris) dans une fenêtre étroite :
+# 960 × 1030, une demi-largeur d'écran. Rendu par `just rendu etroit`
+# (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "Vidéos/",
+  "budget.xlsx:24576",
+  "compte rendu.docx:58200",
+  "enregistrement.wav:10485760",
+  "générique.flac:8912896",
+  "présentation.pptx:3355443",
+  "script.py:1536",
+  "styles.css:2210",
+]
+medias = [
+  { nom = "Musique/générique.mp3", source = "medias/chanson.mp3" },
+  { nom = "Projets/notes.md", source = "medias/lisez-moi.md" },
+  { nom = "affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "bilan 2026.pdf", source = "medias/bilan.pdf" },
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "fond d'écran.webp", source = "medias/fond.webp" },
+  { nom = "logo.svg", source = "medias/logo.svg" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+  { nom = "sauvegarde.zip", source = "medias/sauvegarde.zip" },
+]
+gestes = [{ choisir = "photo de vacances.jpg" }]

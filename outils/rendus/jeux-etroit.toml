@@ -1,0 +1,21 @@
+# La page Jeux dans la plus petite fenêtre : deux jaquettes de front. « Le phare » est choisi : ses boutons se voient
+# sans la souris.
+# Rendu par `just rendu jeux-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 480
+apercu = false
+fichiers = ["Jeux/Le phare/", "Jeux/Les cimes/", "Jeux/Orbite/", "Jeux/Rue Néon/"]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/neon.png", source = "medias/jaquettes/neon.png" },
+  { nom = "Jaquettes/orbite.png", source = "medias/jaquettes/orbite.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+]
+jeux_trouves = [
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png", sauvegardes = true },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png", a_mettre_a_jour = true },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", jaquette = "Jaquettes/orbite.png", masque = true },
+  { nom = "Rue Néon", dossier = "Jeux/Rue Néon/", jaquette = "Jaquettes/neon.png", magasin = "epic" },
+]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ choisir = "Jeux/Le phare" }]

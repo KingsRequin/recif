@@ -1,0 +1,61 @@
+// Un modèle 3D dans le média (R287) : son image, que le Rust dessine (`app/src/apercu/modele3d.rs`), et
+// les gestes qui le tournent. L'image n'a pas de fond, celui de l'aperçu paraît dessous : ni coin rond ni liseré.
+
+import { Balise } from "theme.slint";
+import { Rect } from "zones.slint";
+import { ApercuUi } from "apercu-vue.slint";
+
+export component VueModele inherits TouchArea {
+    in property <Rect> place-image;
+    in property <image> trame;
+    // Des crans de molette au point (x, y) ; le double-clic.
+    callback molette(float, length, length);
+    callback remettre();
+
+    // Le dernier point du glisser.
+    private property <length> glisse-x;
+    private property <length> glisse-y;
+    // La matière est celle du thème.
+    private property <color> matiere: Balise.modele-3d;
+    changed matiere => {
+        ApercuUi.teintes-changees();
+    }
+
+    mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.grab;
+
+    Image {
+        x: root.place-image.x;
+        y: root.place-image.y;
+        width: root.place-image.largeur;
+        height: root.place-image.hauteur;
+        source: root.trame;
+        image-fit: fill;
+    }
+
+    scroll-event(evenement) => {
+        if evenement.delta-y == 0 {
+            return reject;
+        }
+        root.molette(evenement.delta-y / 60px, self.mouse-x, self.mouse-y);
+        accept
+    }
+    pointer-event(evenement) => {
+        if evenement.kind == PointerEventKind.down && evenement.button == PointerEventButton.left {
+            root.glisse-x = self.mouse-x;
+            root.glisse-y = self.mouse-y;
+        }
+        if evenement.kind == PointerEventKind.cancel || (evenement.kind == PointerEventKind.up && evenement.button == PointerEventButton.left) {
+            ApercuUi.lacher-modele();
+        }
+    }
+    moved => {
+        if self.pressed {
+            ApercuUi.tourner(self.mouse-x - root.glisse-x, self.mouse-y - root.glisse-y);
+            root.glisse-x = self.mouse-x;
+            root.glisse-y = self.mouse-y;
+        }
+    }
+    double-clicked => {
+        root.remettre();
+    }
+}

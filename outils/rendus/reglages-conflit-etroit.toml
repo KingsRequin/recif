@@ -1,0 +1,42 @@
+# La même question dans une fenêtre étroite.
+# Rendu par `just rendu reglages-conflit-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 660
+hauteur = 720
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "enregistrement.wav:10485760@-5184000",
+  "générique.flac:8912896@-5184000",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+  "styles.css:2210@-34560000",
+]
+medias = [
+  { nom = "affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "bilan 2026.pdf", source = "medias/bilan.pdf" },
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "fond d'écran.webp", source = "medias/fond.webp" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+  { nom = "sauvegarde.zip", source = "medias/sauvegarde.zip" },
+]
+lien = "eteint"
+gestes = [
+  { touche = ",", ctrl = true },
+  { touche = "Bas" },
+  { touche = "Bas" },
+  { touche = "Bas" },
+  { survol = [5.0, 5.0] },
+  { touche = "Tab" },
+  { touche = "Entree" },
+  { touche = "F7" },
+  { attendre = 300 },
+]

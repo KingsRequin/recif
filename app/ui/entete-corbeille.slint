@@ -1,0 +1,92 @@
+// L'en-tête de la corbeille, au-dessus de ses colonnes : combien d'éléments, leur taille, et de quoi restaurer
+// ceux qui sont choisis ou tout vider.
+
+import { Balise } from "theme.slint";
+import { BoutonDeLEntete } from "bouton-entete.slint";
+import { ActionUi } from "menu-actions.slint";
+
+// Ce que l'en-tête en dit (`liaison/corbeille.rs`).
+export struct EnteteCorbeilleUi {
+    // « 12 éléments, 3,4 Go » ; vide si elle l'est.
+    compte: string,
+    // Ce qu'elle ne montre pas : un disque qui ne se lit pas, un contenu que rien ne décrit. Vide, tout y est.
+    manque: string,
+    // Des éléments sont choisis.
+    choix: bool,
+    // Il y a de quoi la vider.
+    a-vider: bool,
+}
+
+export component EnteteCorbeille inherits Rectangle {
+    in property <EnteteCorbeilleUi> corbeille;
+    callback action(ActionUi);
+
+    // Étroit, les boutons gardent leur pictogramme.
+    private property <bool> etroit: root.width < 520px;
+
+    height: 32px;
+    background: Balise.ecran;
+
+    HorizontalLayout {
+        x: 14px;
+        y: 4px;
+        width: root.width - 22px;
+        height: 24px;
+        spacing: 2px;
+
+        Text {
+            // Il cède la place aux boutons, jamais l'inverse.
+            horizontal-stretch: 0;
+            min-width: 0px;
+            text: root.corbeille.compte;
+            font-size: Balise.t-petit;
+            color: Balise.texte;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        HorizontalLayout {
+            padding-left: root.corbeille.compte == "" ? 0px : 10px;
+            padding-right: 8px;
+            horizontal-stretch: 1;
+            Text {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                text: root.corbeille.manque;
+                font-size: Balise.t-petit;
+                color: Balise.texte-2;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+        }
+        if root.corbeille.choix: BoutonDeLEntete {
+            horizontal-stretch: 0;
+            a-icone: true;
+            icone: @image-url("../icones/lucide/archive-restore.svg");
+            libelle: root.etroit ? "" : "Restaurer";
+            nom-accessible: "Restaurer les éléments choisis";
+            infobulle: self.nom-accessible;
+            bascule: false;
+            clic => {
+                root.action(ActionUi.restaurer);
+            }
+        }
+        if root.corbeille.a-vider: BoutonDeLEntete {
+            horizontal-stretch: 0;
+            a-icone: true;
+            icone: @image-url("../icones/lucide/trash-2.svg");
+            libelle: root.etroit ? "" : "Vider la corbeille…";
+            nom-accessible: "Vider la corbeille…";
+            infobulle: root.etroit ? self.nom-accessible : "";
+            bascule: false;
+            clic => {
+                root.action(ActionUi.vider-la-corbeille);
+            }
+        }
+    }
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

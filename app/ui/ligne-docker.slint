@@ -1,0 +1,389 @@
+// Une ligne de la vue des conteneurs (`vue-docker.slint`) : un projet et ses boutons, ou un conteneur et son état. Rien
+// n'y est un fichier : ni glisser, ni renommage. Ses textes viennent du serveur ; le Rust les a déjà coupés et assainis.
+
+import { Balise } from "theme.slint";
+import { AssistantsUi, AssistantUi } from "assistants.slint";
+import { Bulle, Icone } from "icone.slint";
+
+// Pleine : en marche ; vide : arrêté ; barrée : entre les deux, ou cassé.
+export enum PastilleUi { pleine, vide, barree }
+
+// Ce que demande un bouton : les quatre premiers sont d'un projet, les autres d'un conteneur.
+export enum BoutonDeDocker { ouvrir, terminal, claude-code, codex, entrer, demarrer, journaux }
+
+export struct LigneDockerUi {
+    // Ce qui la nomme pour le Rust ; ne se montre pas.
+    cle: string,
+    // L'en-tête d'un projet, ou de « Sans projet » ; sinon, un conteneur.
+    groupe: bool,
+    replie: bool,
+    choisie: bool,
+    nom: string,
+    // Celui d'un projet ; vide s'il n'est pas connu.
+    dossier: string,
+    // « Sans projet » n'a aucun bouton.
+    a-boutons: bool,
+    // Pourquoi ils sont éteints, sauf « Journaux » ; vide : ils agissent.
+    refus: string,
+    // Un conteneur arrêté : « Démarrer » y prend la place de « Terminal ».
+    demarre: bool,
+    image: string,
+    etat: string,
+    pastille: PastilleUi,
+    // Il va mal : la pastille le dit aussi, après son texte.
+    alerte: bool,
+    // Tout ce que la ligne coupe.
+    infobulle: string,
+}
+
+// La place de ce que montrent les lignes, la même pour toutes.
+export struct ColonnesDocker {
+    // L'image se montre.
+    image: bool,
+    // Les boutons tiennent ; sinon ils ne sont que dans le menu.
+    boutons: bool,
+}
+
+component Pastille inherits Rectangle {
+    in property <PastilleUi> genre;
+    in property <bool> alerte;
+    in property <float> extinction;
+    private property <color> couleur: Balise.eteindre(root.alerte ? Balise.c-rouge : root.genre == PastilleUi.pleine ? Balise.c-mixage : Balise.icone, Balise.icone, root.extinction);
+
+    width: 12px;
+    height: 12px;
+    Rectangle {
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        border-width: root.genre == PastilleUi.pleine ? 0px : 2px;
+        border-color: root.couleur;
+        background: root.genre == PastilleUi.pleine ? root.couleur : transparent;
+    }
+    if root.genre == PastilleUi.barree: Path {
+        width: 12px;
+        height: 12px;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        commands: "M2.4 9.6 L9.6 2.4";
+        stroke: root.couleur;
+        stroke-width: 2px;
+    }
+}
+
+// Un bouton d'une ligne. Éteint, il pâlit, n'a plus de trait, et dit pourquoi.
+component BoutonDeLigne inherits Rectangle {
+    in property <string> texte;
+    in property <string> dit;
+    in property <string> refus;
+    in property <string> infobulle;
+    in property <length> au-moins;
+    in property <color> couleur;
+    // La ligne est choisie : sur ce fond, `trait-net` ne se voit pas.
+    in property <bool> choisi;
+    // Ctrl+clic et le clic du milieu ouvrent un nouvel onglet ; sinon, le clic du milieu ne fait rien.
+    in property <bool> en-onglet;
+    // Vrai : dans un nouvel onglet.
+    callback clic(bool);
+    // Le clic droit, à ce point de la fenêtre.
+    callback menu(length, length);
+    private property <bool> ctrl;
+
+    width: max(root.au-moins, libelle.preferred-width + 16px);
+    height: 24px;
+    border-width: root.refus == "" ? 1px : 0px;
+    border-color: root.choisi ? Balise.cadre-actif : Balise.trait-net;
+    border-radius: Balise.rayon-petit;
+    background: root.refus != "" ? transparent : touche.pressed ? Balise.appui : touche.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.dit + (root.refus == "" ? "" : " : " + root.refus);
+    accessible-enabled: root.refus == "";
+    accessible-action-default => {
+        root.clic(false);
+    }
+
+    libelle := Text {
+        text: root.texte;
+        font-size: Balise.t-petit;
+        color: root.refus != "" ? Balise.texte-eteint : touche.has-hover ? Balise.texte : root.couleur;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touche := TouchArea {
+        pointer-event(e) => {
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down {
+                root.ctrl = e.modifiers.control;
+            }
+            if root.en-onglet && e.button == PointerEventButton.middle && e.kind == PointerEventKind.up && self.has-hover {
+                root.clic(true);
+            }
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.up && self.has-hover {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        clicked => {
+            root.clic(root.en-onglet && root.ctrl);
+        }
+    }
+    if root.refus != "" || root.infobulle != "": Rectangle {
+        Tooltip {
+            Bulle {
+                texte: root.refus != "" ? root.refus : root.infobulle;
+            }
+        }
+    }
+}
+
+export component LigneDocker inherits Rectangle {
+    in property <LigneDockerUi> ligne;
+    in property <ColonnesDocker> colonnes;
+    in property <int> rang;
+    in property <bool> anneau;
+    in property <float> extinction;
+    callback choisir();
+    // Entrée ou double-clic.
+    callback ouvrir();
+    callback plier();
+    // Vrai : dans un nouvel onglet.
+    callback bouton(BoutonDeDocker, bool);
+    // Le clic droit, à ce point de la fenêtre, ou « ⋯ », dont voici alors la hauteur.
+    callback menu(length, length, length);
+
+    private property <color> second: root.ligne.choisie ? Balise.texte : Balise.texte-2;
+    private property <length> debut: root.ligne.groupe ? 32px : 54px;
+    private property <length> fin: root.width - 8px;
+    // La même pour tous les conteneurs, dont les colonnes s'alignent.
+    private property <length> place-des-boutons: root.ligne.groupe ? boutons.width : root.colonnes.boutons ? 194px : 28px;
+
+    height: 36px;
+    border-radius: Balise.rayon-petit;
+    border-width: root.anneau && root.ligne.choisie ? 2px : 1px;
+    border-color: !root.ligne.choisie ? transparent : root.anneau ? Balise.focus : Balise.eteindre(Balise.selection-trait, Balise.trait-net, root.extinction);
+    background: root.ligne.choisie ? Balise.eteindre(Balise.selection, Balise.selection-repos, root.extinction) : souris.has-hover ? Balise.survol : transparent;
+    accessible-role: list-item;
+    accessible-label: root.ligne.nom + (root.ligne.groupe ? "" : ", " + root.ligne.etat);
+    accessible-item-index: root.rang;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.ligne.choisie;
+    accessible-expandable: root.ligne.groupe;
+    accessible-expanded: root.ligne.groupe && !root.ligne.replie;
+    accessible-action-default => {
+        root.ouvrir();
+    }
+
+    souris := TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.choisir();
+            }
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.up && self.has-hover {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y, 0px);
+            }
+        }
+        double-clicked => {
+            // Le chevron vient d'être pressé deux fois : il a déjà plié deux fois.
+            if !root.ligne.groupe || self.mouse-x > 28px {
+                root.ouvrir();
+            }
+        }
+    }
+
+    if root.ligne.groupe: TouchArea {
+        x: 0;
+        width: 28px;
+        accessible-role: button;
+        accessible-label: (root.ligne.replie ? "Déplier " : "Replier ") + root.ligne.nom;
+        accessible-action-default => {
+            root.plier();
+        }
+        pointer-event(e) => {
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.up && self.has-hover {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y, 0px);
+            }
+        }
+        clicked => {
+            root.plier();
+        }
+        Icone {
+            x: 8px;
+            source: root.ligne.replie ? @image-url("../icones/lucide/chevron-right.svg") : @image-url("../icones/lucide/chevron-down.svg");
+            colorize: parent.has-hover ? Balise.texte : Balise.icone;
+        }
+    }
+    if !root.ligne.groupe: Pastille {
+        x: 34px;
+        y: (root.height - self.height) / 2;
+        genre: root.ligne.pastille;
+        alerte: root.ligne.alerte;
+        extinction: root.extinction;
+    }
+
+    // Sous les boutons, à qui les textes cèdent leur place : son infobulle n'est jamais la leur.
+    textes := Rectangle {
+        x: root.debut;
+        width: max(0px, root.fin - (root.ligne.a-boutons ? root.place-des-boutons + 12px : 0px) - root.debut);
+
+        nom := Text {
+            x: 0;
+            width: root.ligne.groupe ? min(self.preferred-width, root.ligne.dossier == "" ? parent.width : parent.width * 0.6)
+                : (root.colonnes.image ? parent.width * 0.27 : parent.width * 0.42) - 12px;
+            height: 100%;
+            text: root.ligne.nom;
+            font-weight: root.ligne.groupe ? 700 : 500;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.ligne.groupe && root.ligne.dossier != "" && parent.width - nom.width >= 60px: Text {
+            x: nom.width + 14px;
+            width: textes.width - self.x;
+            height: 100%;
+            text: root.ligne.dossier;
+            font-size: Balise.t-petit;
+            color: root.second;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if !root.ligne.groupe && root.colonnes.image: Text {
+            x: parent.width * 0.27;
+            width: parent.width * 0.31 - 12px;
+            height: 100%;
+            text: root.ligne.image;
+            font-size: Balise.t-petit;
+            color: root.second;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if !root.ligne.groupe: Text {
+            x: root.colonnes.image ? parent.width * 0.58 : parent.width * 0.42;
+            width: parent.width - self.x;
+            height: 100%;
+            text: root.ligne.etat;
+            color: root.second;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.ligne.infobulle != "": Tooltip {
+            Bulle {
+                texte: root.ligne.infobulle;
+            }
+        }
+    }
+
+    boutons := HorizontalLayout {
+        x: root.fin - self.width;
+        y: 6px;
+        width: self.preferred-width;
+        height: 24px;
+        spacing: 6px;
+        if root.ligne.groupe && root.ligne.a-boutons && root.colonnes.boutons: BoutonDeLigne {
+            texte: "Ouvrir";
+            en-onglet: true;
+            dit: "Ouvrir le dossier de " + root.ligne.nom;
+            refus: root.ligne.refus;
+            infobulle: "Ouvrir son dossier (Ctrl+clic : nouvel onglet)";
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic(nouvel) => {
+                root.bouton(BoutonDeDocker.ouvrir, nouvel);
+            }
+        }
+        if root.ligne.groupe && root.ligne.a-boutons && root.colonnes.boutons: BoutonDeLigne {
+            texte: "Terminal";
+            dit: "Terminal dans le dossier de " + root.ligne.nom;
+            refus: root.ligne.refus;
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic => {
+                root.bouton(BoutonDeDocker.terminal, false);
+            }
+        }
+        if root.ligne.groupe && root.ligne.a-boutons && root.colonnes.boutons && AssistantsUi.chez-un-serveur.claude-code: BoutonDeLigne {
+            texte: AssistantsUi.nom(AssistantUi.claude-code);
+            dit: self.texte + " dans le dossier de " + root.ligne.nom;
+            refus: root.ligne.refus;
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic => {
+                root.bouton(BoutonDeDocker.claude-code, false);
+            }
+        }
+        if root.ligne.groupe && root.ligne.a-boutons && root.colonnes.boutons && AssistantsUi.chez-un-serveur.codex: BoutonDeLigne {
+            texte: AssistantsUi.nom(AssistantUi.codex);
+            dit: self.texte + " dans le dossier de " + root.ligne.nom;
+            refus: root.ligne.refus;
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic => {
+                root.bouton(BoutonDeDocker.codex, false);
+            }
+        }
+        if !root.ligne.groupe && root.colonnes.boutons: BoutonDeLigne {
+            texte: root.ligne.demarre ? "Démarrer" : "Terminal";
+            dit: root.ligne.demarre ? "Démarrer " + root.ligne.nom : "Terminal dans " + root.ligne.nom;
+            refus: root.ligne.refus;
+            infobulle: root.ligne.demarre ? "" : "Un terminal dans ce conteneur";
+            au-moins: 74px;
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic => {
+                root.bouton(root.ligne.demarre ? BoutonDeDocker.demarrer : BoutonDeDocker.entrer, false);
+            }
+        }
+        if !root.ligne.groupe && root.colonnes.boutons: BoutonDeLigne {
+            texte: "Journaux";
+            dit: "Journaux de " + root.ligne.nom;
+            au-moins: 74px;
+            couleur: root.second;
+            choisi: root.ligne.choisie;
+            menu(x, y) => {
+                root.menu(x, y, 0px);
+            }
+            clic => {
+                root.bouton(BoutonDeDocker.journaux, false);
+            }
+        }
+        if root.ligne.a-boutons: Rectangle {
+            width: 28px;
+            border-radius: Balise.rayon-petit;
+            background: plus.pressed ? Balise.appui : plus.has-hover ? Balise.survol : transparent;
+            accessible-role: button;
+            accessible-label: "Actions de " + root.ligne.nom;
+            accessible-action-default => {
+                root.choisir();
+                root.menu(self.absolute-position.x, self.absolute-position.y, self.height);
+            }
+            plus := TouchArea {
+                pointer-event(e) => {
+                    if e.button == PointerEventButton.right && e.kind == PointerEventKind.up && self.has-hover {
+                        root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y, 0px);
+                    }
+                }
+                clicked => {
+                    root.choisir();
+                    root.menu(self.absolute-position.x, self.absolute-position.y, self.height);
+                }
+            }
+            Icone {
+                source: @image-url("../icones/lucide/ellipsis.svg");
+                colorize: plus.has-hover ? Balise.texte : Balise.icone;
+            }
+        }
+    }
+}

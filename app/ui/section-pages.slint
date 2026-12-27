@@ -1,0 +1,138 @@
+// La section « Pages » de la barre latérale : une ligne par page, son signe sur une tuile pleine, son nom et
+// le nombre de ses éléments ; dans le rail, la tuile seule. Tuile pleine : aller sur une page, comme sur le
+// pad.
+
+import { Balise } from "theme.slint";
+import { Element } from "element-barre.slint";
+import { Icone } from "icone.slint";
+import { Pictos, SigneUi } from "pictos.slint";
+import { Rect } from "zones.slint";
+
+// Une page, telle que le Rust la prépare.
+export struct PageDeLaBarre {
+    nom: string,
+    signe: SigneUi,
+    // Combien d'éléments elle réunit ; vide tant que `pages.json` ne s'est pas laissé lire.
+    nombre: string,
+    // « Projets : 8 éléments »
+    infobulle: string,
+}
+
+// Les pages, que chaque fenêtre tient à jour (`barre_laterale::pages`, `liaison::pages`).
+export global SectionPages {
+    in property <[PageDeLaBarre]> pages;
+    // Le rang de la page que montre l'actif ; -1 s'il est sur un dossier.
+    in property <int> ouverte: -1;
+    // Le rang de la page, et vrai pour l'ouvrir dans un nouvel onglet.
+    callback ouvrir(int, bool);
+    // La zone de dépôt de la page de ce rang.
+    callback zone-depot(int, Rect);
+    // Le clic droit sur la page de ce rang, à ce point de la fenêtre.
+    callback menu(int, length, length);
+    // En créer une.
+    callback nouvelle();
+}
+
+// La tuile pleine d'une page, son pictogramme à l'encre.
+export component TuileDePage inherits Rectangle {
+    in property <SigneUi> signe;
+    in property <length> cote: 20px;
+    in property <length> icone: 14px;
+
+    width: root.cote;
+    height: root.cote;
+    border-radius: 5px;
+    background: Balise.de-page(root.signe.couleur);
+
+    Icone {
+        width: root.icone;
+        height: root.icone;
+        source: Pictos.de(root.signe.picto);
+        colorize: Balise.encre;
+    }
+}
+
+// La tuile creuse de « Nouvelle page » : rien n'y est encore.
+component TuileCreuse inherits Rectangle {
+    in property <length> cote: 20px;
+
+    width: root.cote;
+    height: root.cote;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+
+    Icone {
+        width: 14px;
+        height: 14px;
+        source: @image-url("../icones/lucide/plus.svg");
+    }
+}
+
+// « Nouvelle page », sous les pages, à leur hauteur.
+export component LigneNouvellePage inherits Element {
+    height: root.rail ? 36px : 30px;
+    accessible-label: "Nouvelle page";
+
+    if root.rail: TuileCreuse {
+        cote: 22px;
+    }
+    if !root.rail: HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 8px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            TuileCreuse { }
+        }
+        Text {
+            text: "Nouvelle page";
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+// Une page : 30 px, comme un favori ; 36 px dans le rail.
+export component LignePage inherits Element {
+    in property <PageDeLaBarre> page;
+
+    height: root.rail ? 36px : 30px;
+    infobulle: root.page.infobulle;
+    accessible-label: root.page.infobulle;
+
+    if root.rail: TuileDePage {
+        cote: 22px;
+        signe: root.page.signe;
+    }
+    if !root.rail: HorizontalLayout {
+        // La tuile, plus large que le pictogramme d'un favori, garde son milieu ; les noms s'alignent.
+        padding-left: 6px;
+        padding-right: 8px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            TuileDePage {
+                signe: root.page.signe;
+            }
+        }
+        Text {
+            text: root.page.nom;
+            color: Balise.texte;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.page.nombre;
+            font-size: Balise.t-petit;
+            color: root.cible || root.ouvert ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+            horizontal-stretch: 0;
+        }
+    }
+}

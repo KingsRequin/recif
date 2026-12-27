@@ -1,0 +1,32 @@
+# « Garder les plus récents » au clavier : le dernier de chaque groupe ne se coche pas, et le dit.
+# Rendu par `just rendu doublons-coches` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 860
+corbeille = [{ origine = "C:/Travaux/ancien.txt", octets = 1536, minutes = 9000 }]
+fichiers = [
+  "Photos/Bretagne/",
+  "Photos/Bretagne/plage au coucher du soleil.jpg:4830208@0",
+  "Photos/Bretagne/port.jpg:3145728@60",
+  "Photos/À trier/plage au coucher du soleil (1).jpg:4830208@864000",
+  "Photos/À trier/copie de port.jpg:3145728@864060",
+  "Photos/À trier/marché.jpg:2516582@864120",
+  "Photos/Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260714_201530.jpg:4830208@-864000",
+  "Photos/Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260716_110212.jpg:2516582@-863000",
+  "Photos/Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260716_110214.jpg:1887436@-862000",
+  "Photos/plan de la ville.png:845120",
+  "Photos/plan de la ville - Copie.png:845120@120",
+  "Photos/facture.pdf:58200",
+  "Photos/billets.pdf:24576",
+  "Photos/billets (1).pdf:24576@300",
+]
+gestes = [
+  { clic = [560.0, 168.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { touche = "Tab", maj = true },
+  { touche = "Tab", maj = true },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

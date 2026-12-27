@@ -1,0 +1,298 @@
+// La rangée d'onglets de la bande de titre (maquette : `.ep-onglets`). L'onglet actif descend
+// d'un pixel sur le trait du haut de la carte et prend le fond du boîtier : il se fond dans la
+// barre d'adresse. Une croix sur chaque onglet, « + » après le dernier.
+
+import { Balise } from "theme.slint";
+import { BoutonIcone } from "icone.slint";
+import { IconeDeLieu, SigneUi } from "pictos.slint";
+import { Raccourcis } from "raccourcis.slint";
+import { Rect, Zones } from "zones.slint";
+
+// Ce que la rangée montre d'un onglet.
+export struct OngletVue {
+    // Le nom du dossier montré, ou de la page.
+    titre: string,
+    // Son chemin complet, pour l'accessibilité ; le nom d'une page.
+    chemin: string,
+    signe: SigneUi,
+}
+
+// La plus petite largeur d'un onglet : son pictogramme et sa croix, sans titre (bordures 1 + 1,
+// marges 12 et 6, pictogramme 16, deux écarts de 8, croix 22).
+global MesuresOnglet {
+    out property <length> min: 74px;
+}
+
+// Un onglet : toute la hauteur de la bande, la languette posée en bas.
+component Onglet inherits Rectangle {
+    in property <OngletVue> vue;
+    in property <bool> actif;
+    // Montré : son cadre et son voyant.
+    in property <color> cadre;
+    in property <color> voyant;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    // Il recevrait le dépôt en cours : fond d'appui, cadre de 2 px du focus (dessin E, R219).
+    in property <bool> cible;
+    // Les bords de la bande des onglets dans la fenêtre : glissé hors d'elle, l'onglet n'annonce
+    // que ce qui se voit.
+    in property <length> bord-gauche;
+    in property <length> bord-droit;
+    // Au-delà de ce seuil, l'onglet tenu glisse ; `en-glisse` : le geste n'est pas annulé.
+    in property <length> seuil-glisser;
+    in property <bool> en-glisse;
+    callback activer();
+    callback fermer();
+    // Tenu, il est au point (x, y) de la fenêtre, ou hors d'elle ; lâché là, ou le geste s'arrête.
+    callback glisser(length, length);
+    callback lacher(length, length);
+    callback annuler();
+    // Sa zone de dépôt : sa languette, coupée à la bande.
+    callback zone-depot(Rect);
+
+    // La croix est dans la zone de l'onglet : son survol éclaire aussi l'onglet.
+    private property <bool> survole: souris.has-hover;
+    // Le bouton gauche le tient depuis ce point ; `parti` : il a glissé, jusqu'au prochain appui.
+    private property <bool> tenu;
+    private property <bool> parti;
+    // Un autre bouton l'a interrompu : son relâché ne ferme pas l'onglet.
+    private property <bool> interrompu;
+    private property <length> appui-x;
+    private property <length> appui-y;
+    private property <Rect> zone: Zones.couper-largeur({
+        x: languette.absolute-position.x,
+        y: languette.absolute-position.y,
+        largeur: languette.width,
+        hauteur: languette.height,
+    }, root.bord-gauche, root.bord-droit);
+    init => {
+        root.zone-depot(root.zone);
+    }
+    changed zone => {
+        root.zone-depot(root.zone);
+    }
+
+    min-width: MesuresOnglet.min;
+    preferred-width: min(220px, MesuresOnglet.min + titre.preferred-width);
+    max-width: 220px;
+    horizontal-stretch: 1;
+    accessible-role: tab;
+    accessible-label: root.vue.chemin;
+    accessible-action-default => {
+        root.activer();
+    }
+
+    languette := Rectangle {
+        y: 6px;
+        height: root.actif ? 35px : 34px;
+        background: root.cible ? Balise.appui : root.actif ? Balise.boitier : root.survole ? Balise.survol : transparent;
+        border-width: root.cible ? 2px : 1px;
+        border-color: root.cible ? Balise.focus : root.actif ? root.cadre : transparent;
+        border-top-left-radius: Balise.rayon;
+        border-top-right-radius: Balise.rayon;
+        animate background { duration: Balise.duree-fond; }
+
+        // Activer au clic, fermer au clic du milieu (comme un navigateur), sauf s'il a glissé.
+        souris := TouchArea {
+            clicked => {
+                if !root.parti {
+                    root.activer();
+                }
+            }
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    // Le relâché de n'importe quel bouton rend la souris (Slint 1.19.1) : un second
+                    // bouton arrête le geste, et un appui efface celui qui serait resté.
+                    root.interrompu = root.tenu && e.button != PointerEventButton.left;
+                    root.tenu = e.button == PointerEventButton.left;
+                    root.annuler();
+                    if root.tenu {
+                        root.parti = false;
+                        root.appui-x = self.mouse-x;
+                        root.appui-y = self.mouse-y;
+                    }
+                } else if e.kind == PointerEventKind.cancel {
+                    root.tenu = false;
+                    if root.parti {
+                        root.annuler();
+                    }
+                } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                    if root.tenu && root.parti {
+                        root.lacher(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                    }
+                    root.tenu = false;
+                } else if e.kind == PointerEventKind.up && root.tenu {
+                    // Enfoncé avant l'appui qui tient l'onglet.
+                    root.tenu = false;
+                    root.annuler();
+                } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.middle && !root.interrompu {
+                    root.fermer();
+                }
+            }
+            moved => {
+                if root.tenu && (root.parti ? root.en-glisse : abs(self.mouse-x - root.appui-x) > root.seuil-glisser || abs(self.mouse-y - root.appui-y) > root.seuil-glisser) {
+                    root.parti = true;
+                    root.glisser(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 13px;
+                padding-right: 7px;
+                spacing: 8px;
+
+                VerticalLayout {
+                    alignment: center;
+                    IconeDeLieu {
+                        signe: root.vue.signe;
+                        extinction: root.extinction;
+                        vive: root.cible;
+                    }
+                }
+
+                titre := Text {
+                    text: root.vue.titre;
+                    // Visé par un dépôt, sur le fond d'appui : le texte principal (Lc 75).
+                    color: root.actif || root.survole || root.cible ? Balise.texte : Balise.texte-2;
+                    overflow: elide;
+                    vertical-alignment: center;
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    BoutonIcone {
+                        width: 22px;
+                        height: 22px;
+                        border-radius: Balise.rayon-petit;
+                        taille-icone: 14px;
+                        voile-survol: Balise.appui;
+                        icone: @image-url("../icones/lucide/x.svg");
+                        libelle: Raccourcis.avec("Fermer l’onglet", Raccourcis.fermer-onglet);
+                        clic => {
+                            root.fermer();
+                        }
+                    }
+                }
+            }
+        }
+
+        // L'onglet actif masque le trait de son bas : il ouvre sur la barre d'adresse. Visé par
+        // un dépôt, il garde son cadre entier.
+        if root.actif && !root.cible: Rectangle {
+            x: 1px;
+            y: parent.height - 1px;
+            width: parent.width - 2px;
+            height: 1px;
+            background: Balise.boitier;
+        }
+
+        // Le voyant de l'onglet actif.
+        if root.actif: Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: 3px;
+            width: 20px;
+            height: 3px;
+            border-radius: 1.5px;
+            background: root.voyant;
+        }
+    }
+}
+
+// La rangée : les onglets, puis « + ». Sa largeur est celle de son contenu ; plus étroite, les
+// onglets rétrécissent ensemble jusqu'à ne garder que leur pictogramme et leur croix. Au-delà,
+// leur bande glisse pour montrer l'onglet actif, et « + » reste au bout, visible.
+export component RangeeOnglets inherits Rectangle {
+    in property <[OngletVue]> onglets;
+    in property <int> actif;
+    // Le panneau d'en face a la main : le voyant et le pictogramme d'une page s'éteignent. Le cadre est
+    // celui de la carte.
+    in property <bool> eteint;
+    in property <color> cadre: Balise.trait;
+    // L'onglet qui recevrait le dépôt en cours (-1 : aucun).
+    in property <int> cible: -1;
+    in property <length> seuil-glisser;
+    in property <bool> en-glisse;
+    callback activer(int);
+    callback fermer(int);
+    callback glisser(int, length, length);
+    callback lacher(length, length);
+    callback annuler();
+    callback nouveau();
+    callback zone-onglet(int, Rect);
+
+    // « + » : 30 px, à 4 px du dernier onglet.
+    private property <length> l-plus: 34px;
+    private property <length> espace: 2px;
+
+    private property <color> voyant: root.eteint ? Balise.voyant-eteint : Balise.voyant;
+    animate voyant { duration: Balise.duree-fond; }
+    private property <float> extinction: root.eteint ? 1 : 0;
+    animate extinction { duration: Balise.duree-picto; }
+
+    preferred-width: contenu.preferred-width + root.l-plus;
+    min-width: root.l-plus;
+
+    bande := Rectangle {
+        x: 0;
+        width: max(0px, root.width - root.l-plus);
+        // Un pixel sous la rangée, où l'onglet actif couvre le trait de la carte : la bande ne coupe
+        // que les côtés.
+        height: root.height + 1px;
+        clip: true;
+
+        contenu := HorizontalLayout {
+            // Trop d'onglets : chacun à sa plus petite largeur, la bande glisse juste assez pour
+            // montrer l'actif.
+            x: -max(0px, min(root.actif * (MesuresOnglet.min + root.espace) + MesuresOnglet.min - bande.width, self.width - bande.width));
+            width: max(bande.width, self.min-width);
+            height: root.height;
+            spacing: root.espace;
+
+            for vue[i] in root.onglets: Onglet {
+                vue: vue;
+                actif: i == root.actif;
+                cadre: root.cadre;
+                voyant: root.voyant;
+                extinction: root.extinction;
+                cible: i == root.cible;
+                bord-gauche: bande.absolute-position.x;
+                bord-droit: bande.absolute-position.x + bande.width;
+                activer => {
+                    root.activer(i);
+                }
+                fermer => {
+                    root.fermer(i);
+                }
+                seuil-glisser: root.seuil-glisser;
+                en-glisse: root.en-glisse;
+                glisser(x, y) => {
+                    root.glisser(i, x, y);
+                }
+                lacher(x, y) => {
+                    root.lacher(x, y);
+                }
+                annuler => {
+                    root.annuler();
+                }
+                zone-depot(r) => {
+                    root.zone-onglet(i, r);
+                }
+            }
+        }
+    }
+
+    // « + », à 3 px du bas, toujours au bout de la bande.
+    BoutonIcone {
+        x: bande.width + 4px;
+        y: root.height - 3px - self.height;
+        width: 30px;
+        height: 30px;
+        icone: @image-url("../icones/lucide/plus.svg");
+        libelle: Raccourcis.avec("Nouvel onglet", Raccourcis.nouvel-onglet);
+        clic => {
+            root.nouveau();
+        }
+    }
+}

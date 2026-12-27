@@ -1,0 +1,5 @@
+# Les réglages de tous les rendus, une clé par ligne : chaque scénario remplace celles qu'il nomme
+# (app/src/rendu/reglages_communs.rs). Tout y est inventé.
+dossier_demarrage = 'E:\Arrivées'
+roles_disques = { C = 'Système', D = 'Projets', E = 'Données' }
+favoris = [{ nom = 'Bureau', chemin = '%USERPROFILE%\Desktop', picto = 'monitor' }, { nom = 'Téléchargements', chemin = 'E:\Arrivées', picto = 'download' }, { nom = 'Documents', chemin = 'E:\Papiers', picto = 'file-text' }, { nom = 'Images', chemin = 'E:\Visuels', picto = 'image' }, { nom = 'Musique', chemin = 'E:\Musique', picto = 'audio-lines' }, { nom = 'Projets', chemin = 'D:\Atelier', picto = 'folder' }]

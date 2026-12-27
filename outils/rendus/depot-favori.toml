@@ -1,0 +1,17 @@
+# Un glissé de fichiers survole le favori « Images » de la barre latérale : fond `appui`, cadre de
+# 2 px du focus (R219), rayon 4 (dessin E).
+# Rendu par `just rendu depot-favori` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "bilan 2026.pdf:845120",
+  "notes.txt:2048",
+]
+gestes = [
+  { cible_depot = [60.0, 175.0] },
+  { attendre = 300 },
+]

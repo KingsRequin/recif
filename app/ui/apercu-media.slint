@@ -1,0 +1,310 @@
+// Le média de l'aperçu, que posent le panneau et la vue en grand (R286).
+
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { Rect } from "zones.slint";
+import { ApercuUi, ApercuVue, GenreVue } from "apercu-vue.slint";
+import { VueArchive } from "apercu-liste.slint";
+import { VueModele } from "apercu-modele.slint";
+import { VuePages } from "apercu-pages.slint";
+import { VueMarkdown, VueTexte } from "apercu-texte.slint";
+import { VueSon } from "apercu-son.slint";
+import { VueVideo } from "apercu-video.slint";
+import { PetitBouton } from "petit-bouton.slint";
+
+// Le média : les illustrations d'un dossier, de plusieurs éléments, d'un programme ou d'un
+// raccourci, la phrase de rien de choisi, la fiche (pictogramme fin de 96 px, et la phrase d'un
+// échec 12 px dessous), ou l'image lue, posée où le Rust la place (`modele::Cadrage` : ajustée,
+// ou zoomée autour du pointeur), coupée au rayon 3 et liserée, la région redécodée au zoom
+// par-dessus et la pastille du zoom (dessin B) ; d'une animation, l'image posée (`trame`) et,
+// trop lourde, la pastille qui le dit, en bas à gauche (R353). Rien n'en déborde : l'aperçu se
+// cache avant que le média ait moins de 160 px de haut (R329) ou, en bas, de large (R330), et ce
+// qui serait plus grand que lui (une image zoomée, une longue phrase d'échec) y est coupé.
+export component MediaApercu inherits Rectangle {
+    in property <ApercuVue> vue;
+    // Le média de la vue en grand, et non celui du panneau.
+    in property <bool> grand;
+    in property <Rect> place-image;
+    in property <image> region;
+    in property <Rect> place-region;
+    in property <string> zoom;
+    in property <image> trame;
+    // Des crans de molette au point (x, y) du média, un glisser, le double-clic.
+    callback molette(float, bool, length, length);
+    callback glisser(length, length);
+    callback remettre();
+
+    private property <bool> fiche: root.vue.genre == GenreVue.fiche || (root.vue.genre == GenreVue.dossier && ApercuUi.cases.length == 0);
+    private property <bool> illustree: root.vue.genre == GenreVue.dossier || root.vue.genre == GenreVue.plusieurs || root.vue.genre == GenreVue.programme || root.vue.genre == GenreVue.raccourci;
+    private property <bool> zoomee: root.zoom != "";
+    private property <bool> animee: root.vue.genre == GenreVue.animation;
+    // Le dernier point du glisser.
+    private property <length> glisse-x;
+    private property <length> glisse-y;
+
+    clip: true;
+
+    if root.vue.genre == GenreVue.rien && root.vue.message != "": Text {
+        x: 20px;
+        width: root.width - 40px;
+        text: root.vue.message;
+        color: Balise.texte-2;
+        wrap: word-wrap;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    if root.fiche: VerticalLayout {
+        alignment: center;
+        spacing: 12px;
+        HorizontalLayout {
+            alignment: center;
+            if root.region.width == 0: Image {
+                width: 96px;
+                height: 96px;
+                source: root.vue.image;
+                colorize: Balise.couleur(root.vue.famille);
+            }
+            // Un document refusé garde son affiche.
+            if root.region.width > 0: Image {
+                width: root.place-region.largeur;
+                height: root.place-region.hauteur;
+                source: root.region;
+                image-fit: fill;
+            }
+        }
+        if root.vue.message != "": Text {
+            // Largeur donnée : un texte replié dans une mise en page se mesure sinon sur une
+            // seule ligne (piège déjà rencontré).
+            width: root.width;
+            text: root.vue.message;
+            color: Balise.texte-2;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
+        if root.vue.bouton != "": HorizontalLayout {
+            alignment: center;
+            PetitBouton {
+                texte: root.vue.bouton;
+                clic => {
+                    ApercuUi.voir();
+                }
+            }
+        }
+    }
+
+    if root.vue.genre == GenreVue.texte: VueTexte {
+        grand: root.grand;
+    }
+    if root.vue.genre == GenreVue.markdown: VueMarkdown {
+        grand: root.grand;
+    }
+    if root.vue.genre == GenreVue.archive: VueArchive { }
+    if root.vue.genre == GenreVue.pdf: VuePages { }
+    if root.vue.genre == GenreVue.modele: VueModele {
+        place-image: root.place-image;
+        trame: root.trame;
+        molette(crans, x, y) => {
+            root.molette(crans, false, x, y);
+        }
+        remettre => {
+            root.remettre();
+        }
+    }
+    if root.vue.genre == GenreVue.video: VueVideo {
+        message: root.vue.message;
+    }
+
+    // Un document Office : son affiche, à ses pixels, ou le pictogramme fin, que la fenêtre enfant du
+    // gestionnaire couvre dès qu'il est là, et la molette, qu'elle laisse passer.
+    if root.vue.genre == GenreVue.office: TouchArea {
+        if root.region.width > 0: Image {
+            x: root.place-region.x;
+            y: root.place-region.y;
+            width: root.place-region.largeur;
+            height: root.place-region.hauteur;
+            source: root.region;
+            image-fit: fill;
+        }
+        if root.region.width == 0: Image {
+            width: 96px;
+            height: 96px;
+            source: root.vue.image;
+            colorize: Balise.couleur(root.vue.famille);
+        }
+        scroll-event(evenement) => {
+            // Le coup à vide qui précède Ctrl+molette (R886).
+            if evenement.delta-x == 0 && evenement.delta-y == 0 {
+                return reject;
+            }
+            // Windows donne Maj+molette en hauteur ; un pavé tactile, l'axe lui-même.
+            if evenement.delta-y != 0 {
+                root.molette(evenement.delta-y / 60px, evenement.modifiers.shift, self.mouse-x, self.mouse-y);
+            } else {
+                root.molette(evenement.delta-x / 60px, true, self.mouse-x, self.mouse-y);
+            }
+            accept
+        }
+    }
+
+    if root.vue.genre == GenreVue.son: VueSon {
+        message: root.vue.message;
+        picto: root.vue.image;
+        famille: root.vue.famille;
+    }
+
+    // L'échantillon d'une police : un masque, à ses pixels, de la couleur du texte (R282).
+    if root.vue.genre == GenreVue.police: Image {
+        x: root.place-image.x;
+        y: root.place-image.y;
+        width: root.place-image.largeur;
+        height: root.place-image.hauteur;
+        source: root.vue.image;
+        colorize: Balise.texte;
+        image-fit: fill;
+    }
+
+    // Les illustrations (dessin F), posées par le Rust sur des pixels entiers. Le cadre de chaque
+    // case se dessine en dernier, comme celui de l'image.
+    if root.illustree: Rectangle {
+        for case in ApercuUi.cases: Rectangle {
+            x: case.place.x;
+            y: case.place.y;
+            width: case.place.largeur;
+            height: case.place.hauteur;
+            Rectangle {
+                border-radius: ApercuUi.cases-cadrees ? 3px : 0px;
+                clip: true;
+                Image {
+                    x: case.place-image.x;
+                    y: case.place-image.y;
+                    width: case.place-image.largeur;
+                    height: case.place-image.hauteur;
+                    source: case.image;
+                    image-fit: fill;
+                }
+            }
+            if case.a-picto: Icone {
+                width: 28px;
+                height: 28px;
+                source: case.picto;
+                colorize: Balise.couleur(case.famille);
+            }
+            if ApercuUi.cases-cadrees: Rectangle {
+                border-radius: 3px;
+                border-width: 1px;
+                border-color: Balise.trait-net;
+            }
+        }
+    }
+
+    // L'image, coupée au rayon 3, la région par-dessus, puis le liseré, dessiné en dernier
+    // (comme les vignettes de la liste) : dessous, l'image le couvrirait. Ses pixels tombent un
+    // à un sur ceux de l'écran à l'ajusté : sa place y est posée au pixel près.
+    if root.vue.a-image: Rectangle {
+        x: root.place-image.x;
+        y: root.place-image.y;
+        width: root.place-image.largeur;
+        height: root.place-image.hauteur;
+        border-radius: 3px;
+        clip: true;
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.animee ? root.trame : root.vue.image;
+            image-fit: fill;
+        }
+        if root.region.width > 0: Image {
+            x: root.place-region.x - root.place-image.x;
+            y: root.place-region.y - root.place-image.y;
+            width: root.place-region.largeur;
+            height: root.place-region.hauteur;
+            source: root.region;
+            image-fit: fill;
+        }
+    }
+    if root.vue.a-image: Rectangle {
+        x: root.place-image.x;
+        y: root.place-image.y;
+        width: root.place-image.largeur;
+        height: root.place-image.hauteur;
+        border-radius: 3px;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+    }
+
+    // Les gestes sur l'image : la molette zoome autour du pointeur (un cran vaut 60 px de
+    // défilement), le glisser déplace l'image zoomée, le double-clic la remet à l'ajusté.
+    if root.vue.a-image: TouchArea {
+        mouse-cursor: root.zoomee ? (self.pressed ? MouseCursor.grabbing : MouseCursor.grab) : MouseCursor.default;
+        scroll-event(evenement) => {
+            if evenement.delta-y == 0 {
+                return reject;
+            }
+            root.molette(evenement.delta-y / 60px, false, self.mouse-x, self.mouse-y);
+            accept
+        }
+        pointer-event(evenement) => {
+            if evenement.kind == PointerEventKind.down && evenement.button == PointerEventButton.left {
+                root.glisse-x = self.mouse-x;
+                root.glisse-y = self.mouse-y;
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.glisser(self.mouse-x - root.glisse-x, self.mouse-y - root.glisse-y);
+                root.glisse-x = self.mouse-x;
+                root.glisse-y = self.mouse-y;
+            }
+        }
+        double-clicked => {
+            root.remettre();
+        }
+    }
+
+    // Une animation trop lourde, dont seule la première image se montre, le dit dans une
+    // pastille comme celle du zoom, à 12 px du coin bas gauche, repliée dans la largeur du média.
+    if root.animee && root.vue.message != "": Rectangle {
+        x: 12px;
+        y: root.height - self.height - 12px;
+        width: min(phrase.preferred-width + 20px, root.width - 24px);
+        height: phrase.preferred-height + 8px;
+        background: Balise.boitier;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon-petit;
+        phrase := Text {
+            x: 10px;
+            y: 4px;
+            // Largeur donnée : repliée, la phrase se mesure à cette largeur.
+            width: parent.width - 20px;
+            text: root.vue.message;
+            font-size: Balise.t-petit;
+            color: Balise.texte;
+            wrap: word-wrap;
+        }
+    }
+
+    // La pastille du zoom (dessin B) : hors de l'ajusté, à 12 px du coin bas droit.
+    if root.zoomee: Rectangle {
+        x: root.width - self.width - 12px;
+        y: root.height - self.height - 12px;
+        width: pastille.preferred-width;
+        height: pastille.preferred-height;
+        background: Balise.boitier;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon-petit;
+        pastille := HorizontalLayout {
+            padding-top: 4px;
+            padding-bottom: 4px;
+            padding-left: 10px;
+            padding-right: 10px;
+            Text {
+                text: root.zoom;
+                font-size: Balise.t-petit;
+                color: Balise.texte;
+            }
+        }
+    }
+}

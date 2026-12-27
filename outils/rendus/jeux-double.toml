@@ -1,0 +1,29 @@
+# Deux panneaux : à gauche la page Jeux, éteinte, un jeu choisi ; à droite un dossier, l'actif.
+# Rendu par `just rendu jeux-double` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Jeux/Éclats/", "Jeux/Le phare/", "Jeux/Les cimes/", "Jeux/Marée haute/", "Jeux/Orbite/", "Jeux/Rue Néon/",
+  "Travaux/Site web/", "Travaux/notes.txt:2048",
+]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/maree.png", source = "medias/jaquettes/maree.png" },
+  { nom = "Jaquettes/neon.png", source = "medias/jaquettes/neon.png" },
+  { nom = "Jaquettes/orbite.png", source = "medias/jaquettes/orbite.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+]
+jeux_trouves = [
+  { nom = "Éclats", dossier = "Jeux/Éclats/", magasin = "epic" },
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png", sauvegardes = true },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png", a_mettre_a_jour = true },
+  { nom = "Marée haute", dossier = "Jeux/Marée haute/", jaquette = "Jaquettes/maree.png", magasin = "gog" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", jaquette = "Jaquettes/orbite.png" },
+  { nom = "Rue Néon", dossier = "Jeux/Rue Néon/", jaquette = "Jaquettes/neon.png" },
+]
+session = [{ double = true, rangees = [
+  { onglets = [{ page = "jeux" }], actif = 0 },
+  { onglets = ["Travaux"], actif = 0 },
+] }]
+gestes = [{ choisir = "Jeux/Le phare" }, { touche = "Tab" }]

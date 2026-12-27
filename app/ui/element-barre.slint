@@ -1,0 +1,153 @@
+// Ce que les sections de la barre latérale ont en commun : un élément et le titre d'une section.
+
+import { Balise } from "theme.slint";
+import { Bulle, Icone } from "icone.slint";
+import { Rect, Zones } from "zones.slint";
+
+// Un élément de la barre : un clic l'ouvre dans l'onglet, Ctrl+clic ou le clic du milieu dans
+// un nouvel onglet. Voile au survol et à l'appui, infobulle après un temps de survol.
+export component Element inherits Rectangle {
+    // Vide : la barre dépliée dit déjà tout.
+    in property <string> infobulle;
+    // La barre est repliée : l'infobulle est la sienne (`BulleDUnRang`), qui suit `survol`.
+    in property <bool> rail;
+    callback survol(bool);
+    // Il recevrait le dépôt en cours : fond d'appui, cadre de 2 px du focus (dessin E, R219) ;
+    // ses textes secondaires passent au texte principal (Lc 75 sur l'appui).
+    in property <bool> cible;
+    // L'actif le montre déjà (une page) : l'apparence d'un élément choisi.
+    in property <bool> ouvert;
+    // Il le devient, déjà posé ou à sa naissance, ou cesse de l'être.
+    callback ouvert-change(bool);
+    changed ouvert => {
+        root.ouvert-change(root.ouvert);
+    }
+    // Le haut et le bas de la barre qui défile, dans la fenêtre : défilé hors d'elle, l'élément
+    // n'annonce que ce qui se voit.
+    in property <length> bord-haut;
+    in property <length> bord-bas;
+    // Vrai : dans un nouvel onglet.
+    callback ouvrir(bool);
+    // Le clic droit, à ce point de la fenêtre.
+    callback menu(length, length);
+    callback zone-depot(Rect);
+
+    // Ctrl, tel qu'il était quand le bouton gauche s'est enfoncé.
+    private property <bool> ctrl;
+    private property <bool> survole: root.rail && souris.has-hover && !souris.pressed;
+    changed survole => {
+        root.survol(root.survole);
+    }
+    private property <Rect> zone: Zones.couper-hauteur({
+        x: root.absolute-position.x,
+        y: root.absolute-position.y,
+        largeur: root.width,
+        hauteur: root.height,
+    }, root.bord-haut, root.bord-bas);
+    init => {
+        root.zone-depot(root.zone);
+        if root.ouvert {
+            root.ouvert-change(true);
+        }
+    }
+    changed zone => {
+        root.zone-depot(root.zone);
+    }
+
+    // Enfoncé, ou visé par un dépôt : le voile le plus marqué.
+    out property <bool> appuye: souris.pressed || root.cible;
+
+    border-radius: Balise.rayon-petit;
+    border-width: root.cible ? 2px : root.ouvert ? 1px : 0px;
+    border-color: root.cible ? Balise.focus : Balise.selection-trait;
+    background: root.appuye ? Balise.appui : root.ouvert ? Balise.selection : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-action-default => {
+        root.ouvrir(false);
+    }
+
+    souris := TouchArea {
+        pointer-event(e) => {
+            if e.button == PointerEventButton.left && e.kind == PointerEventKind.down {
+                root.ctrl = e.modifiers.control;
+            }
+            // Un clic du milieu relâché hors de l'élément ne l'ouvre pas.
+            if e.button == PointerEventButton.middle && e.kind == PointerEventKind.up && self.has-hover {
+                root.ouvrir(true);
+            }
+            if e.button == PointerEventButton.right && e.kind == PointerEventKind.up && self.has-hover {
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        clicked => {
+            root.ouvrir(root.ctrl);
+        }
+    }
+
+    @children
+
+    if !root.rail && root.infobulle != "": Tooltip {
+        Bulle {
+            texte: root.infobulle;
+        }
+    }
+}
+
+// Un pictogramme et un nom (un favori, un hôte distant) : 30 px ; dans le rail, 36 px et le pictogramme seul, de 18 px.
+export component LigneAPicto inherits Element {
+    in property <image> picto;
+    in property <color> couleur;
+    in property <string> nom;
+    // De plus à gauche, sous la ligne dont elle dépend.
+    in property <length> retrait;
+    in property <color> couleur-du-nom: Balise.texte;
+    private property <color> teinte: root.appuye ? Balise.vive(root.couleur) : root.couleur;
+
+    height: root.rail ? 36px : 30px;
+    accessible-label: root.nom;
+
+    if root.rail: Icone {
+        width: 18px;
+        height: 18px;
+        source: root.picto;
+        colorize: root.teinte;
+    }
+    if !root.rail: HorizontalLayout {
+        padding-left: 8px + root.retrait;
+        padding-right: 8px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.picto;
+                colorize: root.teinte;
+            }
+        }
+        Text {
+            text: root.nom;
+            color: root.couleur-du-nom;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+// Le titre d'une section : 12 px, secondaire.
+export component TitreSection inherits Rectangle {
+    in property <string> titre;
+
+    height: 30px;
+
+    Text {
+        x: 8px;
+        y: 10px;
+        height: 16px;
+        text: root.titre;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+    }
+}

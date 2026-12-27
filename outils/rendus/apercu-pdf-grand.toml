@@ -1,0 +1,15 @@
+# Un PDF dans la vue en grand (R286), resté où le panneau en était : la fin de la deuxième page, en
+# paysage, et la troisième. Rendu par `just rendu apercu-pdf-grand` (format :
+# app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "rapport.pdf", source = "medias/rapport.pdf" },
+]
+gestes = [
+  { choisir = "rapport.pdf" },
+  { molette = [1600, 400, -900] },
+  { touche = "Espace" },
+]

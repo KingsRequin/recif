@@ -1,0 +1,26 @@
+# Un glissé de fichiers survole la ligne du dossier « Photos » (dessin E), à 1920 px : elle prend
+# le fond d'une ligne choisie (`selection`) et le cadre de 2 px du focus (R219). Le glissé ne se
+# dépose pas ; l'image de Windows et sa description (« Copier dans Photos ») ne se rendent pas.
+# Rendu par `just rendu depot` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "Photos/plage.jpg:2516582",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { cible_depot = [600.0, 197.0] },
+  { attendre = 300 },
+]

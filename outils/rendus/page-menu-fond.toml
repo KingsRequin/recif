@@ -1,0 +1,16 @@
+# Le menu du fond d'une page créée : la modifier et la supprimer s'y ajoutent. Le clavier est sur la dernière ligne.
+# Rendu par `just rendu page-menu-fond` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/", "Musique/", "Vacances/", "budget.xlsx:24576", "notes.txt:2048"]
+pages_creees = [
+  { nom = "Photos à trier", picto = "camera", couleur = "ciel", elements = ["Captures/", "Vacances/"] },
+]
+gestes = [
+  { clic = [100.0, 361.0] },
+  { attendre = 300 },
+  { clic = [600.0, 300.0], bouton = "droit" },
+  { touche = "Haut" },
+  { attendre = 300 },
+]

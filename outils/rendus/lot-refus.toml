@@ -1,0 +1,18 @@
+# Deux noms refusés : l'un pris par un élément hors du lot, l'autre en double. « Voir » (Entrée) en montre un.
+# Rendu par `just rendu lot-refus` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["anse.jpg:1000", "cap.jpg:1000", "cap 2.jpg:1000", "digue.jpg:1000", "digue 2.jpg:1000", "phare.jpg:1000"]
+gestes = [
+  { choisir = "anse.jpg" },
+  { ajouter = "cap 2.jpg" },
+  { ajouter = "digue.jpg" },
+  { ajouter = "digue 2.jpg" },
+  { ajouter = "phare.jpg" },
+  { touche = "F2" },
+  { touche = "Tab", repetitions = 1 },
+  { saisie = "2" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

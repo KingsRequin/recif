@@ -1,0 +1,27 @@
+# Deux fichiers coupés (Ctrl+X), l'un choisi (dessin E) : picto éteint, nom en texte-2 sauf
+# sur la ligne choisie. Rendu par `just rendu coupe` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { choisir = "carte postale.jpg" },
+  { ajouter = "compte rendu.docx" },
+  { touche = "x", ctrl = true },
+  { choisir = "carte postale.jpg" },
+  { attendre = 300 },
+]

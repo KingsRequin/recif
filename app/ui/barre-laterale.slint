@@ -1,0 +1,453 @@
+// La barre latérale, sous la bande de titre : les favoris des réglages, les pages (`section-pages.slint`), les
+// lieux (`section-lieux.slint`), les disques et leur jauge, puis le téléphone et les serveurs
+// (`section-ailleurs.slint`) ; dessous, une version prête (`mise-a-jour.slint`) ; au pied, qui ne défile pas, la page de réglages. Repliée, un rail d'icônes (`rail.slint`), aux mêmes éléments.
+
+import { Balise, Famille } from "theme.slint";
+import { ApercuUi, PlaceVue } from "apercu-vue.slint";
+import { Element, LigneAPicto, TitreSection } from "element-barre.slint";
+import { BoutonIcone, BulleAuDessus, BulleDUnRang } from "icone.slint";
+import { Jauge } from "jauge.slint";
+import { LigneDeMiseAJour, MiseAJourUi } from "mise-a-jour.slint";
+import { Pictos } from "pictos.slint";
+import { LettreDuRail, TraitDuRail } from "rail.slint";
+import { LigneHote, SectionAilleurs } from "section-ailleurs.slint";
+import { SectionFavoris } from "section-favoris.slint";
+import { SectionLieux } from "section-lieux.slint";
+import { LigneNouvellePage, LignePage, SectionPages } from "section-pages.slint";
+import { ReglagesUi } from "reglages.slint";
+import { Raccourcis } from "raccourcis.slint";
+import { Rect } from "zones.slint";
+
+// Un favori, tel que le Rust le prépare.
+export struct FavoriVue {
+    nom: string,
+    // Son chemin développé (`%USERPROFILE%` remplacé) : son infobulle.
+    chemin: string,
+    // Le nom Lucide de son pictogramme, connu de `PictosFavoris`.
+    picto: string,
+    famille: Famille,
+    // Faux : pictogramme neutre (Bureau, Téléchargements).
+    colore: bool,
+    // La couleur de la page qui porte son nom, avant celle de sa famille (`Balise.de-page`) ; vide sinon.
+    couleur-de-page: string,
+}
+
+// Un disque, tel que le Rust le prépare.
+export struct DisqueVue {
+    // « E: »
+    lettre: string,
+    nom: string,
+    // « 313 Go libres » ; vide si l'espace n'est pas connu.
+    libre: string,
+    infobulle: string,
+    // La part remplie de la jauge, de 0 à 1.
+    rempli: float,
+    famille: Famille,
+    // Rempli à 90 % : la jauge passe au rouge.
+    danger: bool,
+    // Faux : le disque n'a pas répondu ; sa jauge s'éteint, son nom passe au secondaire.
+    joignable: bool,
+}
+
+// Les pictogrammes d'un favori : ceux des familles, et deux de plus. Mêmes noms que
+// `recif_core::famille::pictos_des_favoris` (vérifié par un test de barre_laterale.rs).
+export global PictosFavoris {
+    public pure function de(nom: string) -> image {
+        return nom == "monitor" ? @image-url("../icones/lucide/monitor.svg")
+             : nom == "download" ? @image-url("../icones/lucide/download.svg")
+             : Pictos.de(nom);
+    }
+}
+
+// Un favori : son pictogramme à la couleur de sa famille.
+component LigneFavori inherits LigneAPicto {
+    in property <FavoriVue> favori;
+
+    picto: PictosFavoris.de(root.favori.picto);
+    couleur: root.favori.couleur-de-page != "" ? Balise.de-page(root.favori.couleur-de-page)
+        : root.favori.colore ? Balise.couleur(root.favori.famille) : Balise.icone;
+    nom: root.favori.nom;
+    infobulle: root.favori.chemin;
+}
+
+// Un disque : 40 px, sa lettre en gras, son nom et son espace libre, puis sa jauge de 3 px. La
+// rangée (20 px) et la jauge (dans 4 px, à 3 px dessous) se centrent ensemble, comme la grille
+// de la maquette : rangée à 6,5 px du haut, textes en haut de leur rangée. Dans le rail, 36 px : la
+// lettre au-dessus d'une jauge de 24 px.
+component LigneDisque inherits Element {
+    in property <DisqueVue> disque;
+
+    height: root.rail ? 36px : 40px;
+    infobulle: root.disque.infobulle;
+    accessible-label: root.disque.infobulle;
+
+    if root.rail: LettreDuRail {
+        text: root.disque.lettre;
+    }
+    if !root.rail: HorizontalLayout {
+        x: 8px;
+        y: 6px;
+        width: parent.width - 16px;
+        height: 20px;
+        spacing: 8px;
+        Text {
+            text: root.disque.lettre;
+            font-weight: 700;
+            color: Balise.texte;
+            vertical-alignment: top;
+            horizontal-stretch: 0;
+        }
+        Text {
+            text: root.disque.nom;
+            color: root.disque.joignable || root.cible ? Balise.texte : Balise.texte-2;
+            vertical-alignment: top;
+            overflow: elide;
+            min-width: 0px;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.disque.libre;
+            font-size: Balise.t-petit;
+            color: root.cible ? Balise.texte : Balise.texte-2;
+            vertical-alignment: top;
+            horizontal-stretch: 0;
+        }
+    }
+
+    // Un voyant en barre : allumé de la couleur du rôle, rouge à 90 %, éteint sans réponse.
+    Jauge {
+        x: (parent.width - self.width) / 2;
+        y: root.rail ? 27px : 30px;
+        width: root.rail ? 24px : parent.width - 16px;
+        height: 3px;
+        part: root.disque.rempli;
+        allumee: root.disque.joignable;
+        couleur: root.disque.danger ? Balise.c-rouge : Balise.couleur(root.disque.famille);
+    }
+}
+
+export component BarreLaterale inherits Rectangle {
+    in property <[FavoriVue]> favoris;
+    in property <[DisqueVue]> disques;
+    // Le favori, la page et le disque qui recevraient le dépôt en cours (-1 : aucun).
+    in property <int> favori-cible: -1;
+    in property <int> page-cible: -1;
+    in property <int> disque-cible: -1;
+    // Repliée : les pictogrammes seuls, l'infobulle à droite.
+    in property <bool> rail;
+    // La place à droite de la barre, pour cette infobulle.
+    in property <length> place-a-droite;
+    // Elle passe sur l'aperçu, en bas : la vidéo, dans sa propre fenêtre, la couvrirait. Celle de la version prête, au ras de la
+    // ligne des réglages, y passe toujours.
+    out property <bool> bulle-sur-l-apercu: ApercuUi.place == PlaceVue.bas && ((bulle.visible && bulle.y + bulle.height > root.height - Balise.gap - ApercuUi.taille) || (root.version-dans-le-pied && root.bulle-du-pied));
+    private property <bool> bulle-du-pied;
+    // Pas de place pour sa ligne : un pictogramme à droite des réglages.
+    private property <bool> version-dans-le-pied: MiseAJourUi.montree && !root.version-a-sa-place && !root.rail;
+    // Le rang de l'élément, et vrai pour un nouvel onglet.
+    callback ouvrir-favori(int, bool);
+    callback ouvrir-page(int, bool);
+    callback ouvrir-lieu(int, bool);
+    callback ouvrir-disque(int, bool);
+    callback ouvrir-hote(int, bool);
+    // La zone de dépôt du favori ou du disque `i`.
+    callback zone-favori(int, Rect);
+    callback zone-disque(int, Rect);
+
+    // L'élément du rail sous le pointeur, les favoris, les pages, « Nouvelle page », les lieux, les disques, les
+    // hôtes distants, les réglages puis la version prête (-1 : aucun), et le milieu de sa hauteur dans le contenu.
+    private property <int> survole: -1;
+    private property <int> avant-les-lieux: root.favoris.length + SectionPages.pages.length + 1;
+    private property <int> avant-les-disques: root.avant-les-lieux + SectionLieux.lieux.length;
+    private property <int> avant-les-hotes: root.avant-les-disques + root.disques.length;
+    private property <int> aux-reglages: root.avant-les-hotes + SectionAilleurs.hotes.length;
+    private property <int> a-la-version: root.aux-reglages + 1;
+    // Une version prête se montre dans la place vide sous les lieux : elle n'en pousse aucun. Sans cette place, elle tient dans
+    // la ligne des réglages.
+    private property <length> h-version: root.rail ? 42px : 98px; // Dépliée : la ligne avec sa raison (90 px), et sa marge.
+    private property <bool> version-a-sa-place: contenu.preferred-height + root.h-version <= corps.height;
+    private property <length> milieu;
+    function survoler(rang: int, oui: bool, milieu: length) {
+        if oui {
+            root.survole = rang;
+            root.milieu = milieu;
+        } else if root.survole == rang {
+            root.survole = -1;
+        }
+    }
+
+    // L'élément ouvert vient dans la vue quand il le devient, pas chaque fois que sa section se refait : l'utilisateur a pu défiler
+    // depuis.
+    private property <int> amene: -1;
+    function suivre(rang: int, ouvert: bool, haut: length, hauteur: length) {
+        if !ouvert {
+            if root.amene == rang {
+                root.amene = -1;
+            }
+        } else if root.amene != rang {
+            root.amene = rang;
+            corps.content-y = min(max(corps.content-y, -haut), corps.height - haut - hauteur);
+        }
+    }
+
+    // Le corps défile quand tout ne tient pas ; sa barre de défilement est cachée, comme sur la
+    // maquette (`scrollbar-width: none`).
+    corps := Flickable {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height - pied.height;
+        content-width: self.width;
+        content-height: contenu.preferred-height;
+
+        contenu := VerticalLayout {
+            alignment: start;
+            padding-left: root.rail ? 6px : 8px;
+            padding-right: 6px;
+            padding-top: root.rail ? 6px : 0px;
+            padding-bottom: 6px;
+
+            if !root.rail: TitreSection {
+                titre: "Favoris";
+            }
+            for favori[i] in root.favoris: LigneFavori {
+                favori: favori;
+                cible: i == root.favori-cible;
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(i, oui, self.y + self.height / 2);
+                }
+                bord-haut: corps.absolute-position.y;
+                bord-bas: corps.absolute-position.y + corps.height;
+                ouvrir(nouvel) => {
+                    root.ouvrir-favori(i, nouvel);
+                }
+                menu(x, y) => {
+                    SectionFavoris.menu(i, x, y);
+                }
+                zone-depot(r) => {
+                    root.zone-favori(i, r);
+                }
+            }
+            Rectangle {
+                height: 6px;
+            }
+
+            if root.rail: TraitDuRail { }
+            if !root.rail: TitreSection {
+                titre: "Pages";
+            }
+            for page[i] in SectionPages.pages: LignePage {
+                page: page;
+                cible: i == root.page-cible;
+                ouvert: i == SectionPages.ouverte;
+                ouvert-change(oui) => {
+                    root.suivre(root.favoris.length + i, oui, self.y, self.height);
+                }
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(root.favoris.length + i, oui, self.y + self.height / 2);
+                }
+                bord-haut: corps.absolute-position.y;
+                bord-bas: corps.absolute-position.y + corps.height;
+                ouvrir(nouvel) => {
+                    root.ouvrir-page(i, nouvel);
+                }
+                menu(x, y) => {
+                    SectionPages.menu(i, x, y);
+                }
+                zone-depot(r) => {
+                    SectionPages.zone-depot(i, r);
+                }
+            }
+            LigneNouvellePage {
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(root.avant-les-lieux - 1, oui, self.y + self.height / 2);
+                }
+                ouvrir => {
+                    SectionPages.nouvelle();
+                }
+            }
+            Rectangle {
+                height: 6px;
+            }
+
+            if root.rail: TraitDuRail { }
+            if !root.rail: TitreSection {
+                titre: "Lieux";
+            }
+            for lieu[i] in SectionLieux.lieux: LignePage {
+                page: lieu;
+                ouvert: i == SectionLieux.ouvert;
+                ouvert-change(oui) => {
+                    root.suivre(root.avant-les-lieux + i, oui, self.y, self.height);
+                }
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(root.avant-les-lieux + i, oui, self.y + self.height / 2);
+                }
+                bord-haut: corps.absolute-position.y;
+                bord-bas: corps.absolute-position.y + corps.height;
+                ouvrir(nouvel) => {
+                    root.ouvrir-lieu(i, nouvel);
+                }
+                zone-depot(r) => {
+                    SectionLieux.zone-depot(i, r);
+                }
+            }
+            Rectangle {
+                height: 6px;
+            }
+
+            if root.rail: TraitDuRail { }
+            if !root.rail: TitreSection {
+                titre: "Disques";
+            }
+            for disque[i] in root.disques: LigneDisque {
+                disque: disque;
+                cible: i == root.disque-cible;
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(root.avant-les-disques + i, oui, self.y + self.height / 2);
+                }
+                bord-haut: corps.absolute-position.y;
+                bord-bas: corps.absolute-position.y + corps.height;
+                ouvrir(nouvel) => {
+                    root.ouvrir-disque(i, nouvel);
+                }
+                zone-depot(r) => {
+                    root.zone-disque(i, r);
+                }
+            }
+            Rectangle {
+                height: 6px;
+            }
+
+            if SectionAilleurs.hotes.length > 0 && root.rail: TraitDuRail { }
+            if SectionAilleurs.hotes.length > 0 && !root.rail: TitreSection {
+                titre: "Ailleurs";
+            }
+            for hote[i] in SectionAilleurs.hotes: LigneHote {
+                hote: hote;
+                ouvert: SectionAilleurs.est-ouvert(i, root.rail);
+                ouvert-change(oui) => {
+                    root.suivre(root.avant-les-hotes + i, oui, self.y, self.height);
+                }
+                rail: root.rail;
+                survol(oui) => {
+                    root.survoler(root.avant-les-hotes + i, oui, self.y + self.height / 2);
+                }
+                bord-haut: corps.absolute-position.y;
+                bord-bas: corps.absolute-position.y + corps.height;
+                ouvrir(nouvel) => {
+                    root.ouvrir-hote(i, nouvel);
+                }
+                menu(x, y) => {
+                    SectionAilleurs.menu(i, x, y);
+                }
+            }
+            if SectionAilleurs.hotes.length > 0: Rectangle {
+                height: 6px;
+            }
+        }
+    }
+
+    if MiseAJourUi.montree && root.version-a-sa-place && !root.rail: LigneDeMiseAJour {
+        x: 8px;
+        y: pied.y - self.height - 6px;
+        width: root.width - self.x - 6px;
+    }
+    if MiseAJourUi.montree && root.version-a-sa-place && root.rail: en-rail := LigneAPicto {
+        x: 6px;
+        y: pied.y - self.height - 6px;
+        width: root.width - self.x - 6px;
+        picto: @image-url("../icones/lucide/rotate-cw.svg");
+        // Retenu, il reste à lire : son infobulle, et un clic, disent pourquoi.
+        couleur: MiseAJourUi.refus == "" ? Balise.texte : Balise.icone;
+        nom: MiseAJourUi.infobulle;
+        rail: true;
+        survol(oui) => {
+            root.survoler(root.a-la-version, oui, en-rail.y - corps.content-y + self.height / 2);
+            MiseAJourUi.regarder();
+        }
+        ouvrir => {
+            MiseAJourUi.redemarrer();
+        }
+    }
+
+    pied := Rectangle {
+        x: 0;
+        y: parent.height - self.height;
+        width: parent.width;
+        height: Balise.h-pied + Balise.gap;
+        LigneAPicto {
+            x: root.rail ? 6px : 8px;
+            y: root.rail ? 0px : 5px;
+            width: parent.width - self.x - 6px;
+            picto: @image-url("../icones/lucide/settings.svg");
+            couleur: Balise.icone;
+            nom: "Réglages";
+            infobulle: Raccourcis.avec("Réglages", Raccourcis.reglages);
+            rail: root.rail;
+            survol(oui) => {
+                root.survoler(root.aux-reglages, oui, pied.y - corps.content-y + self.y + self.height / 2);
+            }
+            ouvrir => {
+                ReglagesUi.ouvrir();
+            }
+        }
+        if root.version-dans-le-pied: BoutonIcone {
+            x: parent.width - self.width - 7px;
+            y: 6px;
+            width: 28px;
+            height: 28px;
+            icone: @image-url("../icones/lucide/rotate-cw.svg");
+            // Retenu, il se presse encore : il dit pourquoi.
+            libelle: MiseAJourUi.infobulle;
+            changed survole => {
+                MiseAJourUi.regarder();
+            }
+            clic => {
+                MiseAJourUi.redemarrer();
+            }
+            BulleAuDessus {
+                texte: MiseAJourUi.infobulle;
+                survol: parent.survole;
+                vue(oui) => {
+                    root.bulle-du-pied = oui;
+                }
+            }
+        }
+        // Un point sur l'engrenage : « À propos » a le bouton.
+        if MiseAJourUi.montree && !root.version-a-sa-place && root.rail: Rectangle {
+            x: 32px;
+            y: 6px;
+            width: 9px;
+            height: 9px;
+            border-radius: 4.5px;
+            background: Balise.voyant;
+        }
+    }
+
+    // Hors du corps, qui la couperait. Un favori y dit son nom, une page aussi son nombre d'éléments, un disque
+    // son espace libre.
+    bulle := BulleDUnRang {
+        private property <int> page: root.survole - root.favoris.length;
+        private property <int> lieu: root.survole - root.avant-les-lieux;
+        private property <int> disque: root.survole - root.avant-les-disques;
+        private property <int> hote: root.survole - root.avant-les-hotes;
+
+        x: root.width;
+        y: max(0px, min(root.height - self.height, corps.content-y + root.milieu - self.height / 2));
+        largeur-max: root.place-a-droite;
+        rang: root.survole;
+        texte: self.page < 0 ? root.favoris[root.survole].nom
+            : self.lieu == -1 ? "Créer une page"
+            : self.lieu < 0 ? SectionPages.pages[self.page].infobulle
+            : self.disque < 0 ? SectionLieux.lieux[self.lieu].infobulle
+            : self.hote < 0 ? root.disques[self.disque].infobulle
+            : root.survole == root.aux-reglages ? Raccourcis.avec("Réglages", Raccourcis.reglages) + (MiseAJourUi.montree && !root.version-a-sa-place ? " · " + MiseAJourUi.phrase : "")
+            : root.survole == root.a-la-version ? MiseAJourUi.infobulle
+            : SectionAilleurs.hotes[self.hote].nom + (SectionAilleurs.hotes[self.hote].infobulle == "" ? "" : " · " + SectionAilleurs.hotes[self.hote].infobulle);
+    }
+}

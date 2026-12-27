@@ -1,0 +1,209 @@
+// L'avis d'une copie où il manque quelque chose : sa propre ligne au-dessus de la barre du bas, qu'il ne couvre jamais (R2400).
+// Il y reste, dans chaque fenêtre, jusqu'à sa croix.
+
+import { Balise } from "theme.slint";
+import { Citation, Mesure, TexteCite } from "citation.slint";
+import { BoutonIcone } from "icone.slint";
+import { PetitBouton } from "petit-bouton.slint";
+
+export struct AvisGardeUi {
+    // Le sien, à dire en le fermant : un autre a pu prendre sa place entre-temps. Zéro : aucun avis.
+    rang: int,
+    avis: Citation,
+    // Son second bouton (« Détails », « Montrer la copie ») ; vide, aucun.
+    second: string,
+    // Ce que le premier propose (« Supprimer les 3 originaux… », « Renvoyer ») ; vide, aucun.
+    geste: string,
+}
+
+export component LigneDAvisGarde inherits Rectangle {
+    in property <AvisGardeUi> garde;
+    callback fermer(int);
+    callback details();
+    callback agir(int);
+    // Le clavier retourne à la liste.
+    callback rendre-le-clavier();
+    out property <bool> a-le-clavier: clavier.has-focus;
+
+    // Le bouton où est le clavier : le premier, le second, la croix.
+    private property <int> bouton;
+
+    // Maj+Tab, depuis la liste.
+    public function prendre-le-clavier() {
+        root.bouton = root.garde.geste != "" ? 0 : root.garde.second != "" ? 1 : 2;
+        clavier.focus();
+    }
+
+    // Vers la croix (`pas` = 1) ou vers le début ; au-delà, la liste.
+    function passer(pas: int) {
+        root.bouton += pas;
+        if root.bouton == 1 && root.garde.second == "" {
+            root.bouton += pas;
+        }
+        if root.bouton < 0 || root.bouton > 2 || (root.bouton == 0 && root.garde.geste == "") {
+            root.rendre-le-clavier();
+        }
+    }
+
+    // Un autre avis a pris sa place : Entrée ne presse pas un bouton qu'on n'a pas lu.
+    private property <int> rang: root.garde.rang;
+    changed rang => {
+        if clavier.has-focus {
+            root.rendre-le-clavier();
+        }
+    }
+
+    // Celui où est le clavier s'en va, et l'avis reste.
+    private property <string> geste: root.garde.geste;
+    changed geste => {
+        if clavier.has-focus && root.bouton == 0 && root.geste == "" {
+            root.rendre-le-clavier();
+        }
+    }
+
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.modifiers.control || e.modifiers.alt {
+                return reject;
+            }
+            if e.text == Key.Backtab || e.text == Key.LeftArrow || (e.text == Key.Tab && e.modifiers.shift) {
+                root.passer(-1);
+                return accept;
+            }
+            if e.text == Key.Tab || e.text == Key.RightArrow {
+                root.passer(1);
+                return accept;
+            }
+            if e.text == Key.Escape {
+                root.rendre-le-clavier();
+                return accept;
+            }
+            if e.text == Key.Return || e.text == Key.Space {
+                if !e.repeat {
+                    if root.bouton == 0 {
+                        root.agir(root.garde.rang);
+                    } else if root.bouton == 1 {
+                        root.details();
+                    } else {
+                        root.fermer(root.garde.rang);
+                    }
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    private property <length> l-boutons: 28px + (root.garde.second != "" ? m-details.preferred-width + 16px + 4px : 0px)
+        + (root.garde.geste != "" ? m-geste.preferred-width + 16px + 4px : 0px);
+    // Une marge de 12 px à gauche, comme les actions ; 6 px à droite, comme les options.
+    private property <length> a-cote: max(root.width - 12px - 12px - root.l-boutons - 6px, 1px);
+    private property <bool> sur-une-ligne: m-entier.preferred-width <= root.a-cote;
+    // Trop à l'étroit à côté de ses boutons, il passe au-dessus d'eux.
+    private property <bool> au-dessus: !root.sur-une-ligne && m-serre.preferred-height > 5 * 16px + 8px;
+    private property <length> place: root.au-dessus ? root.width - 24px : root.a-cote;
+    // Plus long, il passe en petit sur deux lignes, et jusqu'à cinq : au-delà seulement, les noms qu'il cite s'abrègent.
+    private property <int> lignes: root.sur-une-ligne ? 1 : clamp(ceil((m-petit.preferred-height - 8px) / 16px), 2, 5);
+
+    height: root.garde.rang == 0 ? 0px : root.sur-une-ligne ? 37px : 9px + root.lignes * 16px + (root.au-dessus ? 34px : 0px);
+    visible: root.garde.rang != 0;
+    background: Balise.boitier;
+    clip: root.garde.rang == 0;
+
+    m-details := Mesure {
+        text: root.garde.second;
+    }
+    m-geste := Mesure {
+        text: root.garde.geste;
+    }
+    m-entier := Mesure {
+        text: root.garde.avis.texte;
+    }
+    m-ligne := Mesure {
+        text: "Ag";
+        petit: true;
+    }
+    m-serre := Mesure {
+        text: root.garde.avis.texte;
+        petit: true;
+        width: root.a-cote;
+        wrap: word-wrap;
+        line-height-factor: 16px / m-ligne.preferred-height;
+    }
+    m-petit := Mesure {
+        text: root.garde.avis.texte;
+        petit: true;
+        width: root.place;
+        wrap: word-wrap;
+        line-height-factor: 16px / m-ligne.preferred-height;
+    }
+
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    if root.garde.rang != 0: TexteCite {
+        x: 12px;
+        y: root.au-dessus ? 5px : 1px + (root.height - 1px - self.height) / 2;
+        width: root.place;
+        height: root.lignes * 16px;
+        abreges: root.garde.avis.abreges;
+        lignes: root.lignes;
+        petit: !root.sur-une-ligne;
+        principal: true;
+        place-a-droite: root.width - 12px;
+    }
+    if root.garde.rang != 0: HorizontalLayout {
+        x: root.width - 6px - root.l-boutons;
+        y: root.au-dessus ? root.height - self.height - 5px : 1px + (root.height - 1px - self.height) / 2;
+        width: root.l-boutons;
+        height: 28px;
+        spacing: 4px;
+        if root.garde.geste != "": Rectangle {
+            // Celui qu'on voyait en pressant.
+            private property <int> vise;
+            width: b-geste.width;
+            b-geste := PetitBouton {
+                texte: root.garde.geste;
+                infobulle: "Au clavier : Maj+Tab depuis la liste";
+                anneau: clavier.has-focus && root.bouton == 0;
+                appui => {
+                    vise = root.garde.rang;
+                }
+                clic => {
+                    root.agir(vise);
+                }
+            }
+        }
+        if root.garde.second != "": PetitBouton {
+            texte: root.garde.second;
+            infobulle: "Au clavier : Maj+Tab depuis la liste";
+            anneau: clavier.has-focus && root.bouton == 1;
+            clic => {
+                root.details();
+            }
+        }
+        BoutonIcone {
+            // Celui qu'on voyait en pressant.
+            private property <int> vise;
+            width: 28px;
+            height: 28px;
+            icone: @image-url("../icones/lucide/x.svg");
+            libelle: "Fermer cet avis";
+            appui => {
+                self.vise = root.garde.rang;
+            }
+            clic => {
+                root.fermer(self.vise);
+            }
+            if clavier.has-focus && root.bouton == 2: Rectangle {
+                border-radius: Balise.rayon;
+                border-width: 2px;
+                border-color: Balise.focus;
+            }
+        }
+    }
+}

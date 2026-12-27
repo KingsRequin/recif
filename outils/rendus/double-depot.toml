@@ -1,0 +1,30 @@
+# Un glissé de fichiers survole la ligne du dossier « Musique » du panneau inactif : elle prend le
+# fond d'une ligne choisie et le cadre du focus, comme dans l'actif, et le panneau reste éteint
+# (R610).
+# Rendu par `just rendu double-depot` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { choisir = "notes.txt" },
+  { touche = "F10" },
+  { cible_depot = [1000.0, 167.0] },
+  { attendre = 300 },
+]

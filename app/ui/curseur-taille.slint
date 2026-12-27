@@ -1,0 +1,95 @@
+// La taille des miniatures, à droite de leur en-tête (maquette : `.ep-mini`) : un curseur entre une
+// petite image et une grande.
+
+import { Balise } from "theme.slint";
+import { Bulle, Icone } from "icone.slint";
+
+component Repere inherits Icone {
+    width: 14px;
+    height: 14px;
+}
+
+export component CurseurTaille inherits Rectangle {
+    // La largeur d'une miniature, et ses bornes, en pixels.
+    in property <int> taille;
+    in property <int> mini;
+    in property <int> maxi;
+    // Le bouton a été mené à cette taille.
+    callback regler(int);
+
+    private property <length> bouton: 12px;
+    private property <float> part: (root.taille - root.mini) / max(1, root.maxi - root.mini);
+
+    width: 164px;
+    height: 24px;
+
+    Repere {
+        x: 0;
+        source: @image-url("../icones/lucide/image.svg");
+    }
+    piste := TouchArea {
+        x: 22px;
+        width: 120px;
+        accessible-role: slider;
+        accessible-label: "Taille des miniatures";
+        accessible-value: root.taille;
+        accessible-value-minimum: root.mini;
+        accessible-value-maximum: root.maxi;
+        accessible-value-step: 12;
+        accessible-action-increment => {
+            root.regler(root.taille + 12);
+        }
+        accessible-action-decrement => {
+            root.regler(root.taille - 12);
+        }
+
+        function mener() {
+            let part = clamp((self.mouse-x - root.bouton / 2) / (self.width - root.bouton), 0, 1);
+            let taille = round(root.mini + part * (root.maxi - root.mini));
+            if taille != root.taille {
+                root.regler(taille);
+            }
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                self.mener();
+            }
+        }
+        moved => {
+            // Slint le dit pour tout bouton tenu ; `pressed`, pour le gauche seul.
+            if self.pressed {
+                self.mener();
+            }
+        }
+
+        Rectangle {
+            height: 3px;
+            border-radius: 1.5px;
+            background: Balise.piste-lecture;
+        }
+        Rectangle {
+            x: 0;
+            width: poignee.x + root.bouton / 2;
+            height: 3px;
+            border-radius: 1.5px;
+            background: Balise.voyant;
+        }
+        poignee := Rectangle {
+            x: root.part * (parent.width - self.width);
+            width: root.bouton;
+            height: root.bouton;
+            border-radius: root.bouton / 2;
+            background: Balise.voyant;
+        }
+    }
+    Repere {
+        x: 150px;
+        source: @image-url("../icones/lucide/image-plus.svg");
+    }
+
+    Tooltip {
+        Bulle {
+            texte: "Taille des miniatures (Ctrl+molette)";
+        }
+    }
+}

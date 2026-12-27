@@ -1,0 +1,43 @@
+// Le rectangle de sélection tiré à la souris (R831 à R835) : ce que la liste dit de son geste, et son
+// tracé. Le Rust en fait le choix (`app/src/liaison/rectangle.rs`).
+
+import { Balise } from "theme.slint";
+import { Rect } from "zones.slint";
+
+export enum EtapeUi {
+    // Un appui là où un rectangle peut partir : le panneau devient l'actif, le nom en cours se valide.
+    appui,
+    // Le pointeur a dépassé le seuil : (x, y) est là où l'appui a eu lieu, dans la liste telle qu'elle
+    // est défilée ; avec les touches de l'appui.
+    depart,
+    // Le pointeur est à (x, y).
+    suite,
+    // La molette a tourné de y.
+    molette,
+    // Le bouton est relâché, ou la souris perdue.
+    fin,
+    // Le fond a été cliqué sans rien tirer, avec les touches de l'appui.
+    clic,
+}
+
+// Les places sont en pixels logiques de la fenêtre.
+export struct TirageUi {
+    etape: EtapeUi,
+    x: length,
+    y: length,
+    ctrl: bool,
+    maj: bool,
+}
+
+// Au-dessus des éléments, dans leur repère : la vue le coupe à ses bords.
+export component Trace inherits Rectangle {
+    in property <Rect> place;
+
+    x: root.place.x;
+    y: root.place.y;
+    width: root.place.largeur;
+    height: root.place.hauteur;
+    background: Balise.survol;
+    border-width: 1px;
+    border-color: Balise.selection-trait;
+}

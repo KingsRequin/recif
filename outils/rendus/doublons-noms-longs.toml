@@ -1,0 +1,25 @@
+# Des noms trop longs gardent leur fin, et l'infobulle dit le chemin entier.
+# Rendu par `just rendu doublons-noms-longs` (format : app/src/rendu/scenario.rs).
+largeur = 900
+hauteur = 860
+corbeille = [{ origine = "C:/Travaux/ancien.txt", octets = 1536, minutes = 9000 }]
+fichiers = [
+  "Photos/",
+  "Photos/Compte rendu de la réunion du syndicat de copropriété avec les remarques de chacun et les devis des trois artisans - version 1.pdf:845120",
+  "Photos/Compte rendu de la réunion du syndicat de copropriété avec les remarques de chacun et les devis des trois artisans - version 2.pdf:845120@120",
+  "Photos/Papiers de la maison/Travaux de l'été/Toiture et gouttières/À signer/Compte rendu de la réunion du syndicat de copropriété avec les remarques de chacun et les devis des trois artisans - version 3.pdf:845120@240",
+  "Photos/billets.pdf:24576",
+  "Photos/billets (1).pdf:24576@300",
+]
+gestes = [
+  { clic = [560.0, 168.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { touche = "Tab", maj = true },
+  { touche = "Tab", maj = true },
+  { touche = "Entree" },
+  { survol = [450.0, 330.0] },
+  { attendre = 800 },
+]

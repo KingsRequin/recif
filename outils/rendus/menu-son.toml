@@ -1,0 +1,16 @@
+# Le clic droit sur un son, l'appli de soundboard installée : « Ajouter à la soundboard » (R2830).
+# Rendu par `just rendu menu-son` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+soundboard = true
+fichiers = [
+  "Voix/",
+  "enregistrement entier.wav:125829120",
+  "notes.txt:2048",
+  "rire & cri.MP3:345120",
+]
+gestes = [
+  { clic = [200.0, 228.0], bouton = "droit" },
+  { attendre = 300 },
+]

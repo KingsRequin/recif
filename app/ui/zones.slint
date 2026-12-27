@@ -1,0 +1,73 @@
+// Les zones que le Rust teste lui-même, en pixels logiques de la fenêtre : ce qui se clique dans
+// la bande de titre (la procédure de fenêtre), et ce qui reçoit un dépôt (la cible OLE). Chaque
+// élément annonce la sienne quand elle change ; un élément coupé par un parent qui défile ou
+// glisse n'annonce que ce qui se voit.
+
+// Un rectangle en pixels logiques de la fenêtre.
+export struct Rect {
+    x: length,
+    y: length,
+    largeur: length,
+    hauteur: length,
+}
+
+// La vue des éléments d'une liste, dans la fenêtre, et son défilement (vers le bas).
+export struct VueUi {
+    x: length,
+    y: length,
+    largeur: length,
+    hauteur: length,
+    haut: length,
+    // L'échelle de son écran : combien de pixels en font un logique.
+    echelle: float,
+    // Où s'ouvre le menu au clavier, depuis le bord de son élément.
+    retrait-du-menu: length,
+    // Le bouton du tri hors des Détails : son bord gauche, son haut, et l'ordonnée où s'ouvre son menu.
+    tri-x: length,
+    tri-haut: length,
+    tri-bas: length,
+}
+
+// Le pointeur, depuis le coin de la vue d'une liste ; dedans, ou ailleurs (sous un menu aussi).
+export struct PointeurUi {
+    x: length,
+    y: length,
+    dedans: bool,
+}
+
+// Un des deux panneaux de la fenêtre : le premier (à gauche, ou en haut) ou le second.
+export enum CoteUi { premier, second }
+
+// Ce qui reçoit le dépôt en cours, et prend l'apparence du dessin E : rien, la ligne d'un
+// dossier, un segment du chemin, un onglet, un favori, une page ou un disque.
+export enum GenreCible { aucune, ligne, segment, onglet, favori, page, disque }
+
+export struct CibleUi {
+    genre: GenreCible,
+    // Le panneau où il est ; sans importance dans la barre latérale.
+    cote: CoteUi,
+    // Son rang dans sa liste (les lignes : toutes les entrées du dossier, vues ou non).
+    rang: int,
+}
+
+export global Zones {
+    // La part de `r` entre les abscisses `gauche` et `droite`.
+    public pure function couper-largeur(r: Rect, gauche: length, droite: length) -> Rect {
+        return {
+            x: max(r.x, gauche),
+            y: r.y,
+            largeur: max(0px, min(r.x + r.largeur, droite) - max(r.x, gauche)),
+            hauteur: r.hauteur,
+        };
+    }
+
+    // La part de `r` entre les ordonnées `haut` et `bas`.
+    public pure function couper-hauteur(r: Rect, haut: length, bas: length) -> Rect {
+        return {
+            x: r.x,
+            y: max(r.y, haut),
+            largeur: r.largeur,
+            hauteur: max(0px, min(r.y + r.hauteur, bas) - max(r.y, haut)),
+        };
+    }
+}

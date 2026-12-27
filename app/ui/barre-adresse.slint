@@ -1,0 +1,457 @@
+// La barre d'adresse (maquette : `.ep-adr`) : Précédent, Suivant et Parent, le champ qui montre
+// le chemin (ou la saisie d'un chemin, ou la recherche), et les assistants. Le chemin se replie
+// quand la place manque : chaque segment annonce sa largeur naturelle et la place du chemin, le
+// Rust décide de ce qui se replie (`recif_core::chemin::replier`) et le renvoie dans le modèle.
+
+import { AssistantUi, AssistantsMontres, AssistantsUi, BoutonAssistant } from "assistants.slint";
+import { Balise } from "theme.slint";
+import { BoutonIcone, Bulle, Icone, Touche } from "icone.slint";
+import { Rect } from "zones.slint";
+import { BoutonChemin, PaireChemin, SegmentVue } from "chemin.slint";
+import { IconeDeLieu, SigneUi } from "pictos.slint";
+import { Champ, ChampDeRecherche } from "recherche.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Ce que montre le champ d'adresse.
+export enum ModeAdresse { chemin, saisie, recherche }
+
+export component BarreAdresse inherits Rectangle {
+    in property <[SegmentVue]> segments;
+    in property <ModeAdresse> mode;
+    // Son panneau est l'actif : un champ qui s'ouvre prend le clavier. En face, la recherche qui
+    // revient avec son panneau ne le prend pas, et n'en montre ni le bord ni le curseur de texte.
+    in property <bool> actif: true;
+    // Le panneau d'en face a la main : le disque et les assistants perdent leur couleur.
+    in property <bool> eteint;
+    private property <float> extinction: root.eteint ? 1 : 0;
+    animate extinction { duration: Balise.duree-picto; }
+    in property <bool> peut-reculer;
+    in property <bool> peut-avancer;
+    in property <bool> peut-monter;
+    // Le nom du dossier montré, ou de la page.
+    in property <string> nom-dossier;
+    // « Rechercher dans … », cet endroit.
+    in property <string> invite;
+    // Celui de la page ou de l'hôte distant ; vide pour un dossier de ce PC.
+    in property <SigneUi> signe;
+    // Pourquoi les assistants et « Rechercher dans … » sont éteints ; vide : ils sont allumés.
+    in property <string> refus-des-assistants;
+    // Voir `AdresseUi`.
+    in property <string> ou-ouvrir;
+    in property <bool> chez-un-serveur;
+    private property <AssistantsMontres> montres: AssistantsUi.montres(root.chez-un-serveur);
+    in property <string> refus-de-chercher;
+    // Une page, ou un hôte qui n'a pas encore dit son dossier : aucun chemin.
+    private property <bool> page: root.signe.picto != "" && root.segments.length == 0;
+    in property <string> saisie-texte;
+    // Change à chaque Ctrl+L ou Alt+D pendant la saisie : son texte se resélectionne.
+    in property <int> selection-saisie;
+    in property <bool> partout;
+    in property <bool> sans-partout;
+    in property <string> recherche-texte;
+    // Change avec la recherche montrée : le champ reprend alors `recherche-texte`. Le
+    // Rust ne renvoie pas le texte à chaque frappe (il écraserait une frappe plus récente).
+    in property <int> cle-recherche;
+    in property <bool> recherche-rendue;
+    // Change à chaque Ctrl+F et à chaque lettre tapée dans la liste : le champ, qui peut naître avec elle,
+    // prend le clavier, tout choisi ou le curseur à la fin. Le dernier appel suivi.
+    in property <int> appel-recherche;
+    in property <bool> appel-choisit;
+    private property <int> appel-suivi;
+    // La flèche dont le menu est ouvert (-1 : aucune), et le menu de « … ».
+    in property <int> menu-segment: -1;
+    in property <bool> menu-plis;
+    // Le segment qui recevrait le dépôt en cours (-1 : aucun).
+    in property <int> segment-cible: -1;
+
+    callback precedent();
+    callback suivant();
+    callback parent();
+    callback aller-segment(int);
+    callback derouler(int, length);
+    callback derouler-plis(length);
+    callback saisir();
+    callback valider-saisie(string);
+    callback annuler-saisie();
+    callback chercher();
+    callback filtrer(string);
+    callback changer-portee(bool);
+    callback fermer-recherche();
+    // ↓ dans la recherche (faux), ou Entrée (vrai).
+    callback recherche-descend(bool);
+    // Le focus vient d'arriver dans la saisie d'un chemin ou dans la recherche (un clic, sans
+    // passer par le Rust) : un renommage ouvert se valide avant toute frappe (R150).
+    callback champ-pris();
+    callback ouvrir-l-assistant(AssistantUi);
+    callback mesure-segment(int, length);
+    // La place des segments : la zone du chemin, moins sa marge et le vide gardé pour cliquer.
+    callback mesure-chemin(length);
+    // La zone de dépôt du segment `i`.
+    callback zone-segment(int, Rect);
+
+    // Le haut du menu du chemin, dans la fenêtre : 4 px sous le champ.
+    out property <length> haut-menu: omni.absolute-position.y + 38px;
+
+    // Panneau étroit (maquette : requêtes `pan`) : la recherche, puis les assistants, gardent leur
+    // seul pictogramme. Un second assistant demande sa place en plus : ce n'est pas l'adresse qui la donne.
+    private property <length> en-plus: AssistantsUi.nombre(root.montres) < 2 ? 0px : 8px + root.l-du-libelle(mesure-codex.preferred-width);
+    private property <bool> etroit: root.width < 900px + root.en-plus;
+    private property <bool> tres-etroit: root.width < 500px + root.en-plus;
+    private property <length> l-claude-code: root.tres-etroit ? 34px : root.l-du-libelle(mesure-claude-code.preferred-width);
+    private property <length> l-codex: root.tres-etroit ? 34px : root.l-du-libelle(mesure-codex.preferred-width);
+    // Un bouton et son nom, large de `nom` : ses marges, son pictogramme et l'écart entre eux.
+    pure function l-du-libelle(nom: length) -> length {
+        return nom + 48px;
+    }
+    // La largeur du champ, calculée de ce qui l'entoure (marges 8 + 8, navigation 100, un
+    // écart de 8, les assistants et leurs écarts) et non lue sur lui : la recherche en dépend, et lui d'elle.
+    private property <length> l-omni: root.width - 124px
+        - (root.montres.claude-code ? root.l-claude-code + 8px : 0px) - (root.montres.codex ? root.l-codex + 8px : 0px);
+
+    height: Balise.h-adr;
+    background: Balise.boitier;
+    border-top-left-radius: Balise.rayon - 1px;
+    border-top-right-radius: Balise.rayon - 1px;
+
+    mesure-claude-code := Text {
+        visible: false;
+        accessible-role: none;
+        text: AssistantsUi.nom(AssistantUi.claude-code);
+    }
+    mesure-codex := Text {
+        visible: false;
+        accessible-role: none;
+        text: AssistantsUi.nom(AssistantUi.codex);
+    }
+
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    HorizontalLayout {
+        y: 0;
+        height: parent.height - 1px;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 8px;
+
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+            spacing: 2px;
+            BoutonIcone {
+                icone: @image-url("../icones/lucide/arrow-left.svg");
+                libelle: "Précédent (Alt+←)";
+                actif: root.peut-reculer;
+                clic => {
+                    root.precedent();
+                }
+            }
+            BoutonIcone {
+                icone: @image-url("../icones/lucide/arrow-right.svg");
+                libelle: "Suivant (Alt+→)";
+                actif: root.peut-avancer;
+                clic => {
+                    root.suivant();
+                }
+            }
+            BoutonIcone {
+                icone: @image-url("../icones/lucide/arrow-up.svg");
+                libelle: "Dossier parent (Alt+↑)";
+                actif: root.peut-monter;
+                clic => {
+                    root.parent();
+                }
+            }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            min-width: 0px;
+
+            omni := Rectangle {
+                height: 34px;
+                background: Balise.ecran;
+                border-width: 1px;
+                border-color: root.mode == ModeAdresse.chemin || !root.actif ? Balise.trait-net : Balise.focus;
+                border-radius: Balise.rayon;
+
+                if root.mode == ModeAdresse.chemin: HorizontalLayout {
+                    padding: 1px;
+
+                    // Le chemin : ses segments, puis le vide où un clic fait taper un chemin.
+                    zone := Rectangle {
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        horizontal-stretch: 1;
+                        clip: true;
+                        init => {
+                            root.mesure-chemin(self.width - 15px);
+                        }
+                        changed width => {
+                            root.mesure-chemin(self.width - 15px);
+                        }
+
+                        TouchArea {
+                            mouse-cursor: text;
+                            clicked => {
+                                root.saisir();
+                            }
+                        }
+
+                        // Une page n'a pas de chemin : son pictogramme et son nom.
+                        if root.page: HorizontalLayout {
+                            padding-left: 11px;
+                            padding-right: 11px;
+                            spacing: 8px;
+                            VerticalLayout {
+                                alignment: center;
+                                IconeDeLieu {
+                                    signe: root.signe;
+                                    extinction: root.extinction;
+                                }
+                            }
+                            Text {
+                                text: root.nom-dossier;
+                                // Comme le dossier courant d'un chemin.
+                                font-weight: 700;
+                                color: Balise.texte;
+                                overflow: elide;
+                                vertical-alignment: center;
+                                min-width: 0px;
+                                horizontal-stretch: 1;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            x: 3px;
+                            y: (parent.height - self.height) / 2;
+                            width: self.preferred-width;
+                            height: 26px;
+                            for seg[i] in root.segments: PaireChemin {
+                                seg: seg;
+                                courant: i == root.segments.length - 1;
+                                extinction: root.extinction;
+                                ouvert: i == root.menu-segment;
+                                plis-ouvert: root.menu-plis;
+                                cible: i == root.segment-cible;
+                                bord-gauche: zone.absolute-position.x;
+                                bord-droit: zone.absolute-position.x + zone.width;
+                                zone-depot(r) => {
+                                    root.zone-segment(i, r);
+                                }
+                                aller => {
+                                    root.aller-segment(i);
+                                }
+                                derouler(x) => {
+                                    root.derouler(i, x);
+                                }
+                                derouler-plis(x) => {
+                                    root.derouler-plis(x);
+                                }
+                                mesure(l) => {
+                                    root.mesure-segment(i, l);
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        padding-right: 3px;
+                        BoutonChemin {
+                            width: 28px;
+                            libelle: Raccourcis.avec("Taper un chemin", Raccourcis.taper-chemin);
+                            clic => {
+                                root.saisir();
+                            }
+                            Icone {
+                                width: 15px;
+                                height: 15px;
+                                source: @image-url("../icones/lucide/pencil.svg");
+                            }
+                        }
+                    }
+
+                    // « Rechercher dans … » (maquette : `.ep-cherche`), séparé par un trait.
+                    cherche := Rectangle {
+                        width: root.etroit ? 40px : max(220px, min(330px, (root.l-omni - 2px) * 0.34));
+                        border-top-right-radius: Balise.rayon - 1px;
+                        border-bottom-right-radius: Balise.rayon - 1px;
+                        background: root.refus-de-chercher != "" ? transparent : cherche-souris.pressed ? Balise.appui : cherche-souris.has-hover ? Balise.survol : transparent;
+                        animate background { duration: Balise.duree-fond; }
+                        accessible-role: button;
+                        accessible-label: Raccourcis.avec(root.invite, Raccourcis.rechercher);
+                        accessible-description: root.refus-de-chercher;
+                        accessible-enabled: root.refus-de-chercher == "";
+                        accessible-action-default => {
+                            if root.refus-de-chercher == "" {
+                                root.chercher();
+                            }
+                        }
+
+                        Rectangle {
+                            x: 0;
+                            width: 1px;
+                            background: Balise.trait-net;
+                        }
+
+                        if root.refus-de-chercher != "": Tooltip {
+                            Bulle {
+                                texte: root.refus-de-chercher;
+                            }
+                        }
+
+                        cherche-souris := TouchArea {
+                            enabled: root.refus-de-chercher == "";
+                            clicked => {
+                                root.chercher();
+                            }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: root.etroit ? 0px : 12px;
+                            padding-right: root.etroit ? 0px : 7px;
+                            spacing: 8px;
+                            alignment: root.etroit ? center : stretch;
+                            VerticalLayout {
+                                alignment: center;
+                                Icone {
+                                    source: @image-url("../icones/lucide/search.svg");
+                                    colorize: root.refus-de-chercher == "" ? Balise.icone : Balise.icone-eteinte;
+                                }
+                            }
+                            if !root.etroit: Text {
+                                text: root.invite;
+                                color: root.refus-de-chercher == "" ? Balise.texte-2 : Balise.texte-eteint;
+                                overflow: elide;
+                                vertical-alignment: center;
+                                min-width: 0px;
+                                horizontal-stretch: 1;
+                            }
+                            if !root.etroit && Raccourcis.rechercher != "": VerticalLayout {
+                                alignment: center;
+                                Touche {
+                                    texte: Raccourcis.rechercher;
+                                    eteinte: root.refus-de-chercher != "";
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // La saisie d'un chemin : Entrée y va, Échap ou un clic ailleurs l'annule.
+                if root.mode == ModeAdresse.saisie: HorizontalLayout {
+                    padding-left: 11px;
+                    padding-right: 4px;
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icone {
+                            source: @image-url("../icones/lucide/folder-open.svg");
+                        }
+                    }
+                    Champ {
+                        text: root.saisie-texte;
+                        accessible-label: "Chemin";
+                        property <int> selection: root.selection-saisie;
+                        init => {
+                            if root.actif {
+                                self.focus();
+                            }
+                            self.select-all();
+                        }
+                        changed selection => {
+                            self.focus();
+                            self.select-all();
+                        }
+                        accepted => {
+                            root.valider-saisie(self.text);
+                        }
+                        key-pressed(e) => {
+                            if e.text == Key.Escape {
+                                root.annuler-saisie();
+                                return accept;
+                            }
+                            reject
+                        }
+                        changed has-focus => {
+                            if !self.has-focus {
+                                root.annuler-saisie();
+                            } else {
+                                root.champ-pris();
+                            }
+                        }
+                    }
+                }
+
+                if root.mode == ModeAdresse.recherche: ChampDeRecherche {
+                    largeur: root.l-omni;
+                    partout: root.partout;
+                    sans-partout: root.sans-partout;
+                    invite-ici: root.invite;
+                    page: root.page;
+                    recherche-texte: root.recherche-texte;
+                    cle-recherche: root.cle-recherche;
+                    recherche-rendue: root.recherche-rendue;
+                    actif: root.actif;
+                    appel-recherche: root.appel-recherche;
+                    appel-choisit: root.appel-choisit;
+                    appel-suivi <=> root.appel-suivi;
+                    filtrer(texte) => {
+                        root.filtrer(texte);
+                    }
+                    changer-portee(partout) => {
+                        root.changer-portee(partout);
+                    }
+                    fermer => {
+                        root.fermer-recherche();
+                    }
+                    descendre(ouvrir) => {
+                        root.recherche-descend(ouvrir);
+                    }
+                    pris => {
+                        root.champ-pris();
+                    }
+                }
+            }
+        }
+
+        // Les assistants, à la couleur des applis.
+        if root.montres.claude-code: VerticalLayout {
+            alignment: center;
+            BoutonAssistant {
+                width: root.l-claude-code;
+                assistant: AssistantUi.claude-code;
+                montres: root.montres;
+                sans-libelle: root.tres-etroit;
+                extinction: root.extinction;
+                refus: root.refus-des-assistants;
+                ou-ouvrir: root.ou-ouvrir;
+                clic => {
+                    root.ouvrir-l-assistant(AssistantUi.claude-code);
+                }
+            }
+        }
+        if root.montres.codex: VerticalLayout {
+            alignment: center;
+            BoutonAssistant {
+                width: root.l-codex;
+                assistant: AssistantUi.codex;
+                montres: root.montres;
+                sans-libelle: root.tres-etroit;
+                extinction: root.extinction;
+                refus: root.refus-des-assistants;
+                ou-ouvrir: root.ou-ouvrir;
+                clic => {
+                    root.ouvrir-l-assistant(AssistantUi.codex);
+                }
+            }
+        }
+    }
+}

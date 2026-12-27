@@ -1,0 +1,9 @@
+# Une page sans élément dit comment la remplir ; la barre latérale la marque, et compte ceux des autres.
+# Rendu par `just rendu page-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 800
+apercu = false
+fichiers = ["Travaux/Site web/", "Travaux/Potager/", "Notes/idées.txt:1536"]
+pages = { projets = ["Travaux/Site web/", "Travaux/Potager/", "Notes/idées.txt"] }
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ survol = [900.0, 700.0] }]

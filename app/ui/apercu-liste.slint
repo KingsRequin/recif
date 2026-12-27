@@ -1,0 +1,127 @@
+// La liste du contenu d'une archive (dessin E du plan 3). Le Rust (`app/src/apercu/archive.rs`)
+// fait chaque élément quand la `ListView` le demande : seuls ceux qui se voient existent.
+
+import { ListView } from "std-widgets.slint";
+import { Balise } from "theme.slint";
+import { Icone } from "icone.slint";
+import { ApercuUi, EntreeArchiveVue } from "apercu-vue.slint";
+import { LigneDeCoupe, Poignee } from "apercu-texte.slint";
+
+// Un morceau du chemin d'un élément.
+component Morceau inherits Text {
+    // Un texte vide qui s'abrège garde une largeur, celle de « … ».
+    out property <length> naturelle: self.text == "" ? 0px : self.preferred-width;
+
+    height: 26px;
+    color: Balise.texte;
+    overflow: elide;
+    vertical-alignment: center;
+}
+
+// Un élément : le pictogramme de sa famille, son chemin, sa taille calée à droite.
+component LigneEntree inherits Rectangle {
+    in property <EntreeArchiveVue> entree;
+
+    height: 26px;
+
+    Icone {
+        x: 0;
+        source: root.entree.picto;
+        colorize: Balise.couleur(root.entree.famille);
+    }
+
+    // Le chemin, en trois morceaux qui se touchent : le dossier s'abrège d'abord, jusqu'à « … »,
+    // puis le nom ; la fin reste entière (R412).
+    private property <length> place: root.width - 26px - (root.entree.taille == "" ? 0px : taille.width + 12px);
+    private property <length> place-nom: root.place - fin.width - min(dossier.naturelle, 14px);
+
+    dossier := Morceau {
+        x: 26px;
+        width: min(self.naturelle, max(0px, root.place - nom.width - fin.width));
+        text: root.entree.dossier;
+    }
+
+    nom := Morceau {
+        x: dossier.x + dossier.width;
+        width: min(self.naturelle, max(0px, root.place-nom));
+        text: root.entree.nom;
+    }
+
+    fin := Morceau {
+        x: nom.x + nom.width;
+        width: self.naturelle;
+        text: root.entree.fin;
+    }
+
+    taille := Text {
+        x: root.width - self.width;
+        width: self.preferred-width;
+        height: root.height;
+        text: root.entree.taille;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+    }
+}
+
+// Le résumé, qui reste en haut, et les éléments dessous, dans une colonne où l'œil va du chemin à
+// sa taille sans se perdre quand la vue est large.
+export component VueArchive inherits Rectangle {
+    private property <int> sujet: ApercuUi.vue.sujet;
+    private property <length> colonne: min(vue.width, 760px);
+    private property <length> marge: (vue.width - root.colonne) / 2;
+
+    clip: true;
+
+    changed sujet => {
+        vue.content-y = 0;
+    }
+
+    Text {
+        x: root.marge;
+        y: 0;
+        width: root.colonne;
+        height: 16px;
+        text: ApercuUi.resume-archive;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+
+    // La poignée garde sa place au bord droit : elle ne couvre pas les tailles.
+    vue := ListView {
+        x: 0;
+        y: 24px;
+        width: root.width - 14px;
+        height: root.height - self.y;
+        vertical-scrollbar-policy: always-off;
+        horizontal-scrollbar-policy: always-off;
+
+        for entree in ApercuUi.entrees-archive: Rectangle {
+            height: entree.nom != "" ? 26px : 32px;
+
+            if entree.nom != "": LigneEntree {
+                x: root.marge;
+                width: root.colonne;
+                entree: entree;
+            }
+            if entree.nom == "": LigneDeCoupe {
+                x: root.marge;
+                width: root.colonne;
+            }
+        }
+    }
+
+    Rectangle {
+        x: root.width - 3px;
+        y: vue.y;
+        width: 3px;
+        height: vue.height;
+        Poignee {
+            contenu: vue.content-height;
+            visible-h: vue.visible-height;
+            defilement: -vue.content-y;
+        }
+    }
+}

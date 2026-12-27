@@ -1,0 +1,64 @@
+// Un bouton de l'en-tête d'une liste qui a le sien : la page Jeux, la corbeille.
+
+import { Balise } from "theme.slint";
+import { FondDeChoix } from "fond-de-choix.slint";
+import { Bulle, Icone } from "icone.slint";
+
+export component BoutonDeLEntete inherits FondDeChoix {
+    in property <string> libelle;
+    in property <string> nom-accessible: root.libelle;
+    in property <image> icone;
+    in property <bool> a-icone;
+    // Ce que son libellé ne dit pas ; vide, aucune infobulle.
+    in property <string> infobulle;
+    // Il allume et éteint quelque chose, ou choisit un ordre : ce qui l'est, il le dit.
+    in property <bool> bascule: true;
+    in property <bool> allume;
+    callback clic();
+
+    width: contenu.preferred-width;
+    height: 24px;
+    pris: root.allume;
+    presse: souris.pressed;
+    survole: souris.has-hover;
+    accessible-role: button;
+    accessible-label: root.nom-accessible;
+    accessible-checkable: root.bascule;
+    accessible-checked: root.allume;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    contenu := HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 6px;
+        if root.a-icone: VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.icone;
+                colorize: souris.has-hover || root.allume ? Balise.texte : Balise.icone;
+            }
+        }
+        if root.libelle != "": Text {
+            text: root.libelle;
+            font-size: Balise.t-petit;
+            color: souris.has-hover || root.allume ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+        }
+    }
+
+    if root.infobulle != "": Rectangle {
+        Tooltip {
+            Bulle {
+                texte: root.infobulle;
+            }
+        }
+    }
+}

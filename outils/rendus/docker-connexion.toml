@@ -1,0 +1,10 @@
+# La lecture des conteneurs qui dure plus de 400 ms.
+# Rendu par `just rendu docker-connexion` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 700
+hotes = [
+  { nom = "alpha", muet = true },
+  { nom = "beta", docker_panne = "Absent" },
+  { nom = "gamma" },
+]
+gestes = [{ docker = "alpha" }, { attendre = 500 }]

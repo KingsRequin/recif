@@ -1,0 +1,317 @@
+// Ce que le Rust donne au panneau d'aperçu et en reçoit (`app/src/apercu/modele.rs`,
+// `app/src/liaison/apercu.rs`) : le genre et la place, la vue, le global `ApercuUi` et les
+// pictogrammes fins de la fiche.
+
+import { AssistantUi } from "assistants.slint";
+import { Famille } from "theme.slint";
+import { Rect } from "zones.slint";
+
+// Ce que le média montre. Servent déjà : `rien` (rien de choisi, ou une lecture en cours),
+// `fiche`, `dossier`, `plusieurs`, `programme`, `raccourci`, `image` (un SVG aussi), `animation`,
+// `texte`, `markdown`, `archive`, `police`, `pdf`, `video`, `son` (une vidéo sans image aussi),
+// `office` et `modele`.
+export enum GenreVue { rien, fiche, image, animation, texte, markdown, archive, police, son, video, pdf, office, dossier, plusieurs, programme, raccourci, modele }
+
+// Où se tient l'aperçu (R263) : caché de lui-même quand la liste n'aurait plus assez de place.
+export enum PlaceVue { droite, bas, cachee }
+
+// Une ligne des infos : son libellé, et les formes de sa valeur, de la plus courte à la plus
+// longue (la dernière entière) ; seul un chemin en a plusieurs, coupées au milieu (R328).
+export struct InfoVue {
+    libelle: string,
+    abreges: [string],
+    // Celle de l'étiquette : son numéro (`LigneUi.etiquette`), dont la bande précède le nom ; 0 ailleurs.
+    etiquette: int,
+}
+
+// Ce que montre le panneau : `picto`, le pictogramme de la tête (celui de la famille) ;
+// `message`, la phrase du média (rien de choisi, l'échec d'une lecture, une animation trop
+// lourde) ; `image`, l'image lue (`a-image`, la première d'une animation), l'échantillon d'une
+// police, ou le pictogramme fin de la fiche, d'un son sans pochette ou d'un
+// document sans affiche.
+export struct ApercuVue {
+    genre: GenreVue,
+    // Change avec le sujet (`EtatApercu::numero_du_sujet`) : ses infos partent de leur haut.
+    sujet: int,
+    nom: string,
+    famille: Famille,
+    picto: image,
+    infos: [InfoVue],
+    message: string,
+    // Sous la phrase, ce qui charge un fichier distant (« Voir (2,3 Mo) ») ; vide, aucun.
+    bouton: string,
+    image: image,
+    a-image: bool,
+    peut-ouvrir: bool,
+    peut-agrandir: bool,
+    // Un dossier, où les assistants s'ouvrent ; un raccourci qui mène quelque part.
+    est-dossier: bool,
+    // Il est chez un serveur : ses assistants ne sont pas ceux de ce PC.
+    chez-un-serveur: bool,
+    peut-aller: bool,
+    // Pourquoi aucun programme de ce PC ne s'ouvre sur lui, dans un lieu distant ; vide sinon.
+    refus: string,
+}
+
+// Une illustration (`mosaique.rs`, dessin F) : sa case dans le média, l'image de Windows à sa
+// place dans la case, à ses pixels, ou, sans image, le pictogramme de sa famille.
+export struct CaseVue {
+    place: Rect,
+    image: image,
+    place-image: Rect,
+    a-picto: bool,
+    picto: image,
+    famille: Famille,
+}
+
+// Un morceau d'une ligne de texte ou de code : `role`, sa couleur (`Balise.code`) ; `colonne`, où
+// il commence, en signes de chasse fixe.
+export struct MorceauVue {
+    texte: string,
+    role: int,
+    colonne: int,
+}
+
+// Une ligne : son numéro, 0 pour celle qui dit, après la dernière, ce qui manque (`coupe`).
+// `rang`, le sien parmi celles qui se choisissent ; `colonnes`, sa largeur en signes.
+export struct LigneVue {
+    numero: int,
+    rang: int,
+    colonnes: int,
+    morceaux: [MorceauVue],
+}
+
+// Un bloc d'un Markdown. `genre` : 0 titre, 1 paragraphe, 2 élément de liste, 3 citation, 4 code,
+// 5 règle, 6 tableau, 7 ce qui manque (`coupe`) ; `niveau`, celui du titre ou de la liste ;
+// `code`, les lignes d'un code ou d'un tableau, dont la plus longue a `colonnes` signes. Un long
+// code vient en tranches, de même `numero` : `premier` et `dernier` disent ses bouts.
+// `tache`, la marque d'une tâche, faite ou non. `chiffres`, ceux qui
+// élargissent le retrait d'une liste aux longs numéros.
+export struct BlocVue {
+    genre: int,
+    niveau: int,
+    numero: int,
+    // Celui de sa première ligne parmi celles qui se choisissent.
+    rang: int,
+    texte: styled-text,
+    marque: string,
+    tache: bool,
+    chiffres: int,
+    code: [LigneVue],
+    colonnes: int,
+    premier: bool,
+    dernier: bool,
+}
+
+// Ce qui est choisi dans le texte (R294), du début à la fin : des lignes (`LigneVue.rang`) et des colonnes.
+// Rien : le début à la ligne -1.
+export struct ChoixVue {
+    ligne: int,
+    colonne: int,
+    ligne-fin: int,
+    colonne-fin: int,
+}
+
+// Où est une rangée d'un texte dans son contenu, et où commencent ses lignes de code dedans.
+export struct RangeeVue {
+    y: length,
+    hauteur: length,
+    lignes: length,
+}
+
+// Un point du texte : sa hauteur dans le contenu, sa colonne depuis le premier signe des lignes, le bloc de
+// code défilé en largeur (-1 : aucun) et de combien de colonnes, la hauteur d'une ligne.
+export struct PointDuTexte {
+    y: length,
+    colonne: float,
+    bloc-decale: int,
+    decalage: float,
+    h-ligne: length,
+    grand: bool,
+}
+
+// Un élément d'une archive (dessin E) : son chemin en trois morceaux, `dossier`, `nom` (« / » devant
+// s'il a un dossier) et `fin` (l'extension, ou le « / » d'un dossier), pour que l'abrégé garde le
+// nom (R412) ; le nom vide, la ligne qui dit, après le dernier, ce qui manque (`coupe`).
+export struct EntreeArchiveVue {
+    picto: image,
+    famille: Famille,
+    dossier: string,
+    nom: string,
+    fin: string,
+    taille: string,
+}
+
+// Une page d'un PDF qui se voit : sa place dans le média, son image (vide tant qu'elle n'est pas
+// rendue) et la place de celle-ci dans la page, à ses pixels ; `illisible`, elle n'a pas pu se rendre.
+export struct PageVue {
+    place: Rect,
+    image: image,
+    place-image: Rect,
+    illisible: bool,
+}
+
+// Un son (dessin D) : sa tête (la pochette, ou le pictogramme, dans son carré de gauche, et le titre
+// à droite), la pochette à ses pixels, et son onde, un masque à ses pixels ; `message`, à la place de
+// l'onde, pourquoi elle manque.
+export struct SonVue {
+    titre: string,
+    sous-titre: string,
+    tete: Rect,
+    pochette: image,
+    place-pochette: Rect,
+    onde: image,
+    place-onde: Rect,
+    message: string,
+}
+
+// L'aperçu de la fenêtre, tenu par le Rust (`app/src/liaison/apercu.rs`).
+export global ApercuUi {
+    // Ouvert ou fermé (la bascule, Alt+P), sa place et sa taille : sa largeur à droite, sa
+    // hauteur en bas (R263, R264).
+    in property <bool> ouvert: true;
+    in property <PlaceVue> place: PlaceVue.cachee;
+    in property <length> taille;
+    // En bas, la part du média, entre le trait gauche de la carte et celui des infos
+    // (`place::part_du_media_en_bas`, R330).
+    in property <length> part-media-en-bas;
+    // Le libellé « Aperçu » suit le pictogramme de la bascule (fenêtre de 1800 px et plus).
+    in property <bool> libelle-bascule;
+    in property <ApercuVue> vue;
+    // Le cadrage de l'image lue (`modele::Cadrage`), en pixels logiques du média : sa place,
+    // au zoom la région redécodée aux pixels de l'écran (sans image, aucune ; d'une vidéo ou d'un
+    // document, son affiche) et sa place, et la pastille du zoom (« 250 % », vide à l'ajusté).
+    in property <Rect> place-image;
+    in property <image> region;
+    in property <Rect> place-region;
+    in property <string> zoom;
+    // L'image posée d'une animation (R267) ou d'un modèle 3D, qui change sans que la vue se repose.
+    in property <image> trame;
+    // Les vignettes d'un dossier ou de plusieurs éléments, chacune dans son cadre, ou la grande
+    // icône d'un programme ou d'un raccourci, sans cadre.
+    in property <[CaseVue]> cases;
+    in property <bool> cases-cadrees;
+    // Un texte : ses lignes, la plus longue en signes ; un Markdown : ses blocs ; une archive : ses
+    // éléments, et leur résumé ; et ce qui leur manque, vide s'ils sont entiers.
+    in property <[LigneVue]> lignes;
+    in property <int> colonnes;
+    in property <[BlocVue]> blocs;
+    in property <[EntreeArchiveVue]> entrees-archive;
+    in property <string> resume-archive;
+    in property <string> coupe;
+    // Un PDF : ses pages qui se voient, le haut de la vue et la hauteur de toutes.
+    in property <[PageVue]> pages;
+    in property <length> defilement-pages;
+    in property <length> hauteur-pages;
+    in property <SonVue> le-son;
+    // Une vidéo ou un son : la place de sa barre dans le média ; s'il avance, si son son est rétabli, la part
+    // déjà lue (0 à 1), et « 0:12 / 3:45 ».
+    in property <Rect> place-barre;
+    in property <bool> lecture;
+    in property <bool> son;
+    in property <float> avance;
+    in property <string> temps;
+    in property <bool> piste-active;
+    // La vue en grand (R286) : ouverte ou non, et s'il y a un autre fichier où passer.
+    in property <bool> en-grand;
+    in property <bool> a-des-voisins;
+    // Le lien d'un Markdown sous le point sondé (`liaison/apercu/choix.rs`).
+    callback lien(string);
+    // Le choix dans le texte (R294) ; s'il y a quelque chose de choisi ; et si le texte a le clavier : Ctrl+A
+    // et Ctrl+C sont à lui, tout le reste à la liste.
+    in property <ChoixVue> choix: { ligne: -1 };
+    in property <bool> texte-choisi;
+    // Le bloc de code d'un Markdown d'où part le choix (-1 : aucun), et sa largeur en colonnes : il défile quand
+    // le pointeur en sort.
+    in property <int> bloc-ancre: -1;
+    in property <int> colonnes-ancre;
+    in property <bool> texte-a-le-clavier;
+    // Le texte ne prend plus la souris, le temps de sonder le lien qui est dessous ; et s'il y en a un.
+    in property <bool> sonde;
+    in property <bool> sur-un-lien;
+    // Le menu du clic droit dans le texte, ouvert ou non, et où.
+    in-out property <bool> menu-texte;
+    in property <Point> place-menu-texte;
+    // Une rangée d'un texte ou d'un Markdown a une place, dans le panneau ou en grand.
+    callback ranger-texte(grand: bool, rang: int, RangeeVue);
+    // Le bouton gauche s'enfonce (Maj tenue ou non), mène ailleurs, se relâche (après un glisser ou non, et
+    // où dans la fenêtre) ; le pointeur passe ; le bouton droit s'enfonce.
+    callback appuyer-texte(PointDuTexte, maj: bool);
+    callback glisser-texte(PointDuTexte);
+    callback relacher-texte(PointDuTexte, glisse: bool, dans-la-fenetre: Point);
+    callback survoler-texte(PointDuTexte, dans-la-fenetre: Point);
+    callback ouvrir-menu-texte(dans-la-fenetre: Point);
+    // Une touche, quand le texte a le clavier (texte, Ctrl, Maj, Alt, répétée) : vrai si elle est à lui.
+    callback touche-texte(string, bool, bool, bool, bool) -> bool;
+    callback copier-le-texte();
+    callback tout-le-texte();
+    // Le clavier n'est plus au texte : ce qui était choisi ne l'est plus.
+    callback quitter-le-texte();
+    // La bascule, Alt+P.
+    callback basculer();
+    callback ouvrir();
+    // Le bouton de la fiche (`ApercuVue.bouton`).
+    callback voir();
+    // Ouvrir un assistant dans le dossier montré ; montrer la cible du raccourci dans la liste.
+    callback ouvrir-l-assistant(AssistantUi);
+    callback aller-a-la-cible();
+    // La vue en grand : l'ouvrir, la fermer, passer au fichier voisin (-1 : avant, 1 : après), et
+    // une touche tapée dedans (texte, Ctrl, Maj, Alt), vrai si elle y fait quelque chose.
+    callback ouvrir-grand();
+    callback fermer-grand();
+    callback voisin(int);
+    callback touche-grand(string, bool, bool, bool) -> bool;
+    // La zone du média de la vue montrée (le panneau, ou la vue en grand ouverte), en pixels
+    // logiques de la fenêtre, à chaque changement : l'image s'y pose.
+    callback zone-media(Rect);
+    // Sur l'image : des crans de molette (positifs : on agrandit) au point du média où est le
+    // pointeur, un glisser, le double-clic qui la remet à l'ajusté. Sur un document, des crans
+    // positifs vers le haut, ou, le second argument vrai, vers la gauche.
+    callback molette(float, bool, length, length);
+    callback glisser-image(length, length);
+    callback remettre-image();
+    // Un modèle 3D : un glisser qui le tourne, le bouton relâché, et le thème changé, qui le redessine.
+    callback tourner(length, length);
+    callback lacher-modele();
+    callback teintes-changees();
+    // La barre d'une vidéo ou d'un son : le bouton Lire ou Pause, celui du son, un clic sur la piste ou
+    // sur l'onde (0 à 1).
+    callback lire-ou-pause();
+    callback basculer-son();
+    callback aller-a(float);
+    // Quelque chose de la fenêtre passe au-dessus de l'aperçu, ou plus rien : la vidéo ou le
+    // document, qui couvrirait tout, se cache.
+    callback recouvert(bool);
+    // La valeur entière d'une info se montre au-dessus d'elle, dans une bulle qui peut déborder sur le
+    // média.
+    in-out property <bool> bulle-d-info;
+    // Un défilement des pages, positif vers le bas.
+    callback defiler-pages(length);
+}
+
+// Les pictogrammes des familles au trait fin (1 au lieu de 2), pour la fiche en 96 px
+// (app/icones/lucide-fin/, les mêmes noms que `Pictos.de`).
+export global PictosFins {
+    public pure function de(nom: string) -> image {
+        return nom == "folder" ? @image-url("../icones/lucide-fin/folder.svg")
+            : nom == "image" ? @image-url("../icones/lucide-fin/image.svg")
+            : nom == "file-image" ? @image-url("../icones/lucide-fin/file-image.svg")
+            : nom == "film" ? @image-url("../icones/lucide-fin/film.svg")
+            : nom == "file-video" ? @image-url("../icones/lucide-fin/file-video.svg")
+            : nom == "audio-lines" ? @image-url("../icones/lucide-fin/audio-lines.svg")
+            : nom == "file-music" ? @image-url("../icones/lucide-fin/file-music.svg")
+            : nom == "file-text" ? @image-url("../icones/lucide-fin/file-text.svg")
+            : nom == "file-spreadsheet" ? @image-url("../icones/lucide-fin/file-spreadsheet.svg")
+            : nom == "file-type" ? @image-url("../icones/lucide-fin/file-type.svg")
+            : nom == "file-code" ? @image-url("../icones/lucide-fin/file-code.svg")
+            : nom == "file-cog" ? @image-url("../icones/lucide-fin/file-cog.svg")
+            : nom == "file-json" ? @image-url("../icones/lucide-fin/file-json.svg")
+            : nom == "file-terminal" ? @image-url("../icones/lucide-fin/file-terminal.svg")
+            : nom == "file-archive" ? @image-url("../icones/lucide-fin/file-archive.svg")
+            : nom == "package" ? @image-url("../icones/lucide-fin/package.svg")
+            : nom == "app-window" ? @image-url("../icones/lucide-fin/app-window.svg")
+            : nom == "gamepad-2" ? @image-url("../icones/lucide-fin/gamepad-2.svg")
+            : nom == "box" ? @image-url("../icones/lucide-fin/box.svg")
+            : @image-url("../icones/lucide-fin/file.svg");
+    }
+}

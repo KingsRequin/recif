@@ -1,0 +1,60 @@
+// L'en-tête de la liste hors des Détails (maquette : `.ep-entete.libre`) : sans colonnes, un seul
+// bouton dit le tri et ouvre son menu (`menu-options.slint`, R822) ; à droite, la taille des miniatures.
+
+import { Balise } from "theme.slint";
+import { CurseurTaille } from "curseur-taille.slint";
+import { Colonne } from "entete-liste.slint";
+import { Bulle } from "icone.slint";
+
+export component EnteteLibre inherits Rectangle {
+    // La colonne du tri (0 Nom, 1 Modifié, 2 Type, 3 Taille) et son sens.
+    in property <int> tri-colonne;
+    in property <bool> tri-croissant;
+    callback ouvrir-tri();
+    // Les miniatures : leur taille et ses bornes, et celle où l'on mène le curseur.
+    in property <bool> miniatures;
+    in property <int> mini;
+    in property <int> mini-min;
+    in property <int> mini-max;
+    callback regler-taille(int);
+
+    height: 32px;
+    background: Balise.ecran;
+
+    Colonne {
+        x: 14px;
+        y: 2px;
+        width: self.preferred-width;
+        libelle: root.tri-colonne == 1 ? "Trier par date"
+            : root.tri-colonne == 2 ? "Trier par type"
+            : root.tri-colonne == 3 ? "Trier par taille" : "Trier par nom";
+        trie: true;
+        croissant: root.tri-croissant;
+        clic => {
+            root.ouvrir-tri();
+        }
+
+        Tooltip {
+            Bulle {
+                texte: "Changer le tri (nom, date, type, taille)";
+            }
+        }
+    }
+    // Le panneau, trait compris, fait 2 px de plus que la liste : sous 420 px, il n'y a plus la place.
+    if root.miniatures && root.width + 2px >= 420px: CurseurTaille {
+        x: root.width - self.width - 16px;
+        y: 3px;
+        taille: root.mini;
+        mini: root.mini-min;
+        maxi: root.mini-max;
+        regler(taille) => {
+            root.regler-taille(taille);
+        }
+    }
+    // Le trait du bas.
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+}

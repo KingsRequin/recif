@@ -1,0 +1,6 @@
+# La corbeille vide.
+# Rendu par `just rendu corbeille-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+session = [{ rangees = [{ onglets = [{ page = "corbeille" }], actif = 0 }] }]

@@ -1,0 +1,25 @@
+# Une opération dans une fenêtre étroite (R142, dessin D) : à 740 px, la barre latérale dépliée
+# (Ctrl+B), une seule rangée ne tient plus même au plus serré. Les actions prennent leur propre
+# rangée ; dessous, la ligne de l'opération sans libellé (moins de 900 px : picto, jauge, part, ✕ et
+# « +2 »), l'état sur deux lignes et le choix de la vue. Rendu par `just rendu operation-etroite`
+# (format : app/src/rendu/scenario.rs).
+largeur = 740
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+]
+gestes = [
+  { touche = "b", ctrl = true },
+  { choisir = "photo de vacances.jpg" },
+  { operation = "Mise à la corbeille de 12 345 éléments", genre = "suppression", part = 0.45, autres = 2 },
+]

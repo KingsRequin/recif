@@ -1,0 +1,165 @@
+// Ce qu'une copie demande avant de commencer : que faire des noms déjà pris, ou s'il faut un dossier entier. Remplie et menée par
+// `liaison::boites::conflit`.
+//
+// Un voile sur toute la fenêtre : un clic dessus renonce, comme Échap et « Annuler ». Le clavier fait tout : Tab, Maj+Tab et les
+// flèches passent d'un bouton à l'autre, Entrée et Espace le pressent.
+
+import { Balise } from "theme.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { Icone } from "icone.slint";
+import { Rect } from "zones.slint";
+
+export global Conflit {
+    in property <string> titre;
+    in property <string> message;
+    // De gauche à droite.
+    in property <[string]> boutons;
+    // Celui qui a le clavier d'abord.
+    in property <int> office;
+    // Continuer mérite qu'on y pense.
+    in property <bool> prudent;
+    // Celui qui efface sans retour ; -1 : aucun.
+    in property <int> danger: -1;
+    // Une autre question : elle peut prendre la place d'une boîte qui se ferme, sans que celle-ci renaisse.
+    in property <int> question;
+    callback repondre(int);
+}
+
+export component BoiteConflit inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Le bouton qui a le clavier.
+    private property <int> zone;
+    private property <length> marge: 20px;
+    private property <length> largeur: min(480px, root.width - 16px);
+
+    background: Balise.ombre-menu;
+
+    function commencer() {
+        root.zone = Conflit.office;
+        clavier.focus();
+    }
+    function avancer(pas: int) {
+        root.zone = mod(root.zone + pas + Conflit.boutons.length, Conflit.boutons.length);
+    }
+
+    private property <int> question: Conflit.question;
+    changed question => {
+        root.sourde = true;
+        root.commencer();
+    }
+    // Elle surgit sous la souris et sous les doigts : le clic ou la touche que l'utilisateur faisait ailleurs ne lui répond pas. Échap,
+    // qui ne fait rien partir, la ferme toujours.
+    private property <bool> sourde: true;
+    Timer {
+        interval: 400ms;
+        running: root.sourde;
+        triggered => {
+            root.sourde = false;
+        }
+    }
+    init => {
+        root.commencer();
+    }
+
+    TouchArea {
+        clicked => {
+            root.renoncer();
+        }
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        height: colonne.preferred-height;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: Conflit.titre;
+
+        // Un clic dans la boîte, hors de ses boutons, ne renonce pas.
+        TouchArea { }
+
+        colonne := VerticalLayout {
+            padding: root.marge;
+            HorizontalLayout {
+                spacing: 10px;
+                if Conflit.prudent: VerticalLayout {
+                    alignment: start;
+                    Icone {
+                        width: 20px;
+                        height: 20px;
+                        source: @image-url("../icones/lucide/triangle-alert.svg");
+                        colorize: Balise.c-rouge;
+                    }
+                }
+                // Une largeur fixe : voir `BoiteConfirmation`.
+                Text {
+                    width: root.largeur - 2 * root.marge - (Conflit.prudent ? 30px : 0px);
+                    text: Conflit.titre;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+            }
+            Rectangle {
+                height: 12px;
+            }
+            Text {
+                width: root.largeur - 2 * root.marge;
+                text: Conflit.message;
+                color: Balise.texte-2;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                padding-top: 16px;
+                alignment: end;
+                spacing: 8px;
+                for libelle[i] in Conflit.boutons: BoutonBoite {
+                    libelle: libelle;
+                    cible: root.zone == i;
+                    danger: Conflit.danger == i;
+                    avec-icone: Conflit.danger == i;
+                    icone: @image-url("../icones/lucide/trash-2.svg");
+                    clic => {
+                        Conflit.repondre(i);
+                    }
+                }
+            }
+        }
+    }
+
+    if root.sourde: TouchArea { }
+
+    // Tout le clavier va à la boîte : aucune touche ne passe à la fenêtre derrière elle.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                root.renoncer();
+            } else if e.text == Key.Return || e.text == " " {
+                // Tenue depuis ce qui a ouvert la boîte, ou déjà partie, elle ne répond pas.
+                if !e.repeat && !root.sourde {
+                    Conflit.repondre(root.zone);
+                }
+            } else if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) || e.text == Key.LeftArrow {
+                root.avancer(-1);
+            } else if e.text == Key.Tab || e.text == Key.RightArrow {
+                root.avancer(1);
+            }
+            accept
+        }
+    }
+}

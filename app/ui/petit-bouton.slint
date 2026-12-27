@@ -1,0 +1,75 @@
+// Un petit bouton à côté de la phrase dont il parle : un trait, et son texte.
+
+import { Balise } from "theme.slint";
+import { Mesure } from "citation.slint";
+import { BulleAuDessus } from "icone.slint";
+
+export component PetitBouton inherits Rectangle {
+    in property <string> texte;
+    // Ce que dit le lecteur d'écran.
+    in property <string> dit: root.texte;
+    in property <bool> petit;
+    // Le clavier est sur lui.
+    in property <bool> anneau;
+    // Il ne se presse pas : ce qui est à côté dit pourquoi.
+    in property <bool> eteint;
+    // Vide, aucune infobulle. Son bord droit est alors celui du bouton.
+    in property <string> infobulle;
+    // Son texte quand on l'a pressé : il a pu en prendre un autre avant le relâché.
+    out property <string> presse;
+    callback appui();
+    callback clic();
+
+    width: mesure.preferred-width + 16px;
+    height: root.petit ? 24px : 28px;
+    border-width: 1px;
+    border-color: root.eteint ? Balise.trait : Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: root.eteint ? transparent : touche.pressed ? Balise.appui : touche.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.dit;
+    accessible-enabled: !root.eteint;
+    accessible-action-default => {
+        if !root.eteint {
+            root.presse = root.texte;
+            root.appui();
+            root.clic();
+        }
+    }
+
+    mesure := Mesure {
+        text: root.texte;
+        petit: root.petit;
+    }
+    Text {
+        text: root.texte;
+        color: root.eteint ? Balise.texte-2 : Balise.texte;
+        font-size: root.petit ? Balise.t-petit : Balise.t;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.anneau: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+    touche := TouchArea {
+        enabled: !root.eteint;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.presse = root.texte;
+                root.appui();
+            }
+        }
+        clicked => {
+            root.clic();
+        }
+    }
+    if root.infobulle != "": BulleAuDessus {
+        texte: root.infobulle;
+        survol: touche.has-hover;
+        place-a-droite: root.width;
+        largeur-max: 400px;
+    }
+}

@@ -1,0 +1,28 @@
+# « Ajouter à une page » (plan 7) : son sous-menu ouvert au clavier sur deux éléments. Une coche : la page a les
+# deux ; un trait : elle n'en a qu'un.
+# Rendu par `just rendu menu-pages` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Vacances/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "notes.txt:2048",
+]
+pages = { projets = ["Captures/"] }
+pages_creees = [
+  { nom = "Musique", picto = "music", couleur = "musique", elements = ["Musique/", "Vacances/"] },
+  { nom = "Photos à trier", picto = "camera", couleur = "ciel", elements = ["Vacances/"] },
+  { nom = "Maison", picto = "house", couleur = "sons" },
+]
+gestes = [
+  { choisir = "Musique" },
+  { ajouter = "Vacances" },
+  { touche = "Menu" },
+  { touche = "Haut", repetitions = 4 },
+  { touche = "Droite" },
+  { attendre = 300 },
+]

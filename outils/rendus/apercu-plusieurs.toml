@@ -1,0 +1,15 @@
+# Plusieurs éléments dans l'aperçu (dessin F, R284) : leur nombre, leurs neuf premiers en
+# mosaïque (vignette, icône ou pictogramme de famille), leur taille totale et leurs familles.
+# Rendu par `just rendu apercu-plusieurs` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "affiche.png", source = "medias/affiche.png" },
+  { nom = "bilan.pdf", source = "medias/bilan.pdf" },
+  { nom = "chanson.mp3", source = "medias/chanson.mp3" },
+  { nom = "photo.jpg", source = "medias/photo.jpg" },
+  { nom = "portrait.jpg", source = "medias/portrait.jpg" },
+  { nom = "recif.exe", source = "@recif" },
+]
+gestes = [{ touche = "a", ctrl = true }]

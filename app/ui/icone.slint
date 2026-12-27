@@ -1,0 +1,184 @@
+// Les pictogrammes Lucide (app/icones/lucide/), dessinés au trait et recolorés par le thème, le
+// bouton qui n'en porte qu'un, l'infobulle (sous le pointeur, ou au-dessus d'un bouton de la barre
+// du bas) et la touche de raccourci affichée.
+
+import { Balise } from "theme.slint";
+
+// 16 px, gris neutre par défaut. Changer `colorize` plutôt que l'image : le pictogramme reste le
+// même élément d'un rendu à l'autre, et sa couleur peut glisser.
+export component Icone inherits Image {
+    width: 16px;
+    height: 16px;
+    colorize: Balise.icone;
+}
+
+// Le contenu d'une infobulle (`Tooltip { Bulle { … } }`) : le fond des menus, un trait fin, le
+// texte principal, qui passe à la ligne entre deux mots si la bulle est plus étroite que lui.
+export component Bulle inherits Rectangle {
+    in property <string> texte;
+
+    background: Balise.menu;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon-petit;
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        Text {
+            text: root.texte;
+            font-size: Balise.t-petit;
+            color: Balise.texte;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Une infobulle posée au-dessus de son parent, 8 px plus haut, après 500 ms de `survol` (le délai
+// et l'écart de `Tooltip`). Pour les boutons de la barre du bas : l'infobulle de Slint paraît sous
+// le pointeur, où elle sortirait de la fenêtre et couvrirait les boutons voisins. Elle part du
+// bord gauche de son parent et se décale vers la gauche si `place-a-droite` (la place depuis ce
+// bord jusqu'au bout de la barre) ne lui suffit pas.
+export component BulleAuDessus inherits Bulle {
+    in property <bool> survol;
+    in property <length> place-a-droite: 100000px;
+    // Au-delà, le texte passe à la ligne (un avis entier, R167).
+    in property <length> largeur-max: 100000px;
+    // Elle se voit, ou non.
+    callback vue(bool);
+    private property <bool> montree;
+
+    x: min(0px, root.place-a-droite - self.width);
+    y: -self.height - 8px;
+    width: min(self.preferred-width, root.largeur-max);
+    height: self.preferred-height;
+    visible: root.montree && root.survol;
+    changed visible => {
+        root.vue(self.visible);
+    }
+
+    // Le pointeur part : la bulle aussi, et le délai repart de zéro au retour.
+    changed survol => {
+        if !root.survol {
+            root.montree = false;
+        }
+    }
+
+    Timer {
+        interval: 500ms;
+        running: root.survol && !root.montree;
+        triggered => {
+            root.montree = true;
+        }
+    }
+}
+
+// Une infobulle pour plusieurs éléments : après 500 ms (le délai de `Tooltip`) sur le même. `Tooltip`
+// n'en ferait paraître qu'une par élément, sous le pointeur.
+export component BulleDUnRang inherits Bulle {
+    // L'élément survolé (-1 : aucun) : en passant à un autre, le délai repart.
+    in property <int> rang: -1;
+    // Au-delà, le texte passe à la ligne.
+    in property <length> largeur-max;
+    // Elle va se montrer.
+    callback paraitre();
+    private property <bool> montree;
+
+    width: min(self.preferred-width, root.largeur-max);
+    height: self.preferred-height;
+    visible: root.montree && root.rang >= 0;
+    changed rang => {
+        root.montree = false;
+        // Sans élément, `restart` armerait pour toujours un minuteur que `running` tient arrêté.
+        if root.rang >= 0 {
+            attente.restart();
+        }
+    }
+
+    attente := Timer {
+        interval: 500ms;
+        running: root.rang >= 0 && !root.montree;
+        triggered => {
+            root.paraitre();
+            root.montree = true;
+        }
+    }
+}
+
+// Un bouton-pictogramme, de 32 px par défaut (navigation, repli de la barre latérale) : voile au
+// survol et à l'appui, pictogramme qui passe à la couleur du texte au survol. Éteint (`actif`
+// faux), il ne réagit plus et son pictogramme s'éteint, comme une touche du pad.
+export component BoutonIcone inherits Rectangle {
+    in property <image> icone;
+    in property <string> libelle;
+    in property <bool> actif: true;
+    in property <length> taille-icone: 16px;
+    // Le voile au survol (la croix d'un onglet prend celui de l'appui).
+    in property <color> voile-survol: Balise.survol;
+    // Son menu est ouvert.
+    in property <bool> enfonce;
+    // Ce qu'il règle est allumé : il garde le fond de l'appui.
+    in property <bool> allume;
+    // Le pointeur est dessus (pour une infobulle posée à côté, `BulleAuDessus`).
+    out property <bool> survole: souris.has-hover;
+    // Le bouton vient d'être pressé, avant le relâché qui en fait un clic.
+    callback appui();
+    callback clic();
+
+    width: 32px;
+    height: 32px;
+    border-radius: Balise.rayon;
+    background: !root.actif ? transparent : souris.pressed || root.allume ? Balise.appui : souris.has-hover || root.enfonce ? root.voile-survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-enabled: root.actif;
+    accessible-action-default => {
+        if root.actif {
+            root.appui();
+            root.clic();
+        }
+    }
+
+    souris := TouchArea {
+        enabled: root.actif;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                root.appui();
+            }
+        }
+        clicked => {
+            root.clic();
+        }
+    }
+
+    Icone {
+        width: root.taille-icone;
+        height: root.taille-icone;
+        source: root.icone;
+        colorize: !root.actif ? Balise.icone-eteinte : souris.has-hover || root.enfonce || root.allume ? Balise.texte : Balise.icone;
+    }
+}
+
+// Une touche de raccourci affichée (« Ctrl+F ») : texte secondaire dans un cadre fin.
+export component Touche inherits Rectangle {
+    in property <string> texte;
+    // Ce qu'elle ferait est éteint.
+    in property <bool> eteinte;
+
+    height: 18px;
+    width: libelle.preferred-width + 12px;
+    border-width: 1px;
+    border-color: root.eteinte ? Balise.trait : Balise.trait-net;
+    border-radius: Balise.rayon-petit;
+
+    libelle := Text {
+        text: root.texte;
+        font-size: Balise.t-petit;
+        color: root.eteinte ? Balise.texte-eteint : Balise.texte-2;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}

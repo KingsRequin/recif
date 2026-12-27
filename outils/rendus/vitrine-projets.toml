@@ -1,0 +1,39 @@
+# La page Projets, en clair : chaque dossier reste où il est. Rien n'y est vrai.
+# Rendu par `just rendu vitrine-projets clair` (format : app/src/rendu/scenario.rs).
+montre = 'D:\'
+largeur = 1360
+hauteur = 680
+theme = "clair"
+reglages = """
+roles_disques = { C = 'Windows', D = 'Création', E = 'Sauvegardes' }
+couleurs_disques = { D = 'jeux' }
+favoris = [
+  { nom = 'Bureau', chemin = '%USERPROFILE%\\Desktop', picto = 'monitor' },
+  { nom = 'Téléchargements', chemin = '%USERPROFILE%\\Downloads', picto = 'download' },
+  { nom = 'Documents', chemin = '%USERPROFILE%\\Documents', picto = 'file-text' },
+  { nom = 'Images', chemin = '%USERPROFILE%\\Pictures', picto = 'image' },
+  { nom = 'Musique', chemin = '%USERPROFILE%\\Music', picto = 'audio-lines' },
+]
+"""
+apercu = false
+fichiers = [
+  "Atelier/Récolte/Cargo.toml:320",
+  "Atelier/Boussole/app/build.gradle.kts:900",
+  "Atelier/Boussole/settings.gradle.kts:210",
+  "Atelier/Tri des photos/pyproject.toml:180",
+  "Atelier/Carnet de recettes/package.json:640",
+  "Atelier/Le phare/project.godot:1100",
+  "Atelier/Radio/CMakeLists.txt:400",
+  "Atelier/Plans de la cabane/plan.txt:1536",
+]
+medias = [
+  { nom = "Atelier/Récolte/.git/HEAD", source = "medias/branche.txt" },
+  { nom = "Atelier/Boussole/.git/HEAD", source = "medias/branche-principale.txt" },
+]
+pages = { projets = [
+  "Atelier/Récolte/", "Atelier/Boussole/", "Atelier/Le phare/", "Atelier/Tri des photos/",
+  "Atelier/Carnet de recettes/", "Atelier/Radio/", "Atelier/Plans de la cabane/",
+] }
+pages_creees = [{ nom = "Randonnées", picto = "star", couleur = "musique", elements = ["Atelier/Plans de la cabane/"] }]
+session = [{ rangees = [{ onglets = [{ page = "projets" }], actif = 0 }] }]
+gestes = [{ choisir = "Atelier/Boussole" }]

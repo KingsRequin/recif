@@ -1,0 +1,123 @@
+, | adresse : Recherche ; recherche : true "," false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ",,," false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+5 | adresse : Recherche ; recherche : true "5" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "555" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+; | adresse : Recherche ; recherche : true ";" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ";;;" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+< | adresse : Recherche ; recherche : true "<" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "<<<" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Alt+D | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Alt+Entrée | texte choisi : false ; lancés : [Proprietes(["a\\k2.txt"])]
+Alt+Maj+D | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Alt+Maj+P | aperçu : false ; texte choisi : false
+Alt+Maj+d | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Alt+Maj+p | aperçu : false ; texte choisi : false
+Alt+Maj+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; texte choisi : false
+Alt+Maj+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; texte choisi : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; texte choisi : false
+Alt+Maj+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Alt+Maj+↓ | texte choisi : false
+Alt+P | aperçu : false ; texte choisi : false
+Alt+d | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Alt+p | aperçu : false ; texte choisi : false
+Alt+← | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; texte choisi : false
+Alt+↑ | onglets : e (racine) d [1] ; dossier : Some("(racine)") ; choisis : a ; texte choisi : false || tenue : onglets : e (encore au-dessus) d [1] ; dossier : Some("(encore au-dessus)") ; choisis : (au-dessus) ; texte choisi : false
+Alt+→ | onglets : e c d [1] ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Ctrl+, | texte choisi : false ; boîte : Reglages ; clavier ailleurs : true
+Ctrl+B | barre : 56
+Ctrl+C | texte copié : Some("un texte") ; avis : Texte copié.
+Ctrl+Entrée | texte choisi : false
+Ctrl+F | adresse : Recherche ; recherche : true "" false ; texte choisi : false ; clavier ailleurs : true
+Ctrl+F10 | double : true true
+Ctrl+Fin | choisis : k3.txt ; texte choisi : false
+Ctrl+L | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Ctrl+Maj+, | texte choisi : false ; boîte : Reglages ; clavier ailleurs : true
+Ctrl+Maj+2 | vue : Miniatures ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+5 | vue : Compacte ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+6 | vue : Details ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+C | texte choisi : false ; texte copié : Some("\"a\\k2.txt\"") ; avis : Chemin copié.
+Ctrl+Maj+F | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Ctrl+Maj+Fin | choisis : k2.txt k3.txt ; texte choisi : false
+Ctrl+Maj+L | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Ctrl+Maj+N | texte choisi : false ; opérations : [Creer { dossier: "a", nom: "Nouveau dossier", genre: Dossier }]
+Ctrl+Maj+Origine | choisis : k1.txt k2.txt ; texte choisi : false
+Ctrl+Maj+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+T | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; texte choisi : false
+Ctrl+Maj+Tab | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Maj+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Ctrl+Maj+c | texte choisi : false ; texte copié : Some("\"a\\k2.txt\"") ; avis : Chemin copié.
+Ctrl+Maj+f | dossier : None ; adresse : Recherche ; recherche : true "" true ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Ctrl+Maj+l | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Ctrl+Maj+n | texte choisi : false ; opérations : [Creer { dossier: "a", nom: "Nouveau dossier", genre: Dossier }]
+Ctrl+Maj+t | onglets : e a d f [3] ; dossier : Some("f") ; choisis :  ; texte choisi : false
+Ctrl+Maj+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Ctrl+Maj+Échap | texte choisi : false
+Ctrl+Maj+← | texte choisi : false
+Ctrl+Maj+↑ | choisis : k1.txt k2.txt ; texte choisi : false
+Ctrl+Maj+→ | texte choisi : false
+Ctrl+Maj+↓ | choisis : k2.txt k3.txt ; texte choisi : false
+Ctrl+Origine | choisis : k1.txt ; texte choisi : false
+Ctrl+Page préc. | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Page suiv. | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+T | onglets : e a d a [3] ; choisis :  ; texte choisi : false
+Ctrl+Tab | onglets : e a d [2] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+Tab inverse | onglets : e a d [0] ; dossier : Some("e") ; choisis :  ; texte choisi : false || tenue : texte choisi : false
+Ctrl+V | texte choisi : false
+Ctrl+W | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Ctrl+Z | texte choisi : false ; opérations : [Inverse(Corbeille(["a\\Nouveau dossier"]))] ; avis : Annulé : la création de « Nouveau dossier ».
+Ctrl+b | barre : 56
+Ctrl+c | texte copié : Some("un texte") ; avis : Texte copié.
+Ctrl+f | adresse : Recherche ; recherche : true "" false ; texte choisi : false ; clavier ailleurs : true
+Ctrl+l | adresse : Saisie ; texte choisi : false ; clavier ailleurs : true
+Ctrl+t | onglets : e a d a [3] ; choisis :  ; texte choisi : false
+Ctrl+v | texte choisi : false
+Ctrl+w | onglets : e d [1] ; dossier : Some("d") ; choisis :  ; texte choisi : false || tenue : onglets : c [0] ; double : false false ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Ctrl+z | texte choisi : false ; opérations : [Inverse(Corbeille(["a\\Nouveau dossier"]))] ; avis : Annulé : la création de « Nouveau dossier ».
+Ctrl+Échap | texte choisi : false
+Ctrl+← | texte choisi : false
+Ctrl+↑ | choisis : k1.txt ; texte choisi : false
+Ctrl+→ | texte choisi : false
+Ctrl+↓ | choisis : k3.txt ; texte choisi : false
+Entrée | texte choisi : false ; lancés : [Ouvrir("a\\k2.txt")]
+Espace | en grand : true ; texte choisi : false ; clavier ailleurs : true
+F10 | double : false false
+F12 | lancés : [ClaudeCode("a")]
+F2 | texte choisi : false ; nom : 1 "k2.txt"
+F3 | adresse : Recherche ; recherche : true "" false ; texte choisi : false ; clavier ailleurs : true
+F5 | texte choisi : false ; disques : 4
+Fin | choisis : k3.txt ; texte choisi : false
+K | adresse : Recherche ; recherche : true "K" false ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "KKK" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+, | adresse : Recherche ; recherche : true "," false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ",,," false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+5 | adresse : Recherche ; recherche : true "5" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "555" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+; | adresse : Recherche ; recherche : true ";" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true ";;;" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+< | adresse : Recherche ; recherche : true "<" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "<<<" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+Entrée | texte choisi : false ; lancés : [Ouvrir("a\\k2.txt")]
+Maj+F10 | texte choisi : false ; menu : Actions -1 false ; clavier ailleurs : true
+Maj+F12 | lancés : [Codex("a")]
+Maj+F3 | adresse : Recherche ; recherche : true "" false ; texte choisi : false ; clavier ailleurs : true
+Maj+F5 | texte choisi : false ; disques : 4
+Maj+Fin | choisis : k2.txt k3.txt ; texte choisi : false
+Maj+K | adresse : Recherche ; recherche : true "K" false ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "KKK" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+Menu | texte choisi : false ; menu : Actions -1 false ; clavier ailleurs : true
+Maj+Origine | choisis : k1.txt k2.txt ; texte choisi : false
+Maj+Page préc. | choisis : k1.txt k2.txt ; texte choisi : false
+Maj+Page suiv. | choisis : k2.txt k3.txt ; texte choisi : false
+Maj+Retour arrière | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; texte choisi : false
+Maj+Tab | texte choisi : false
+Maj+Tab inverse | texte choisi : false
+Maj+k | adresse : Recherche ; recherche : true "k" false ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "kkk" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Maj+Échap | texte choisi : false
+Maj+← | texte choisi : false
+Maj+↑ | choisis : k1.txt k2.txt ; texte choisi : false
+Maj+→ | texte choisi : false
+Maj+↓ | choisis : k2.txt k3.txt ; texte choisi : false
+Menu | texte choisi : false ; menu : Actions -1 false ; clavier ailleurs : true
+Origine | choisis : k1.txt ; texte choisi : false
+Page préc. | choisis : k1.txt ; texte choisi : false
+Page suiv. | choisis : k3.txt ; texte choisi : false
+Retour arrière | onglets : e b d [1] ; dossier : Some("b") ; choisis :  ; texte choisi : false
+Tab | panneau : Second ; dossier : Some("c") ; choisis :  ; texte choisi : false
+Tab inverse | texte choisi : false
+k | adresse : Recherche ; recherche : true "k" false ; texte choisi : false ; clavier ailleurs : true || tenue : adresse : Recherche ; recherche : true "kkk" false ; choisis :  ; texte choisi : false ; clavier ailleurs : true
+Échap | texte choisi : false
+← | texte choisi : false
+↑ | choisis : k1.txt ; texte choisi : false
+→ | texte choisi : false
+↓ | choisis : k3.txt ; texte choisi : false

@@ -1,0 +1,220 @@
+// Le pied de l'aperçu (`.ep-ap-pied`, dessins A et F) : ce que l'on fait de l'élément montré.
+
+import { AssistantUi, AssistantsMontres, AssistantsUi } from "assistants.slint";
+import { Balise } from "theme.slint";
+import { Bulle, Icone, Touche } from "icone.slint";
+import { ApercuUi, ApercuVue } from "apercu-vue.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Un bouton du pied (`.ep-ap-b`) : pictogramme, libellé et, s'il y en a un, son raccourci.
+component BoutonPied inherits Rectangle {
+    in property <image> icone;
+    in property <string> libelle;
+    in property <string> touche;
+    in property <string> infobulle;
+    // Sans son libellé, que dit l'infobulle, faute de place.
+    in property <bool> sans-libelle;
+    // Pourquoi il est éteint, que dit alors l'infobulle ; vide : il est allumé.
+    in property <string> refus;
+    private property <bool> actif: root.refus == "";
+    // La couleur du pictogramme, survolé ou non ; celle des autres icônes sans elle.
+    in property <color> teinte: souris.has-hover ? Balise.texte : Balise.icone;
+    callback clic();
+
+    height: 30px;
+    width: contenu.preferred-width;
+    border-radius: Balise.rayon-petit;
+    background: !root.actif ? transparent : souris.pressed ? Balise.appui : souris.has-hover ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-description: root.refus;
+    accessible-enabled: root.actif;
+    accessible-action-default => {
+        if root.actif {
+            root.clic();
+        }
+    }
+
+    souris := TouchArea {
+        enabled: root.actif;
+        clicked => {
+            root.clic();
+        }
+    }
+
+    contenu := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.icone;
+                colorize: !root.actif ? Balise.icone-eteinte : souris.pressed ? Balise.vive(root.teinte) : root.teinte;
+            }
+        }
+        if !root.sans-libelle: Text {
+            text: root.libelle;
+            color: root.actif ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+        }
+        if root.touche != "": VerticalLayout {
+            alignment: center;
+            Touche {
+                texte: root.touche;
+                eteinte: !root.actif;
+            }
+        }
+    }
+
+    Tooltip {
+        Bulle {
+            texte: root.actif ? root.infobulle : root.refus;
+        }
+    }
+}
+
+// La largeur d'un bouton du pied avec tout ce qu'il dit, et l'écart qui le suit. Ne se voit pas.
+component Mesure inherits Rectangle {
+    in property <string> libelle;
+    in property <string> touche;
+    out property <length> largeur: 20px + 16px + 8px + nom.preferred-width + (root.touche == "" ? 0px : 8px + cle.width) + 6px;
+
+    visible: false;
+    width: 0px;
+    height: 0px;
+
+    nom := Text {
+        text: root.libelle;
+    }
+    cle := Touche {
+        texte: root.touche;
+    }
+}
+
+// Ouvrir ; pour un raccourci, aller à sa cible ; au bord droit, les assistants dans un dossier, ou
+// la vue en grand d'un fichier.
+export component PiedApercu inherits Rectangle {
+    private property <ApercuVue> vue: ApercuUi.vue;
+    private property <AssistantsMontres> montres: AssistantsUi.montres(root.vue.chez-un-serveur);
+    // À côté d'« Aller à la cible », tout ne tient pas dans un panneau étroit.
+    private property <bool> serre: root.vue.peut-aller && root.width < 440px;
+
+    private property <string> touche-claude: AssistantsUi.touche(AssistantUi.claude-code, root.montres);
+    private property <string> touche-codex: AssistantsUi.touche(AssistantUi.codex, root.montres);
+    // Ce que prennent les boutons d'un dossier, touches comprises : les marges, puis chacun avec son écart. L'utilisateur
+    // choisit les touches (R2908).
+    private property <length> tout: 12px + (root.vue.peut-ouvrir ? ouvrir.largeur : 0px)
+        + (root.vue.peut-aller ? aller.largeur : 0px)
+        + (root.montres.claude-code ? claude.largeur : 0px) + (root.montres.codex ? codex.largeur : 0px);
+
+    // Un panneau étroit perd les touches des assistants, puis, s'ils sont deux, leurs noms ; l'infobulle les dit.
+    private property <bool> sans-touches: root.width < root.tout || (AssistantsUi.nombre(root.montres) > 1 && root.width < 460px);
+    private property <bool> sans-noms: AssistantsUi.nombre(root.montres) > 1 && root.width < 350px;
+
+    height: Balise.h-pied;
+    background: Balise.boitier;
+    border-bottom-left-radius: Balise.rayon - 1px;
+    border-bottom-right-radius: Balise.rayon - 1px;
+
+    ouvrir := Mesure {
+        libelle: "Ouvrir";
+    }
+    aller := Mesure {
+        libelle: "Aller à la cible";
+    }
+    claude := Mesure {
+        libelle: AssistantsUi.nom(AssistantUi.claude-code);
+        touche: root.touche-claude;
+    }
+    codex := Mesure {
+        libelle: AssistantsUi.nom(AssistantUi.codex);
+        touche: root.touche-codex;
+    }
+
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    HorizontalLayout {
+        y: 1px;
+        height: parent.height - 1px;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 6px;
+        if root.vue.peut-ouvrir: VerticalLayout {
+            alignment: center;
+            BoutonPied {
+                icone: root.vue.est-dossier ? @image-url("../icones/lucide/folder-open.svg") : @image-url("../icones/lucide/external-link.svg");
+                libelle: "Ouvrir";
+                infobulle: "Ouvrir (Entrée)";
+                // Un dossier distant s'ouvre dans l'onglet.
+                refus: root.vue.est-dossier ? "" : root.vue.refus;
+                clic => {
+                    ApercuUi.ouvrir();
+                }
+            }
+        }
+        if root.vue.peut-aller: VerticalLayout {
+            alignment: center;
+            BoutonPied {
+                icone: @image-url("../icones/lucide/folder-open.svg");
+                libelle: "Aller à la cible";
+                infobulle: "Montrer la cible dans la liste";
+                clic => {
+                    ApercuUi.aller-a-la-cible();
+                }
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        if root.vue.est-dossier && root.montres.claude-code: VerticalLayout {
+            alignment: center;
+            BoutonPied {
+                icone: AssistantsUi.picto(AssistantUi.claude-code);
+                libelle: AssistantsUi.nom(AssistantUi.claude-code);
+                touche: root.sans-touches ? "" : root.touche-claude;
+                sans-libelle: root.sans-noms;
+                teinte: Balise.c-applis;
+                infobulle: Raccourcis.avec(AssistantsUi.nom(AssistantUi.claude-code) + " dans ce dossier", root.touche-claude);
+                refus: root.vue.refus;
+                clic => {
+                    ApercuUi.ouvrir-l-assistant(AssistantUi.claude-code);
+                }
+            }
+        }
+        if root.vue.est-dossier && root.montres.codex: VerticalLayout {
+            alignment: center;
+            BoutonPied {
+                icone: AssistantsUi.picto(AssistantUi.codex);
+                libelle: AssistantsUi.nom(AssistantUi.codex);
+                touche: root.sans-touches ? "" : root.touche-codex;
+                sans-libelle: root.sans-noms;
+                teinte: Balise.c-applis;
+                infobulle: Raccourcis.avec(AssistantsUi.nom(AssistantUi.codex) + " dans ce dossier", root.touche-codex);
+                refus: root.vue.refus;
+                clic => {
+                    ApercuUi.ouvrir-l-assistant(AssistantUi.codex);
+                }
+            }
+        }
+        if root.vue.peut-agrandir: VerticalLayout {
+            alignment: center;
+            BoutonPied {
+                icone: @image-url("../icones/lucide/maximize-2.svg");
+                libelle: "En grand";
+                // À côté d'« Aller à la cible », tout ne tient pas dans un panneau étroit.
+                touche: root.serre ? "" : "Espace";
+                sans-libelle: root.serre;
+                infobulle: "Voir en grand (Espace)";
+                clic => {
+                    ApercuUi.ouvrir-grand();
+                }
+            }
+        }
+    }
+}

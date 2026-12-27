@@ -1,0 +1,13 @@
+# Un JSON écrit sur une seule ligne (R269) : remis en lignes, clés et nombres tels quels.
+# Rendu par `just rendu apercu-json` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "config.toml", source = "medias/config.toml" },
+  { nom = "donnees.json", source = "medias/donnees.json" },
+  { nom = "guide.md", source = "medias/guide.md" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "donnees.json" }]

@@ -1,0 +1,13 @@
+# Un menu plus haut que la fenêtre, descendu à la molette : ses dernières lignes, et sa barre au bord droit.
+# Rendu par `just rendu menu-defile` (format : app/src/rendu/scenario.rs).
+largeur = 720
+hauteur = 400
+apercu = false
+fichiers = ["Captures/", "Musique/", "notes.txt:2048"]
+etiquettes = { "Musique" = "rose", "notes.txt" = "vert" }
+gestes = [
+  { choisir = "notes.txt" },
+  { clic = [560.0, 198.0], bouton = "droit" },
+  { molette = [500.0, 200.0, -600.0] },
+  { attendre = 300 },
+]

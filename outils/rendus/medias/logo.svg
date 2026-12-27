@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120" viewBox="0 0 320 120">
+  <rect x="4" y="4" width="312" height="112" rx="16" fill="#101113" stroke="#22D3C5" stroke-width="4"/>
+  <circle cx="64" cy="60" r="30" fill="#FF5C93"/>
+  <text x="112" y="74" font-family="Segoe UI" font-size="40" font-weight="700" fill="#E1E5EA">Récif</text>
+</svg>

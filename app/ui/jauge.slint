@@ -1,0 +1,30 @@
+// La jauge, un voyant en barre (disques de la barre latérale, opération en cours de la barre du
+// bas) : une piste au bord de 1 px `jauge-trait`, visible sur le boîtier, le survol et l'appui,
+// et un remplissage dessiné par-dessus, qui couvre ce bord sur toute la hauteur.
+
+import { Balise } from "theme.slint";
+
+export component Jauge inherits Rectangle {
+    // La part remplie, ramenée entre 0 et 1.
+    in property <float> part;
+    in property <color> couleur: Balise.voyant;
+    // Éteinte (un disque qui ne répond pas) : la piste seule.
+    in property <bool> allumee: true;
+
+    border-radius: self.height / 2;
+    clip: true;
+
+    Rectangle {
+        border-radius: parent.border-radius;
+        background: Balise.jauge-fond;
+        border-width: 1px;
+        border-color: Balise.jauge-trait;
+    }
+
+    if root.allumee: Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.part, 0, 1);
+        border-radius: parent.border-radius;
+        background: root.couleur;
+    }
+}

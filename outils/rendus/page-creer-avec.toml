@@ -1,0 +1,22 @@
+# « Nouvelle page… », au bout d'« Ajouter à une page », pour deux éléments, dans la plus petite fenêtre : la
+# boîte y tient entière, et son nom déjà pris se dit sous le champ.
+# Rendu par `just rendu page-creer-avec` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 400
+apercu = false
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "notes.txt:2048"]
+pages_creees = [{ nom = "Musique", picto = "music", couleur = "musique" }]
+gestes = [
+  { choisir = "Captures" },
+  { ajouter = "Musique" },
+  { touche = "Menu" },
+  { touche = "Haut", repetitions = 4 },
+  { touche = "Droite" },
+  { touche = "Fin" },
+  { photo = "page-creer-avec-menu.png" },
+  { touche = "Entree" },
+  { photo = "page-creer-avec-annonce.png" },
+  { saisie = "musique" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

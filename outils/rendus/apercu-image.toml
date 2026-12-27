@@ -1,0 +1,13 @@
+# Une photo dans l'aperçu (dessin A, R266) : à 1920 × 1030, décodée par WIC à la taille du média
+# (507 × 610 px à 1,0), ajustée, coupée au rayon 3 et liserée ; ses infos lues en tête
+# (Dimensions, Prise le, Appareil, Prise de vue), puis celles de la liste.
+# Rendu par `just rendu apercu-image` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "photo de vacances.jpg" }]

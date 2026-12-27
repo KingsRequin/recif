@@ -1,0 +1,293 @@
+// Le panneau d'aperçu (dessin A du plan 3, maquette `.ep-apercu`) : une carte à droite de la
+// liste, ou dessous quand la fenêtre est nettement plus haute que large (R263). Sa tête dit ce
+// qui est choisi (pictogramme et nom), le média le montre, les infos disent ce que la liste et la
+// lecture en savent, le pied l'ouvre. Ce qu'il montre vient du Rust (`app/src/apercu/modele.rs`),
+// sa place aussi (`recif_core::apercu::place`) : Slint ne fait que les poser.
+
+import { Balise } from "theme.slint";
+import { BandeEtiquette } from "bande-etiquette.slint";
+import { Icone } from "icone.slint";
+import { Panneaux } from "panneaux.slint";
+import { CoteUi, Rect } from "zones.slint";
+import { TexteCite } from "citation.slint";
+import { ApercuUi, ApercuVue, GenreVue, InfoVue } from "apercu-vue.slint";
+import { MediaApercu } from "apercu-media.slint";
+import { PiedApercu } from "apercu-pied.slint";
+
+// La ligne d'origine (`.ep-ap-orig`), à deux panneaux : de quel panneau vient ce qui se montre.
+component LigneOrigine inherits Rectangle {
+    private property <bool> second: Panneaux.actif == CoteUi.second;
+
+    height: Balise.h-origine;
+    background: Balise.boitier;
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    HorizontalLayout {
+        y: 0;
+        height: parent.height - 1px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: Panneaux.empiles
+                    ? (root.second ? @image-url("../icones/lucide/panel-bottom.svg") : @image-url("../icones/lucide/panel-top.svg"))
+                    : (root.second ? @image-url("../icones/lucide/panel-right.svg") : @image-url("../icones/lucide/panel-left.svg"));
+                colorize: Balise.voyant;
+            }
+        }
+        Text {
+            text: "Aperçu du panneau " + (Panneaux.empiles ? (root.second ? "du bas" : "du haut") : (root.second ? "de droite" : "de gauche"));
+            font-size: Balise.t-petit;
+            color: Balise.texte-2;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Les infos (`.ep-ap-infos`) : libellés en texte-2 dans une colonne à la largeur du plus long,
+// valeurs en texte. Chaque ligne tient sur une ligne de texte (`Balise.h-info`, R328) : une
+// valeur chemin s'abrège au milieu (« E:\…\Vacances »), une autre trop longue (un type) se
+// coupe à sa fin ; abrégée, elle paraît entière au survol. Quand elles ne tiennent pas dans la
+// hauteur qu'on leur laisse (le média garde ses 160 px, R332), elles défilent, sans barre,
+// comme le corps de la barre latérale ; celles d'un autre sujet repartent de leur haut.
+component InfosApercu inherits Rectangle {
+    in property <[InfoVue]> infos;
+    // Le numéro du sujet (`ApercuVue.sujet`).
+    in property <int> sujet;
+    // Leur hauteur entière, marges comprises.
+    out property <length> hauteur-naturelle: liste.preferred-height;
+
+    private property <length> marge-x: 16px;
+    private property <length> marge-y: 14px;
+    private property <length> espace: 7px;
+    private property <length> ecart: 16px;
+    private property <length> colonne: mesure.preferred-width;
+    private property <length> largeur-valeur: max(0px, root.width - 2 * root.marge-x - root.colonne - root.ecart);
+
+    // La colonne des libellés prend la largeur du plus long : mesurée ici, jamais dessinée.
+    Rectangle {
+        visible: false;
+        mesure := VerticalLayout {
+            for info in root.infos: Text {
+                text: info.libelle;
+            }
+        }
+    }
+
+    changed sujet => {
+        defile.content-y = 0;
+    }
+
+    defile := Flickable {
+        width: root.width;
+        height: root.height;
+        content-width: self.width;
+        content-height: max(self.height, liste.preferred-height);
+
+        liste := VerticalLayout {
+            alignment: start;
+            padding-left: root.marge-x;
+            padding-right: root.marge-x;
+            padding-top: root.marge-y;
+            padding-bottom: root.marge-y;
+            spacing: root.espace;
+            for info in root.infos: HorizontalLayout {
+                spacing: root.ecart;
+                height: Balise.h-info;
+                Text {
+                    width: root.colonne;
+                    text: info.libelle;
+                    color: Balise.texte-2;
+                    vertical-alignment: center;
+                }
+                HorizontalLayout {
+                    private property <length> place: root.largeur-valeur - (info.etiquette != 0 ? 11px : 0px);
+                    spacing: 8px;
+                    if info.etiquette != 0: VerticalLayout {
+                        alignment: center;
+                        BandeEtiquette {
+                            numero: info.etiquette;
+                        }
+                    }
+                    TexteCite {
+                        // Largeur donnée : elle passe avant celle de sa forme la plus courte, qui se
+                        // coupe encore à sa fin plutôt que de déborder.
+                        width: parent.place;
+                        abreges: info.abreges;
+                        principal: true;
+                        place-a-droite: parent.place + root.marge-x;
+                        bulle-vue(oui) => {
+                            ApercuUi.bulle-d-info = oui;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// La carte de l'aperçu.
+export component PanneauApercu inherits Rectangle {
+    // En bas de la liste : le média à gauche (60 %), les infos à droite.
+    in property <bool> en-bas;
+    private property <ApercuVue> vue: ApercuUi.vue;
+    private property <bool> avec-tete: root.vue.nom != "";
+    private property <bool> avec-infos: root.vue.infos.length > 0;
+    private property <bool> avec-pied: root.vue.peut-ouvrir || root.vue.peut-agrandir;
+    private property <length> marge-media: 14px;
+    // À droite, le média garde au moins 160 px de haut ; les infos défilent sous lui (R332,
+    // `MEDIA_AU_MOINS` de `place.rs`).
+    private property <length> media-au-moins: 160px;
+    // En bas, la part du média, entre le trait gauche de la carte et celui des infos : 60 % en
+    // pixels entiers, mais les infos gardent de quoi y voir une date entière ; calculée en Rust
+    // avec la place (R330).
+    private property <length> part-media-en-bas: ApercuUi.part-media-en-bas;
+    // Le dedans de la carte, sous la tête (et la ligne d'origine, dont le Rust compte la hauteur :
+    // `LIGNE_D_ORIGINE` de `place.rs`) et au-dessus du pied, son trait compris.
+    private property <length> bas-tete: 1px + (root.avec-tete ? Balise.h-adr : 0px);
+    private property <length> haut-corps: root.bas-tete + (Panneaux.double ? Balise.h-origine : 0px);
+    private property <length> bas-corps: root.height - 1px - (root.avec-pied ? Balise.h-pied : 0px);
+
+    // Public : la fenêtre la rappelle quand le Rust a branché son rappel. La zone part en
+    // pixels logiques, et de nouveau quand l'échelle change : le cadre est en pixels physiques.
+    // Rien tant que la vue en grand est ouverte : elle annonce la sienne ; à sa fermeture, celle
+    // du panneau revient.
+    public function annoncer() {
+        if !ApercuUi.en-grand {
+            ApercuUi.zone-media(root.zone-media);
+        }
+    }
+    private property <bool> en-grand: ApercuUi.en-grand;
+    changed en-grand => {
+        root.annoncer();
+    }
+    private property <Rect> zone-media: {
+        x: media.absolute-position.x,
+        y: media.absolute-position.y,
+        largeur: media.width,
+        hauteur: media.height,
+    };
+    private property <float> echelle: 1px / 1phx;
+    changed zone-media => {
+        root.annoncer();
+    }
+    changed echelle => {
+        root.annoncer();
+    }
+
+    background: Balise.ecran;
+    border-width: 1px;
+    border-color: Balise.trait;
+    border-radius: Balise.rayon;
+
+    // La tête (`.ep-ap-tete`) : le pictogramme de la famille et le nom, sur le boîtier.
+    if root.avec-tete: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: Balise.h-adr;
+        background: Balise.boitier;
+        border-top-left-radius: Balise.rayon - 1px;
+        border-top-right-radius: Balise.rayon - 1px;
+
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Balise.trait;
+        }
+
+        HorizontalLayout {
+            y: 0;
+            height: parent.height - 1px;
+            padding-left: 14px;
+            padding-right: 14px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                Icone {
+                    source: root.vue.genre == GenreVue.plusieurs ? @image-url("../icones/lucide/copy.svg") : root.vue.picto;
+                    colorize: root.vue.genre == GenreVue.plusieurs ? Balise.icone : Balise.couleur(root.vue.famille);
+                }
+            }
+            Text {
+                text: root.vue.nom;
+                font-size: Balise.t-moyen;
+                font-weight: 700;
+                color: Balise.texte;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    // Sans tête, elle a les coins du haut de la carte.
+    if Panneaux.double: LigneOrigine {
+        x: 1px;
+        y: root.bas-tete;
+        width: root.width - 2px;
+        border-top-left-radius: root.avec-tete ? 0px : Balise.rayon - 1px;
+        border-top-right-radius: self.border-top-left-radius;
+    }
+
+    // Le média, puis les infos : dessous à droite, à côté en bas, séparés par un trait. À
+    // droite, le média prend ce que les infos laissent, au moins 160 px ; l'image s'y ajuste
+    // pour les lignes que son genre peut montrer, calculées en Rust (R332) : elle n'est pas
+    // relue quand celles de la lecture arrivent, et se centre dans ce qu'elles laissent.
+    media := MediaApercu {
+        x: root.marge-media;
+        y: root.haut-corps + root.marge-media;
+        // Sa marge part du bord de la carte : 13 px dans le dedans, à droite comme en bas.
+        width: (root.en-bas && root.avec-infos ? root.part-media-en-bas : root.width - 2px) - 2 * (root.marge-media - 1px);
+        height: root.en-bas || !root.avec-infos
+            ? root.bas-corps - self.y - root.marge-media
+            : max(root.media-au-moins, root.bas-corps - infos.hauteur-naturelle - 1px - self.y - root.marge-media);
+        vue: root.vue;
+        place-image: ApercuUi.place-image;
+        region: ApercuUi.region;
+        place-region: ApercuUi.place-region;
+        zoom: ApercuUi.zoom;
+        trame: ApercuUi.trame;
+        molette(crans, en-largeur, x, y) => {
+            ApercuUi.molette(crans, en-largeur, x, y);
+        }
+        glisser(dx, dy) => {
+            ApercuUi.glisser-image(dx, dy);
+        }
+        remettre => {
+            ApercuUi.remettre-image();
+        }
+    }
+
+    if root.avec-infos: Rectangle {
+        x: root.en-bas ? infos.x - 1px : 1px;
+        y: root.en-bas ? root.haut-corps : infos.y - 1px;
+        width: root.en-bas ? 1px : root.width - 2px;
+        height: root.en-bas ? root.bas-corps - root.haut-corps : 1px;
+        background: Balise.trait;
+    }
+
+    infos := InfosApercu {
+        x: root.en-bas ? 1px + root.part-media-en-bas + 1px : 1px;
+        width: root.width - 1px - self.x;
+        y: root.en-bas ? root.haut-corps : media.y + media.height + root.marge-media + 1px;
+        height: root.bas-corps - self.y;
+        visible: root.avec-infos;
+        infos: root.vue.infos;
+        sujet: root.vue.sujet;
+    }
+
+    // Le pied (`.ep-ap-pied`).
+    if root.avec-pied: PiedApercu {
+        x: 1px;
+        y: root.bas-corps;
+        width: root.width - 2px;
+    }
+}

@@ -1,0 +1,15 @@
+# Un son dans l'aperçu (dessin D) : sa pochette, ses étiquettes, son onde lue à moitié, sa barre. Rendu
+# par `just rendu apercu-son` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "chanson.mp3", source = "medias/chanson.mp3" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "chanson.mp3" },
+  { clic = [1399.0, 536.0] },
+  { position = [1.6, 4.05] },
+  { survol = [900.0, 600.0] },
+]

@@ -1,0 +1,22 @@
+# La même note dans la fenêtre la plus étroite, puis la barre latérale dépliée.
+largeur = 640
+hauteur = 400
+apercu = false
+everything = true
+sans_everything = "arrete"
+fichiers = [
+  "Voyage/", "Voyage/billets.pdf:88000@-86400", "Voyage/plan du voyage.txt:900@-3600",
+  "Voyage/Photos/port.jpg:1153434", "Voyage/Photos/voyage en train.jpg:2453434@-172800",
+  "Projets/", "Projets/target/voyage.exe:310000@-600", "Projets/voyage de printemps/",
+  "Projets/voyage de printemps/budget du voyage.xlsx:24576@-7200",
+  "bagages.txt:2048", "voyage.docx:58200@-1800",
+]
+gestes = [
+  { saisie = "voyage" },
+  { touche = "b", ctrl = true },
+  { attendre = 300 },
+  { photo = "recherche-sans-everything-etroite-depliee.png" },
+  { touche = "b", ctrl = true },
+  { survol = [-1.0, -1.0] },
+  { attendre = 300 },
+]

@@ -1,0 +1,523 @@
+// La barre du bas de la carte du panneau (maquette `.ep-pied`) : les actions sur les fichiers,
+// la ligne de l'opération en cours (dessin D), l'état du dossier, puis le choix de la vue et le bouton
+// des options d'affichage.
+
+import { Balise } from "theme.slint";
+import { PetitBouton } from "petit-bouton.slint";
+import { Panneaux } from "panneaux.slint";
+import { BoutonIcone, BulleAuDessus } from "icone.slint";
+import { ChoixVue, VueListe } from "choix-vue.slint";
+import { LigneOperation } from "ligne-operation.slint";
+import { RangeeActions } from "actions-barre.slint";
+import { ActionUi, LigneAction } from "menu-actions.slint";
+import { GenreMenuUi } from "menu-options.slint";
+import { Citation, Mesure, TexteCite, TexteEtat } from "citation.slint";
+
+export component BarreBas inherits Rectangle {
+    // Le panneau d'en face a la main : ni actions, ni « Plus », ni opération. Leur place compte
+    // encore dans la disposition : la barre garde sa hauteur, et la liste ne bouge pas d'un panneau
+    // à l'autre.
+    in property <bool> eteint;
+    // « 1 sélectionné (1,1 Mo) », « 54 éléments », « 313 Go libres » ; un texte vide ne se
+    // montre pas.
+    in property <string> selection;
+    in property <string> elements;
+    // Le même sur deux lignes en petit, où la place manque.
+    in property <string> elements-courts;
+    in property <string> libre;
+    // Un lieu distant, dont les éléments portent l'heure de la lecture.
+    in property <bool> ailleurs;
+    // La liste montre le dossier à plat : le bouton des options reste allumé.
+    in property <bool> a-plat;
+    // Un avis bref, à la place du texte de la sélection : il part au premier changement de
+    // dossier ou de sélection (texte vide : rien). Un nom qu'il cite s'abrège au milieu, et lui
+    // seul (R167).
+    in property <Citation> avis;
+    private property <bool> avec-bouton: Panneaux.avis-bouton != "" && root.avis.texte != "";
+    // Où est le résultat choisi de « Partout », ou ce que dit un lieu distant, à la place de la sélection, sauf pendant un
+    // avis. Il s'abrège au milieu, et ne prend jamais qu'une ligne : le compte des résultats reste.
+    in property <Citation> chemin;
+    // Le bouton à côté de ce que dit un lieu distant ; vide sans lui.
+    in property <string> bouton;
+    callback agir-ailleurs(string);
+    // Celui qui se montre à côté du texte : celui d'un avis, sinon celui du lieu distant.
+    private property <string> bouton-du-texte: root.avec-bouton ? Panneaux.avis-bouton : root.avis.texte == "" ? root.bouton : "";
+    // La taille de ce résultat, après son dossier s'il se montre entier avec elle (`avec-taille`).
+    in property <string> taille;
+    private property <Citation> cite: root.avis.texte != "" ? root.avis : root.chemin;
+
+    // Les boutons d'action avant « Plus », allumés d'après ce qui est choisi
+    // (`actions::active`).
+    in property <[LigneAction]> boutons;
+    // Le menu ouvert : le bouton de « Plus » ou des options se montre enfoncé.
+    in property <GenreMenuUi> menu;
+    callback choisir-action(ActionUi);
+    // Le coin haut-gauche du bouton « Plus », dans la fenêtre : son menu s'ouvre au-dessus.
+    callback ouvrir-plus(length, length);
+
+    // L'opération en cours (dessin D) : « Copie de 120 éléments » (texte vide : pas de ligne),
+    // son genre (0 copie, 1 déplacement, 2 suppression), sa part faite (0 à 1) et les autres
+    // opérations en cours de la fenêtre. Le nom qu'elle cite s'abrège au milieu.
+    in property <Citation> operation;
+    in property <int> operation-genre;
+    in property <float> operation-part;
+    in property <int> operation-autres;
+    callback arreter-operation();
+
+    in property <VueListe> vue-montree;
+    callback changer-vue(VueListe);
+    // Le bord droit du menu des options d'affichage, et le haut de leur bouton, dans la fenêtre.
+    callback ouvrir-options(length, length);
+
+    // La carte du panneau, dont la barre occupe toute la largeur moins son trait. Les paliers
+    // suivent la maquette (`.ep-pied`) :
+    // - moins de 1100 px, ou pendant une opération dont le libellé (son nom abrégé) et l'état
+    //   entier ne tiennent plus à côté d'eux : les libellés des actions partent, l'infobulle
+    //   reste ;
+    // - moins de 796 px : tout se serre ; moins de 760 px : l'état passe sur deux lignes en petit ;
+    // - moins de 500 px, ou quand une seule rangée ne tient pas même au plus serré, l'état sur
+    //   deux lignes à son plancher lisible (une opération en cours) : les actions prennent leur
+    //   propre rangée au-dessus du reste.
+    private property <length> carte: root.width + 2px;
+    private property <bool> avec-libelles: root.carte >= 1100px
+        && (root.operation.texte == "" || root.libelles-tiennent);
+    // Les écarts se serrent un peu avant l'état : à 760 px, les élargir ne laisserait plus de place
+    // au bouton des options sur une seule rangée, pendant une opération.
+    private property <bool> serree: root.carte < 760px + root.place-des-options;
+    // Sans libellés, les boutons se serrent comme dans la disposition étroite.
+    private property <length> marge-bouton: root.serree ? 6px : root.avec-libelles ? 9px : 7px;
+    // Pendant une opération, la barre cède dans cet ordre : le nom cité dans son libellé s'abrège
+    // au milieu, les libellés des actions partent, son libellé se coupe à sa fin, le nom cité
+    // dans un avis s'abrège, l'état passe sur deux lignes en petit (`deux-lignes`), puis la barre
+    // passe sur deux rangées (`une-rangee-tient`). Les autres textes de l'état ne se coupent
+    // jamais (`etat-lisible`). Les libellés des
+    // actions tiennent-ils encore avec la ligne de l'opération au nom abrégé, sans coupure, et
+    // l'état entier, un avis compris (la largeur que la disposition lui donne avant de couper la
+    // ligne de l'opération : `sans-la-taille`) ? Mesuré sur des copies, à 9 px de marge
+    // (celle des libellés) : rien de ce calcul ne dépend des libellés montrés.
+    private property <bool> libelles-tiennent: 6px + actions-avec-libelles.preferred-width + root.ecart
+        + ligne-nom-abrege.min-width + root.ecart + root.ecart + root.sans-la-taille
+        + root.ecart + vue.min-width + root.place-des-options + 6px <= root.width;
+    private property <length> marge-trait: root.serree ? 4px : 6px;
+    private property <length> ecart: root.serree ? 8px : 12px;
+    private property <bool> etat-sur-deux-lignes: root.carte < 760px;
+    private property <bool> deux-rangees: root.carte < 500px || !root.une-rangee-tient;
+    // Le bouton des options et ses 4 px, à droite du choix de la vue. Sur deux rangées, il va au
+    // bout de celle des actions : pendant une opération, la seconde n'a plus de place (R889).
+    private property <length> place-des-options: root.une-page ? 0px : 36px;
+    // Une page n'a qu'une vue, dans son ordre : ni le choix de la vue ni les options n'y agiraient (R1204). La
+    // corbeille, les Récents et les conteneurs non plus.
+    private property <bool> une-page: root.vue-montree == VueListe.fiches || root.vue-montree == VueListe.jeux || root.vue-montree == VueListe.corbeille || root.vue-montree == VueListe.recents || root.vue-montree == VueListe.docker;
+    // La place de l'état au plus serré, sur une seule rangée : 6 px de marge, les actions, puis
+    // le reste à ses minimums, `ecart` entre eux (l'espace libre en compte un de plus) : la
+    // ligne de l'opération (libellé réduit à « … », trait de tête compris, à sa forme la plus
+    // large), l'état, le choix de la vue et les options. Sur la seconde de deux rangées, la même
+    // sans les actions ni les options. Rien de ce calcul ne dépend du nombre de rangées, ni de la
+    // part faite.
+    private property <length> place-d-une-rangee: root.width - 12px - actions.width
+        - (root.operation.texte != "" ? ligne-au-plus-serre.min-width + root.ecart : 0px)
+        - 3 * root.ecart - vue.min-width - root.place-des-options;
+    private property <length> place-en-deux-rangees: root.width - 12px
+        - (root.operation.texte != "" ? ligne-au-plus-serre.min-width + root.ecart : 0px)
+        - 2 * root.ecart - vue.min-width;
+    // Dans la fenêtre la plus étroite, la seconde rangée ne tient pas toujours elle-même : la jauge
+    // cède ce qui manque, jusqu'à 24 px, par pas de 4 px (des pixels entiers à 1,25 et à 1,5).
+    private property <length> largeur-jauge: !root.deux-rangees ? 80px
+        : clamp(floor((80px + root.place-en-deux-rangees - root.deux-lignes-au-plus-court) / 4px) * 4px, 24px, 80px);
+    // Une seule rangée tient-elle, l'état sur deux lignes en petit à son plancher lisible ?
+    private property <bool> une-rangee-tient: root.deux-lignes-au-plus-court <= root.place-d-une-rangee;
+    // Les rangées sous le trait du haut : 39 px pour une seule ; sinon 2 px de marge, les
+    // actions (36 px), 2 px d'écart, le reste (32 px), 4 px de marge.
+    private property <length> haut-actions: root.deux-rangees ? 3px : 1px;
+    private property <length> h-actions: root.deux-rangees ? 36px : 39px;
+    private property <length> haut-reste: root.deux-rangees ? 3px + 36px + 2px : 1px;
+    private property <length> h-reste: root.deux-rangees ? 32px : 39px;
+
+    // L'état sur une ligne, à sa taille (14 px), d'après ses mesures : l'avis entier (ou la
+    // sélection), puis les éléments et l'espace libre, 16 px entre eux. C'est la largeur que
+    // l'état demande ; il ne dépend jamais de ce qu'il montre, pour choisir sa disposition
+    // d'après la place reçue sans boucle.
+    // Le bouton de l'avis ou du lieu distant compte avec son texte : le sien, 8 px de chaque côté, et l'écart.
+    private property <length> l-bouton: root.bouton-du-texte != "" ? 16px + m-bouton.preferred-width + 16px : 0px;
+    private property <length> petit-bouton: root.bouton-du-texte != "" ? 8px + m-bouton-petit.preferred-width + 16px : 0px;
+    private property <length> l-principal: root.cite.texte != "" ? m-avis.preferred-width + root.l-bouton
+        : root.selection != "" ? m-selection.preferred-width : 0px;
+    private property <length> l-suite: (root.elements != "" ? m-elements.preferred-width + 16px : 0px)
+        + (root.libre != "" ? m-libre.preferred-width + 16px : 0px);
+    private property <length> sans-la-taille: root.l-principal + root.l-suite
+        - (root.l-principal == 0px && root.l-suite > 0px ? 16px : 0px);
+    // La même ligne, l'avis à sa forme la plus courte : la plus étroite qui dise tout.
+    private property <length> une-ligne-au-plus-court: root.sans-la-taille
+        + (root.cite.texte == "" ? 0px : m-avis-court.preferred-width - m-avis.preferred-width);
+    // Deux lignes en petit : sous 760 px, ou pour un état qui ne tient pas sur une ligne, même
+    // l'avis à sa forme la plus courte, sur sa rangée (l'unique, ou la seconde de deux). Calculé
+    // sur les places au plus serré, pas sur la largeur reçue : l'état ne change pas de forme
+    // avec la part faite ou le « +N ».
+    private property <bool> deux-lignes: root.etat-sur-deux-lignes
+        || root.une-ligne-au-plus-court
+        > root.place-de-l-etat;
+    // Sur deux lignes, l'avis entier tient-il sur la première, les éléments et l'espace libre
+    // sur la seconde ? Sinon il prend les deux, son nom abrégé s'il le faut. Sur la même place
+    // que `deux-lignes`, pour la même raison.
+    private property <bool> avis-tient: m-avis-petit.preferred-width + root.petit-bouton
+        <= root.place-de-l-etat;
+    private property <bool> avis-sur-deux-lignes: root.avis.texte != "" && !root.avis-tient;
+    // Le plancher lisible de l'état (R142) : il ne le perd jamais ; l'état passe sur deux lignes,
+    // puis la barre sur deux rangées, plutôt que de le couper. Sur une ligne, l'avis à sa forme
+    // la plus courte, la sélection, les éléments et l'espace libre entiers
+    // (`une-ligne-au-plus-court`). Sur deux lignes en petit, la plus large des deux : la
+    // sélection entière (un avis peut prendre les deux lignes, son nom abrégé, R167), puis les
+    // éléments et l'espace libre entiers, à 12 px. Rien de ce calcul ne dépend de la place que
+    // l'état reçoit.
+    private property <length> avec-l-espace-libre: (root.elements != "" ? m-elements-petit.preferred-width : 0px)
+        + (root.libre != "" ? m-libre-petit.preferred-width : 0px)
+        + (root.elements != "" && root.libre != "" ? 12px : 0px);
+    // Pendant une opération, l'heure d'une liste distante peut ne plus laisser sa place à l'espace libre, même la
+    // jauge à ses 24 px : il attend la fin, plutôt que de pousser le choix de la vue hors de la carte.
+    private property <bool> sans-libre: root.ailleurs && root.operation.texte != "" && root.elements != ""
+        && root.petit-bouton + root.avec-l-espace-libre > root.place-en-deux-rangees + 56px;
+    private property <length> seconde-ligne: root.sans-libre ? m-elements-petit.preferred-width
+        : root.avec-l-espace-libre;
+    private property <length> deux-lignes-au-plus-court: root.petit-bouton + max(root.seconde-ligne,
+        root.cite.texte == "" && root.selection != "" ? m-selection-petit.preferred-width : 0px);
+    private property <length> etat-lisible: root.deux-lignes ? root.deux-lignes-au-plus-court
+        : root.une-ligne-au-plus-court;
+
+    // La taille du résultat choisi ne prend que la place en trop : sur une ligne, son dossier et le reste
+    // entiers ; sur deux, à la tête de la seconde. Pendant une opération, elle la laisse à son libellé.
+    private property <length> place-de-l-etat: root.deux-rangees ? root.place-en-deux-rangees : root.place-d-une-rangee;
+    private property <bool> avec-taille: root.taille != "" && root.avis.texte == "" && root.operation.texte == ""
+        && (root.deux-lignes ? root.seconde-ligne + 12px + m-taille-petit.preferred-width
+        : root.sans-la-taille + 16px + m-taille.preferred-width) <= root.place-de-l-etat;
+    private property <length> largeur-une-ligne: root.sans-la-taille
+        + (root.avec-taille ? 16px + m-taille.preferred-width : 0px);
+
+    // « Annuler » a aussi Ctrl+Z ; rien si le bouton pressé a laissé sa place à l'autre.
+    function presser(presse: string) {
+        if presse == root.bouton-du-texte {
+            if root.avec-bouton {
+                Panneaux.agir-sur-l-avis();
+            } else {
+                root.agir-ailleurs(presse);
+            }
+        }
+    }
+
+    m-bouton := Mesure {
+        text: root.bouton-du-texte;
+    }
+    m-bouton-petit := Mesure {
+        text: root.bouton-du-texte;
+        petit: true;
+    }
+    m-taille := Mesure {
+        text: root.taille;
+    }
+    m-taille-petit := Mesure {
+        text: root.taille;
+        petit: true;
+    }
+    m-avis := Mesure {
+        text: root.cite.texte;
+    }
+    m-avis-petit := Mesure {
+        text: root.avis.texte;
+        petit: true;
+    }
+    m-avis-court := Mesure {
+        text: root.cite.abreges[0];
+    }
+    m-selection := Mesure {
+        text: root.selection;
+    }
+    m-selection-petit := Mesure {
+        text: root.selection;
+        petit: true;
+    }
+    m-elements := Mesure {
+        text: root.elements;
+    }
+    m-elements-petit := Mesure {
+        text: root.elements-courts;
+        petit: true;
+    }
+    m-libre := Mesure {
+        text: root.libre;
+    }
+    m-libre-petit := Mesure {
+        text: root.libre;
+        petit: true;
+    }
+
+    // Des copies pour mesurer, hors de toute disposition, sans taille ni dessin : la ligne de
+    // l'opération sur une seule rangée, à son minimum (`une-rangee-tient`) puis son nom abrégé
+    // sans coupure, et les actions avec leurs libellés (`libelles-tiennent`). La ligne y prend sa
+    // forme la plus large, « 100 % » et « +99 » (les chiffres de la police ont tous la même
+    // chasse) : ni la part faite ni l'arrivée d'une autre opération ne font partir les libellés
+    // ou passer la barre sur deux rangées en pleine opération.
+    Rectangle {
+        width: 0px;
+        height: 0px;
+        visible: false;
+        ligne-au-plus-serre := LigneOperation {
+            operation: root.operation;
+            genre: root.operation-genre;
+            part: 1;
+            autres: max(root.operation-autres, 99);
+            avec-trait: true;
+            avec-libelle: root.carte >= 900px;
+        }
+        ligne-nom-abrege := LigneOperation {
+            operation: root.operation;
+            genre: root.operation-genre;
+            part: 1;
+            autres: max(root.operation-autres, 99);
+            avec-trait: true;
+            avec-libelle: true;
+            libelle-coupable: false;
+        }
+        actions-avec-libelles := RangeeActions {
+            boutons: root.boutons;
+            avec-libelles: true;
+            marge-bouton: 9px;
+            marge-trait: root.marge-trait;
+        }
+    }
+
+    // Son trait du haut compris.
+    height: root.deux-rangees ? 77px : 40px;
+    background: Balise.boitier;
+    // Les coins du bas suivent ceux de la carte, à l'intérieur de son trait.
+    border-bottom-left-radius: Balise.rayon - 1px;
+    border-bottom-right-radius: Balise.rayon - 1px;
+
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    // Les actions, à gauche de la première rangée.
+    actions := RangeeActions {
+        visible: !root.eteint;
+        x: 6px;
+        y: root.haut-actions;
+        width: self.preferred-width;
+        height: root.h-actions;
+        boutons: root.boutons;
+        plus-ouvert: root.menu == GenreMenuUi.plus;
+        avec-libelles: root.avec-libelles;
+        marge-bouton: root.marge-bouton;
+        marge-trait: root.marge-trait;
+        bord-droit: root.absolute-position.x + root.width - 6px;
+        choisir-action(action) => {
+            root.choisir-action(action);
+        }
+        ouvrir-plus(x, y) => {
+            root.ouvrir-plus(x, y);
+        }
+    }
+
+    options := BoutonIcone {
+        visible: !root.une-page;
+        x: root.width - 6px - self.width;
+        y: root.haut-actions + (root.deux-rangees ? 2px : 3px);
+        icone: @image-url("../icones/lucide/sliders-horizontal.svg");
+        libelle: "Options d'affichage";
+        enfonce: root.menu == GenreMenuUi.affichage;
+        allume: root.a-plat;
+        clic => {
+            // À 6 px du bord droit de la carte, que la barre touche à son trait près.
+            root.ouvrir-options(root.absolute-position.x + root.width - 5px, self.absolute-position.y);
+        }
+
+        BulleAuDessus {
+            texte: "Options d'affichage : regrouper, fichiers cachés, vue à plat";
+            survol: options.survole;
+            place-a-droite: options.width;
+        }
+    }
+
+    // Le reste : à droite des actions, ou sur la seconde rangée.
+    HorizontalLayout {
+        x: root.deux-rangees ? 6px : actions.x + actions.width + root.ecart;
+        y: root.haut-reste;
+        width: root.width - self.x - 6px - (root.deux-rangees ? 0px : root.place-des-options);
+        height: root.h-reste;
+        spacing: root.ecart;
+
+        // L'opération en cours, dans l'espace libre. Serrée, elle cède avant l'état, par son
+        // libellé seul (étirement 1 contre 0 : l'état ne cède qu'une fois le libellé réduit à
+        // « … ») ; elle ne grandit pas au-delà de sa taille. Le trait la sépare des actions, sauf
+        // quand elle ouvre sa rangée.
+        if root.operation.texte != "": LigneOperation {
+            visible: !root.eteint;
+            horizontal-stretch: 1;
+            max-width: self.preferred-width;
+            operation: root.operation;
+            genre: root.operation-genre;
+            part: root.operation-part;
+            autres: root.operation-autres;
+            avec-trait: !root.deux-rangees;
+            avec-libelle: root.carte >= 900px;
+            largeur-jauge: root.largeur-jauge;
+            bord-droit: root.absolute-position.x + root.width - 6px;
+            arreter => {
+                root.arreter-operation();
+            }
+        }
+
+        // L'espace libre : l'état se range à droite ; sur la seconde rangée, il ouvre la
+        // rangée et l'espace passe après lui.
+        if !root.deux-rangees: Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        // L'état (`.ep-etat`) : la sélection, ou l'avis à sa place, puis le reste ; sous 760 px,
+        // en petit sur deux lignes (la sélection, puis les éléments et l'espace libre). Un
+        // rectangle, dont les contraintes ne viennent que des mesures : sa largeur ne dépend pas
+        // de ce qu'il montre, qui dépend d'elle. Jamais sous son plancher lisible.
+        etat := Rectangle {
+            horizontal-stretch: 0;
+            min-width: root.etat-lisible;
+            preferred-width: root.largeur-une-ligne;
+            max-width: root.largeur-une-ligne;
+
+            HorizontalLayout {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: parent.height;
+
+                if !root.deux-lignes: HorizontalLayout {
+                    spacing: 16px;
+                    if root.cite.texte == "" && root.selection != "": TexteEtat {
+                        text: root.selection;
+                        principal: true;
+                    }
+                    // Le nom cède le premier ; la place suffit (`deux-lignes`). À droite comme
+                    // l'état : la fin de l'avis touche les éléments.
+                    if root.cite.texte != "": TexteCite {
+                        abreges: root.cite.abreges;
+                        principal: true;
+                        horizontal-stretch: 1;
+                        alignement: right;
+                        place-a-droite: root.absolute-position.x + root.width - 6px - self.absolute-position.x;
+                    }
+                    if root.bouton-du-texte != "": VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        PetitBouton {
+                            texte: root.bouton-du-texte;
+                            clic => {
+                                root.presser(self.presse);
+                            }
+                        }
+                    }
+                    if root.avec-taille: TexteEtat {
+                        text: root.taille;
+                        principal: true;
+                        horizontal-stretch: 0;
+                    }
+                    if root.elements != "": TexteEtat {
+                        text: root.elements;
+                        horizontal-stretch: 0;
+                    }
+                    if root.libre != "": TexteEtat {
+                        text: root.libre;
+                        horizontal-stretch: 0;
+                    }
+                }
+                // Sur deux lignes, le bloc se range comme l'état (à droite, ou en tête de la
+                // seconde rangée), ses lignes alignées à gauche.
+                if root.deux-lignes && !root.deux-rangees: Rectangle {
+                    horizontal-stretch: 1;
+                }
+                if root.deux-lignes: VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    // Un avis trop long pour la première ligne : sur les deux, coupé entre deux
+                    // mots, son nom abrégé s'il le faut. Les éléments et l'espace libre reviennent
+                    // avec son départ (un avis est passager, R167).
+                    if root.avis-sur-deux-lignes: TexteCite {
+                        abreges: root.avis.abreges;
+                        lignes: 2;
+                        principal: true;
+                        petit: true;
+                        height: 32px;
+                        place-a-droite: root.absolute-position.x + root.width - 6px - self.absolute-position.x;
+                    }
+                    if root.avis.texte == "" && root.chemin.texte != "": TexteCite {
+                        abreges: root.chemin.abreges;
+                        jusqu-a-l-ellipse: true;
+                        // Plus court que la seconde ligne, il ne la retient pas à sa largeur.
+                        max-width: 100000px;
+                        principal: true;
+                        petit: true;
+                        height: 16px;
+                        place-a-droite: root.absolute-position.x + root.width - 6px - self.absolute-position.x;
+                    }
+                    if !root.avis-sur-deux-lignes && (root.avis.texte != "" || (root.cite.texte == "" && root.selection != "")): TexteEtat {
+                        text: root.avis.texte != "" ? root.avis.texte : root.selection;
+                        principal: true;
+                        petit: true;
+                        height: 16px;
+                    }
+                    if !root.avis-sur-deux-lignes: HorizontalLayout {
+                        spacing: 12px;
+                        alignment: start;
+                        if root.avec-taille: TexteEtat {
+                            text: root.taille;
+                            principal: true;
+                            petit: true;
+                            height: 16px;
+                        }
+                        if root.elements != "": TexteEtat {
+                            text: root.elements-courts;
+                            petit: true;
+                            height: 16px;
+                        }
+                        if root.libre != "" && !root.sans-libre: TexteEtat {
+                            text: root.libre;
+                            petit: true;
+                            height: 16px;
+                        }
+                    }
+                }
+                // À côté des deux lignes : sur l'une d'elles, il n'aurait que 16 px de haut.
+                if root.deux-lignes && root.bouton-du-texte != "": HorizontalLayout {
+                    padding-left: 8px;
+                    horizontal-stretch: 0;
+                    VerticalLayout {
+                        alignment: center;
+                        PetitBouton {
+                            petit: true;
+                            texte: root.bouton-du-texte;
+                            clic => {
+                                root.presser(self.presse);
+                            }
+                        }
+                    }
+                }
+                if root.deux-lignes && root.deux-rangees: Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+        }
+        if root.deux-rangees: Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        vue := VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            if !root.une-page: ChoixVue {
+                vue: root.vue-montree;
+                bord-droit: root.absolute-position.x + root.width - 6px;
+                changer(v) => {
+                    root.changer-vue(v);
+                }
+            }
+        }
+    }
+}

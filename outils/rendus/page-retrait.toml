@@ -1,0 +1,13 @@
+# Suppr sur deux fiches, dont une introuvable : elles quittent la page, et l'avis offre de les rendre.
+# Rendu par `just rendu page-retrait` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = ["Travaux/Site web/", "Travaux/Potager/", "Notes/idées.txt:1536"]
+pages = { projets = ["Travaux/Site web/", "Travaux/Potager/", "Notes/idées.txt", "Travaux/Site d'avant/"] }
+session = [{ rangees = [{ onglets = ["Travaux", { page = "projets" }], actif = 1 }] }]
+gestes = [
+  { choisir = "Notes/idées.txt" },
+  { touche = "Fin", maj = true },
+  { touche = "Suppr" },
+]

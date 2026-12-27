@@ -1,0 +1,138 @@
+// Le menu du clic droit dans le texte de l'aperçu (R294), dans le panneau comme en grand : « Copier » et
+// « Tout choisir ». La fenêtre le pose au-dessus de tout, la vue en grand comprise.
+
+import { Balise } from "theme.slint";
+import { Icone, Touche } from "icone.slint";
+import { ClavierDeMenu, FondDeMenu, PlaceDuMenu, VoileDeMenu } from "menu-actions.slint";
+import { ApercuUi } from "apercu-vue.slint";
+
+component LigneDuMenu inherits Rectangle {
+    in property <image> picto;
+    in property <string> libelle;
+    in property <string> raccourci;
+    in property <bool> active: true;
+    in property <bool> allumee;
+    out property <bool> survolee: souris.has-hover;
+    callback choisir();
+    callback pointer();
+
+    height: 30px;
+    border-radius: Balise.rayon-petit;
+    background: !root.active ? transparent : souris.pressed ? Balise.appui : root.allumee ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+    accessible-role: button;
+    accessible-label: root.libelle;
+    accessible-enabled: root.active;
+    accessible-action-default => {
+        root.choisir();
+    }
+
+    souris := TouchArea {
+        enabled: root.active;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move {
+                root.pointer();
+            }
+        }
+        clicked => {
+            root.choisir();
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.picto;
+                colorize: root.active ? Balise.icone : Balise.icone-eteinte;
+            }
+        }
+        Text {
+            text: root.libelle;
+            color: root.active ? Balise.texte : Balise.texte-2;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            padding-left: 14px;
+            Touche {
+                texte: root.raccourci;
+                eteinte: !root.active;
+            }
+        }
+    }
+}
+
+export component MenuDuTexte inherits Rectangle {
+    function choisir(i: int) {
+        if i == 0 {
+            if !ApercuUi.texte-choisi {
+                return;
+            }
+            ApercuUi.copier-le-texte();
+        } else {
+            ApercuUi.tout-le-texte();
+        }
+        ApercuUi.menu-texte = false;
+    }
+
+    VoileDeMenu {
+        fermer => {
+            ApercuUi.menu-texte = false;
+        }
+    }
+    menu := FondDeMenu {
+        x: PlaceDuMenu.x(false, ApercuUi.place-menu-texte, self.width, root.width);
+        y: PlaceDuMenu.y(false, ApercuUi.place-menu-texte, ApercuUi.place-menu-texte.y, self.height, root.height);
+        width: lignes.preferred-width + 2 * self.marge;
+        height: lignes.preferred-height + 2 * self.marge;
+
+        clavier := ClavierDeMenu {
+            nombre: 2;
+            // Deux lignes, dont la première est éteinte sans choix.
+            deplacer(depart, sens) => {
+                let premiere = ApercuUi.texte-choisi ? 0 : 1;
+                self.curseur = depart + sens < premiere ? (depart < 0 ? premiere : 1) : depart + sens > 1 ? premiere : depart + sens;
+            }
+            valider(i) => {
+                root.choisir(i);
+            }
+            fermer => {
+                ApercuUi.menu-texte = false;
+            }
+        }
+        lignes := VerticalLayout {
+            x: menu.marge;
+            y: menu.marge;
+            width: menu.width - 2 * menu.marge;
+            copier := LigneDuMenu {
+                picto: @image-url("../icones/lucide/copy.svg");
+                libelle: "Copier";
+                raccourci: "Ctrl+C";
+                active: ApercuUi.texte-choisi;
+                allumee: clavier.allumee(0, self.survolee);
+                choisir => {
+                    root.choisir(0);
+                }
+                pointer => {
+                    clavier.suivre(0);
+                }
+            }
+            tout := LigneDuMenu {
+                picto: @image-url("../icones/lucide/text-select.svg");
+                libelle: "Tout choisir";
+                raccourci: "Ctrl+A";
+                allumee: clavier.allumee(1, self.survolee);
+                choisir => {
+                    root.choisir(1);
+                }
+                pointer => {
+                    clavier.suivre(1);
+                }
+            }
+        }
+    }
+}

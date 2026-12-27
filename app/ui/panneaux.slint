@@ -1,0 +1,341 @@
+// Ce que le Rust donne à chaque panneau de la fenêtre et en reçoit (`app/src/liaison/vue.rs`,
+// `app/src/liaison/rappels.rs`) : l'état d'un côté et tous ses rappels, leur côté en premier
+// argument (R601). Ce qui n'existe qu'une fois (barre latérale, menus, renommage, actions,
+// confirmation) reste à la fenêtre.
+
+import { AssistantUi } from "assistants.slint";
+import { AvisGardeUi } from "avis-garde.slint";
+import { ModeAdresse } from "barre-adresse.slint";
+import { SegmentVue } from "chemin.slint";
+import { Citation } from "citation.slint";
+import { VueListe } from "choix-vue.slint";
+import { CelluleUi } from "cellules.slint";
+import { BoutonDeJeu } from "carte-jeu.slint";
+import { EnteteUi } from "entete-groupe.slint";
+import { EnteteCorbeilleUi } from "entete-corbeille.slint";
+import { EnteteRecentsUi } from "entete-recents.slint";
+import { EnteteJeuxUi } from "entete-jeux.slint";
+import { ActionUi } from "menu-actions.slint";
+import { OngletVue } from "onglets.slint";
+import { TelephoneUi } from "etat-ailleurs.slint";
+import { SigneUi } from "pictos.slint";
+import { TirageUi } from "trace.slint";
+import { Famille } from "theme.slint";
+import { CoteUi, Rect } from "zones.slint";
+
+// Quatre structures par côté : un texte de la barre d'état qui change ne redessine pas la liste.
+export struct OngletsUi {
+    onglets: [OngletVue],
+    actif: int,
+}
+
+// Les filtres allumés de la recherche.
+export struct FiltresUi {
+    images: bool,
+    videos: bool,
+    sons: bool,
+    documents: bool,
+    dossiers: bool,
+}
+
+// Everything ne répond pas à la recherche : pourquoi, et de quoi le lancer.
+export struct NoteUi {
+    // Vide : il répond.
+    texte: string,
+    // Vide : pas de bouton.
+    bouton: string,
+    // Il se lance.
+    lance: bool,
+}
+
+export struct AdresseUi {
+    segments: [SegmentVue],
+    mode: ModeAdresse,
+    peut-reculer: bool,
+    peut-avancer: bool,
+    peut-monter: bool,
+    // Le nom du dossier montré, ou de la page.
+    nom-dossier: string,
+    // « Rechercher dans … », cet endroit.
+    invite: string,
+    // Celui de la page, qui se montre sans chemin, ou de l'hôte distant ; vide pour un dossier.
+    signe: SigneUi,
+    // Pourquoi les assistants sont éteints ; vide : ils sont allumés.
+    refus-des-assistants: string,
+    // Où ils s'ouvrent : « ce dossier », ou celui d'un projet de Docker.
+    ou-ouvrir: string,
+    // Ceux qui se montrent sont ceux d'un serveur, pas de ce PC.
+    chez-un-serveur: bool,
+    saisie-texte: string,
+    recherche-texte: string,
+    // La recherche est ouverte, même sous la saisie d'un chemin (`mode`).
+    cherche: bool,
+    // Elle cherche sur tous les disques.
+    partout: bool,
+    // Elle ne cherche que là : la corbeille.
+    sans-partout: bool,
+    filtres: FiltresUi,
+    // Change avec la recherche montrée (un autre onglet, un autre pas de l'historique) : le champ reprend
+    // alors son texte.
+    cle-recherche: int,
+    // L'historique l'a rendue : son champ ne prend pas le clavier en paraissant.
+    recherche-rendue: bool,
+    // Change à chaque Ctrl+F et à chaque lettre tapée dans la liste : le champ prend le clavier et reprend
+    // son texte, choisi, ou le curseur à la fin.
+    appel-recherche: int,
+    appel-choisit: bool,
+}
+
+export struct ListeUi {
+    vue: VueListe,
+    // Les cellules de la liste, et la hauteur de tous ses éléments, vus ou non.
+    cellules: [CelluleUi],
+    hauteur-contenu: length,
+    // Les en-têtes de ses groupes ; aucun sans regroupement.
+    entetes: [EnteteUi],
+    // La place, dans ce contenu, de l'élément dont le nom s'édite.
+    place-editee: Rect,
+    // Ce qui se dit à la place des éléments (erreur, dossier vide) ; vide sinon.
+    message: string,
+    // Dans un lieu distant, sous ce message : ce qu'on peut y faire (« Réessayer »), et les téléphones entre lesquels
+    // choisir.
+    bouton: string,
+    telephones: [TelephoneUi],
+    // Pourquoi « Rechercher dans … » est éteint ; vide : il est allumé.
+    refus-de-chercher: string,
+    // Faux quand une erreur remplace la liste : l'en-tête part avec elle.
+    entete: bool,
+    // La colonne du tri (`entete-liste.slint`) et son sens.
+    tri-colonne: int,
+    tri-croissant: bool,
+    // La largeur d'une miniature, réglée par son curseur, et le côté de la case de son image, plus
+    // petite dans une vue étroite.
+    mini: int,
+    cote-image: length,
+    // Celle de tous ses éléments ; nulle sans élément.
+    largeur-d-un-element: length,
+    // Sur la page Jeux, ce que dit son en-tête.
+    jeux: EnteteJeuxUi,
+}
+
+// L'élément survolé d'une liste, pour son infobulle : son rang (-1 : aucun) et son nom. À part : il
+// change au pointeur, et ne redessine pas la liste.
+export struct SurvolUi {
+    rang: int,
+    nom: string,
+}
+
+export struct EtatUi {
+    selection: string,
+    // Le dossier du seul résultat choisi de « Partout », ou ce qu'un lieu distant a à dire, à la place de la sélection.
+    chemin: Citation,
+    // Le bouton à côté de ce que dit le lieu distant ; vide sans lui.
+    bouton: string,
+    // La taille de ce résultat, à côté si la place suffit.
+    taille: string,
+    elements: string,
+    // Le même, quand la barre d'état passe sur deux lignes.
+    elements-courts: string,
+    libre: string,
+    // Un lieu distant : l'espace libre y cède, pendant une opération, à l'heure de la lecture.
+    ailleurs: bool,
+    // La liste montre le dossier à plat.
+    a-plat: bool,
+    // Dans la corbeille, ce que dit son en-tête : il suit le choix, comme le reste.
+    corbeille: EnteteCorbeilleUi,
+    // De même dans les Récents.
+    recents: EnteteRecentsUi,
+}
+
+// Le fantôme de l'onglet qu'on glisse, au pointeur, et le repère du rang où il tomberait, en pixels
+// logiques de la fenêtre.
+export struct FantomeUi {
+    visible: bool,
+    titre: string,
+    signe: SigneUi,
+    x: length,
+    y: length,
+}
+
+export struct RepereUi {
+    visible: bool,
+    x: length,
+    y: length,
+}
+
+// Le rectangle de sélection tiré dans une liste : son panneau, et sa place dans le contenu. À part, comme
+// le survol.
+export struct TraceUi {
+    cote: CoteUi,
+    place: Rect,
+}
+
+export global Panneaux {
+    // Le panneau que visent le clavier, les menus et la barre latérale.
+    in property <CoteUi> actif: CoteUi.premier;
+    // Les deux panneaux se montrent. Sinon l'actif seul : la fenêtre n'en a qu'un, ou n'a la place
+    // que d'un (R604).
+    in property <bool> double;
+    // Montrés tous les deux, ils sont l'un sur l'autre.
+    in property <bool> empiles;
+    // Le second panneau est ouvert, même si la fenêtre n'a la place que de l'actif ; sa bascule.
+    in property <bool> second-ouvert;
+    callback basculer-double();
+    // Un appui dans ce panneau, là où rien d'autre ne le prend : il devient l'actif (R607).
+    callback prendre(CoteUi);
+    // Le bouton de l'avis de la barre d'état : « Annuler », s'il dit un geste qui se défait ; vide sans lui.
+    in property <string> avis-bouton;
+    callback agir-sur-l-avis();
+    // L'avis d'une copie où il manque quelque chose. Sa croix rend son rang.
+    in property <AvisGardeUi> avis-garde;
+    callback fermer-l-avis(int);
+    // Son bouton, de même.
+    callback agir-sur-l-avis-garde(int);
+    callback montrer-les-details();
+
+    // ---- Le pont ----
+    // Quelque chose est choisi, et le panneau d'en face peut le recevoir (R617).
+    in property <bool> peut-copier;
+    // Pourquoi rien ne peut y aller, si cela ne se comprend pas sans.
+    in property <string> refus-de-copier;
+    // De même pour le déplacement : rien ne quitte sa place depuis une page (R1201).
+    in property <bool> peut-deplacer;
+    in property <string> refus-de-deplacer;
+    // Le nom du dossier d'en face.
+    in property <string> dossier-en-face;
+    // La comparaison des deux dossiers est allumée (R619).
+    in property <bool> comparaison;
+    // Pourquoi elle ne peut pas se faire (R846) ; vide si elle le peut.
+    in property <string> refus-de-comparer;
+    callback comparer();
+    callback echanger();
+
+    in property <OngletsUi> onglets-1;
+    in property <OngletsUi> onglets-2;
+    in property <AdresseUi> adresse-1;
+    in property <AdresseUi> adresse-2;
+    in property <ListeUi> liste-1: { entete: true, tri-croissant: true };
+    in property <ListeUi> liste-2: { entete: true, tri-croissant: true };
+    in property <SurvolUi> survol-1: { rang: -1 };
+    in property <SurvolUi> survol-2: { rang: -1 };
+    in property <EtatUi> etat-1;
+    in property <EtatUi> etat-2;
+    in property <NoteUi> note-1;
+    in property <NoteUi> note-2;
+
+    // ---- La place ----
+    // Calculée par le Rust à chaque changement de taille, et quand l'aperçu s'ouvre ou se ferme
+    // (`recif_core::disposition`), en pixels logiques de la fenêtre : la bande offerte aux onglets
+    // (le coin de la barre de titre n'en est pas retiré), la carte, et le pont entre les deux
+    // panneaux, vide sans second.
+    in property <Rect> place-onglets-1;
+    in property <Rect> place-onglets-2;
+    in property <Rect> place-carte-1;
+    in property <Rect> place-carte-2;
+    in property <Rect> place-pont;
+
+    // ---- Les onglets ----
+    callback activer-onglet(CoteUi, int);
+    callback fermer-onglet(CoteUi, int);
+    callback nouvel-onglet(CoteUi);
+    // Ctrl+Maj+T : le dernier onglet fermé revient, d'où qu'il vienne (R622).
+    callback rouvrir-onglet();
+    callback onglet-suivant(CoteUi);
+    callback onglet-precedent(CoteUi);
+    // L'onglet `i`, tenu, est emmené au point (x, y) de la fenêtre, ou hors d'elle ; puis lâché là, ou
+    // le geste s'annule (R623). `onglet-glisse` : le geste est en cours.
+    callback glisser-onglet(CoteUi, int, length, length);
+    callback lacher-onglet(length, length);
+    in property <bool> onglet-glisse;
+    in property <FantomeUi> fantome;
+    in property <RepereUi> repere;
+
+    // Échap : l'onglet qu'on glisse, ou le rectangle qu'on tire, s'annule. Il ne reprend pas avant un
+    // autre appui.
+    callback annuler-geste();
+    // Un menu ou la boîte s'ouvre (vrai) sur les panneaux, ou se ferme.
+    callback recouvrir(bool);
+
+    // ---- La barre d'adresse ----
+    callback precedent(CoteUi);
+    callback suivant(CoteUi);
+    callback parent(CoteUi);
+    callback aller-segment(CoteUi, int);
+    callback saisir(CoteUi);
+    callback valider-saisie(CoteUi, string);
+    callback annuler-saisie(CoteUi);
+    // Sur tous les disques (vrai), ou comme elle est déjà ouverte, ici sinon.
+    callback chercher(CoteUi, bool);
+    // Vrai : partout.
+    callback changer-portee(CoteUi, bool);
+    callback basculer-filtre(CoteUi, Famille);
+    callback filtrer(CoteUi, string);
+    // Le bouton de la note.
+    callback lancer-everything(CoteUi);
+    callback fermer-recherche(CoteUi);
+    // ↓ dans la recherche (faux), ou Entrée (vrai) : le premier résultat, ou l'ouvrir s'il est seul.
+    callback recherche-descend(CoteUi, bool);
+    // Le focus est arrivé dans la saisie d'un chemin ou la recherche, par un clic (R150).
+    callback saisie-prise(CoteUi);
+    // Une flèche du chemin, ou « … », à cette abscisse de la fenêtre : son menu.
+    callback derouler(CoteUi, int, length);
+    callback derouler-plis(CoteUi, length);
+    callback mesure-segment(CoteUi, int, length);
+    callback mesure-chemin(CoteUi, length);
+
+    // ---- La liste ----
+    callback changer-vue(CoteUi, VueListe);
+    // Les bornes de la largeur d'une miniature. Ctrl+molette y change sa taille, de ce défilement ; son
+    // curseur la règle.
+    in property <int> mini-min;
+    in property <int> mini-max;
+    callback molette-taille(CoteUi, length);
+    callback regler-taille(CoteUi, int);
+    callback trier(CoteUi, int);
+    // Hors des Détails, le bouton du tri : le Rust lit où il est (`vue-de-la-liste`), et ouvre son menu.
+    callback ouvrir-tri(CoteUi);
+    // Le bouton des options d'affichage : le bord droit de leur menu et le haut du bouton, dans la fenêtre.
+    callback ouvrir-options(CoteUi, length, length);
+    callback cliquer-ligne(CoteUi, int, bool, bool);
+    callback ouvrir-ligne(CoteUi, int);
+    // Un assistant dans le dossier de la fiche `i` d'une page ; le choix ne bouge pas.
+    callback ouvrir-l-assistant-de-la-fiche(CoteUi, int, AssistantUi);
+    // Un bouton du jeu `i` de la page Jeux, qui ne change pas le choix non plus ; une action de son en-tête, ou
+    // de celui de la corbeille.
+    callback bouton-de-jeu(CoteUi, int, BoutonDeJeu);
+    callback action-de-l-entete(CoteUi, ActionUi);
+    // Dans un lieu distant, le bouton de la liste ou de la barre d'état, tel qu'il se lisait à l'appui, et le téléphone
+    // de ce rang.
+    callback agir-ailleurs(CoteUi, string);
+    callback choisir-telephone(CoteUi, int);
+    // Le clic droit sur la ligne `i`, ou sur le fond de la liste, au point (x, y) de la fenêtre,
+    // avec Maj (le menu de Windows étendu) : au relâché, s'il n'a pas glissé.
+    callback menu-ligne(CoteUi, int, length, length, bool);
+    callback menu-fond(CoteUi, length, length, bool);
+    // Le défilement ou la taille de la vue a changé : le Rust la lit (`vue-de-la-liste`).
+    callback vue-changee(CoteUi);
+    // Le pointeur a bougé dans la vue, ou l'a quittée : le Rust le lit (`pointeur-de-la-liste`).
+    callback pointeur-bouge(CoteUi);
+    // La première image depuis que la liste s'est défilée pour montrer un élément.
+    callback revoir(CoteUi);
+    // Un bouton de la souris est tenu sur cette cellule (-1 : relâché ; -2 : tenu sur le fond), avant
+    // tout le reste, ou relâché, après.
+    callback tenir(CoteUi, int);
+    // Le rectangle de sélection (`trace.slint`), et s'il est en cours.
+    callback tirer(CoteUi, TirageUi);
+    in property <bool> rectangle-en-cours;
+    in property <TraceUi> trace;
+    // Le glisser sortant qui part de la ligne `i`, du bouton droit si vrai.
+    callback glisser-ligne(CoteUi, int, bool);
+    // Entrée (le texte saisi) et Échap dans le champ du renommage sur place.
+    callback valider-nom(CoteUi, string);
+    callback abandonner-nom(CoteUi);
+
+    // ---- Le dépôt (glisser-déposer entrant) ----
+    // Les zones où l'on dépose, en pixels logiques de la fenêtre, coupées à ce qui se voit ;
+    // chacune s'annonce quand elle change.
+    callback zone-onglet(CoteUi, int, Rect);
+    callback zone-segment(CoteUi, int, Rect);
+    callback zone-lignes(CoteUi, Rect);
+    callback zone-entete(CoteUi, Rect);
+}

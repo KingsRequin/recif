@@ -1,0 +1,55 @@
+# La rubrique « Barre latérale » de la page de réglages dans une fenêtre étroite, le clavier sur un favori.
+# Rendu par `just rendu reglages-barre-reduit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 480
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "Projets/plan.txt:120",
+  "Vidéos/",
+  "budget.xlsx:24576@777600",
+  "compte rendu.docx:58200@518400",
+  "enregistrement.wav:10485760@-5184000",
+  "générique.flac:8912896@-5184000",
+  "présentation.pptx:3355443@604800",
+  "script.py:1536@777600",
+  "styles.css:2210@-34560000",
+]
+medias = [
+  { nom = "affiche du concert.png", source = "medias/affiche.png" },
+  { nom = "bilan 2026.pdf", source = "medias/bilan.pdf" },
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "fond d'écran.webp", source = "medias/fond.webp" },
+  { nom = "main.rs", source = "medias/main.rs" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+  { nom = "sauvegarde.zip", source = "medias/sauvegarde.zip" },
+]
+hotes = [
+  { nom = "cabane", aussi = ["atelier"], fichiers = ["srv/"] },
+  { nom = "grenier", fichiers = ["srv/"] },
+  { nom = "Téléphone d'essai", serie = "SERIE-1", fichiers = ["sdcard/"] },
+]
+fichier_des_serveurs = "main.rs"
+pages_creees = [{ nom = "Lectures", picto = "book-open", couleur = "ciel" }]
+reglages = """
+hotes_caches = ['grenier']
+favoris = [
+  { nom = 'Atelier', chemin = 'D:\\Atelier', picto = 'folder' },
+  { nom = 'Photos', chemin = 'D:\\Images\\Photos', picto = 'image' },
+  { nom = 'Musique', chemin = 'E:\\Musique', picto = 'audio-lines' },
+  { nom = 'Factures', chemin = \"D:\\\\Documents\\\\Maison\\\\Papiers à garder dix ans\\\\Factures d'énergie\", picto = 'folder' },
+]
+"""
+lien = "eteint"
+gestes = [
+  { touche = ",", ctrl = true },
+  { touche = "Bas" },
+  { touche = "Tab" },
+  { touche = "Bas" },
+  { touche = "Bas" },
+  { attendre = 300 },
+]

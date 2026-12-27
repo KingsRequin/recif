@@ -1,0 +1,197 @@
+// La rangée de filtres de la recherche (maquette : `.ep-filtres`), sous la barre d'adresse tant qu'elle
+// est ouverte : une bascule par famille, puis d'où viennent les résultats.
+
+import { Balise, Famille } from "theme.slint";
+import { Bulle, Icone } from "icone.slint";
+import { NoteDeRecherche } from "note-recherche.slint";
+import { ChoixDeRecherche } from "recherche.slint";
+import { FiltresUi, NoteUi, Panneaux } from "panneaux.slint";
+import { CoteUi } from "zones.slint";
+
+// Un filtre (`.ep-puce`) : son voyant, le pictogramme et la couleur de sa famille.
+component Puce inherits ChoixDeRecherche {
+    in property <CoteUi> cote;
+    in property <image> picto;
+    in property <Famille> famille;
+    in property <bool> avec-libelle;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    private property <color> vive: root.allume || root.presse || root.survole ? Balise.vive(Balise.couleur(root.famille)) : Balise.couleur(root.famille);
+    private property <color> teinte: Balise.eteindre(root.vive, Balise.icone, root.extinction);
+
+    clic => {
+        Panneaux.basculer-filtre(root.cote, root.famille);
+    }
+    fermer => {
+        Panneaux.fermer-recherche(root.cote);
+    }
+    descendre => {
+        Panneaux.recherche-descend(root.cote, false);
+    }
+
+    height: 28px;
+    width: contenu.preferred-width;
+    border-width: 1px;
+    border-color: root.allume ? Balise.eteindre(Balise.selection-trait, Balise.trait-net, root.extinction) : Balise.trait-net;
+    border-radius: Balise.rayon;
+    background: root.allume || root.presse ? Balise.appui : root.survole ? Balise.survol : transparent;
+    animate background { duration: Balise.duree-fond; }
+
+    Rectangle {
+        y: 2px;
+        width: 14px;
+        height: 2px;
+        border-radius: 1px;
+        background: root.allume ? root.teinte : Balise.voyant-eteint;
+    }
+
+    contenu := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Icone {
+                source: root.picto;
+                colorize: root.teinte;
+            }
+        }
+        if root.avec-libelle: Text {
+            text: root.nom;
+            color: Balise.texte;
+            vertical-alignment: center;
+        }
+    }
+
+    // Son libellé dit déjà ce qu'elle dirait.
+    if !root.avec-libelle: Tooltip {
+        Bulle {
+            texte: root.nom;
+        }
+    }
+}
+
+export component RangeeDeFiltres inherits Rectangle {
+    in property <CoteUi> cote;
+    in property <FiltresUi> filtres;
+    // Le panneau d'en face a la main.
+    in property <bool> eteint;
+    private property <float> extinction: root.eteint ? 1 : 0;
+    animate extinction { duration: Balise.duree-picto; }
+
+    // Ce qui se tape filtre les fiches d'une page, sans Everything.
+    in property <bool> sur-place;
+    // Ce qu'Everything empêche ; vide, il répond.
+    in property <NoteUi> note;
+    // La place manque : la note part d'abord, puis les libellés, quand ils ne tiennent plus
+    // (`PlaceDesFiltres`). Celle qui dit qu'Everything répond n'a pas besoin de rester : 900 px de carte,
+    // comme la maquette.
+    in property <bool> avec-libelles;
+    in property <length> hauteur-de-la-note;
+    private property <bool> note-dessous: root.hauteur-de-la-note > 0px;
+
+    height: 40px + root.hauteur-de-la-note;
+    background: Balise.boitier;
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    HorizontalLayout {
+        y: 0;
+        height: 39px;
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-top: 6px;
+        padding-bottom: 5px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            padding-right: 4px;
+            Text {
+                text: "Filtres";
+                color: Balise.texte-2;
+                vertical-alignment: center;
+            }
+        }
+        Puce {
+            cote: root.cote;
+            nom: "Images";
+            picto: @image-url("../icones/lucide/image.svg");
+            famille: Famille.image;
+            allume: root.filtres.images;
+            avec-libelle: root.avec-libelles;
+            extinction: root.extinction;
+        }
+        Puce {
+            cote: root.cote;
+            nom: "Vidéos";
+            picto: @image-url("../icones/lucide/film.svg");
+            famille: Famille.video;
+            allume: root.filtres.videos;
+            avec-libelle: root.avec-libelles;
+            extinction: root.extinction;
+        }
+        Puce {
+            cote: root.cote;
+            nom: "Sons";
+            picto: @image-url("../icones/lucide/audio-lines.svg");
+            famille: Famille.son;
+            allume: root.filtres.sons;
+            avec-libelle: root.avec-libelles;
+            extinction: root.extinction;
+        }
+        Puce {
+            cote: root.cote;
+            nom: "Documents";
+            picto: @image-url("../icones/lucide/file-text.svg");
+            famille: Famille.document;
+            allume: root.filtres.documents;
+            avec-libelle: root.avec-libelles;
+            extinction: root.extinction;
+        }
+        Puce {
+            cote: root.cote;
+            nom: "Dossiers";
+            picto: @image-url("../icones/lucide/folder.svg");
+            famille: Famille.dossier;
+            allume: root.filtres.dossiers;
+            avec-libelle: root.avec-libelles;
+            extinction: root.extinction;
+        }
+        // La note, à droite ; sans elle, le vide.
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            if root.note.texte != "" && !root.note-dessous: NoteDeRecherche {
+                width: 100%;
+                height: 100%;
+                cote: root.cote;
+                note: root.note;
+            }
+            if root.note.texte == "" && !root.sur-place && root.width + 2px >= 900px: Text {
+                width: 100%;
+                height: 100%;
+                text: "Résultats en direct, grâce à Everything";
+                color: Balise.texte-2;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+
+    // Après les filtres, pour Tab aussi.
+    if root.note-dessous: NoteDeRecherche {
+        x: 10px;
+        y: 39px;
+        width: parent.width - 20px;
+        // L'écart sous la note, avant le trait.
+        height: root.hauteur-de-la-note - 5px;
+        cote: root.cote;
+        note: root.note;
+        dessous: true;
+    }
+}

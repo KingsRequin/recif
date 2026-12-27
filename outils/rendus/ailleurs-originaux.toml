@@ -1,0 +1,11 @@
+# L'avis d'un F8 vers ce PC : son bouton propose d'effacer les originaux.
+# Rendu par `just rendu ailleurs-originaux` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/plan 12:30.txt:900@-900000", "etc/a.conf:12", "root/bilan.txt:900" ] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+]
+fichiers = ["cartes/", "joueur.py:1536", "serveur.toml:900", "carte du monde.png:200000", "bilan 2026.pdf:845120"]
+gestes = [{ touche = "F10" }, { touche = "Tab" }, { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { manque = "4 éléments copiés dans « \u2068Bureau\u2069 ».", originaux = ["alpha:/srv/jeux", "cartes/", "cartes/nord.map", "cartes/sud.map", "musique/", "joueur.py", "carte du monde.png"] }]

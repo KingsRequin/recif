@@ -1,0 +1,23 @@
+# Une opération au long libellé, sans nom cité, quand la place manque (R142) : les actions
+# perdent leurs libellés (pictogrammes seuls, avec leurs infobulles) pour que le libellé de
+# l'opération et l'état se lisent en entier ; le choix de la vue, le ✕ et le « +2 » restent dans
+# la carte. Rendu par `just rendu operation-serree` (format : app/src/rendu/scenario.rs).
+largeur = 1184
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+]
+gestes = [
+  { choisir = "photo de vacances.jpg" },
+  { operation = "Mise à la corbeille de 12 345 éléments", genre = "suppression", part = 0.45, autres = 2 },
+]

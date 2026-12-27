@@ -1,0 +1,10 @@
+# L'échantillon d'une police dans l'aperçu (R282) : la phrase en quatre tailles, l'alphabet, et ses
+# noms en infos. Rendu par `just rendu apercu-police` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "KingsRequin-Bold.ttf", source = "../../app/polices/KingsRequin-Bold.ttf" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "KingsRequin-Bold.ttf" }]

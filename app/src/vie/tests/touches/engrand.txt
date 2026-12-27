@@ -1,0 +1,9 @@
+Ctrl+A | texte choisi : true
+Ctrl+C | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: false, d_ailleurs: false }) ; avis : 1 élément copié.
+Ctrl+a | texte choisi : true
+Ctrl+c | fichiers copiés : Some(Fichiers { chemins: ["a\\k2.txt"], coupes: false, d_ailleurs: false }) ; avis : 1 élément copié.
+Entrée | lancés : [Ouvrir("a\\k2.txt")]
+Espace | en grand : false ; clavier ailleurs : false
+Échap | en grand : false ; clavier ailleurs : false
+← | choisis : k1.txt || tenue : 
+→ | choisis : k3.txt || tenue : 

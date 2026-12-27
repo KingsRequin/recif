@@ -1,0 +1,11 @@
+# L'aperçu ouvert, rien de choisi (dessin A) : à 1920 × 1030, une colonne de 535 px à droite de
+# la liste, où ne paraît que « Sélectionne un fichier pour le voir ici. » (R263).
+# Rendu par `just rendu apercu-vide` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = []

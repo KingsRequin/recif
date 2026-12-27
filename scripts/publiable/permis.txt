@@ -1,0 +1,62 @@
+# Où peuvent paraître le pseudo de l'auteur, qui est aussi son compte GitHub et le nom de la police de Récif, tous deux
+# publics ; et ce qu'attrapent les règles générales : courriels, adresses privées, dossiers de profil.
+# Une ligne : genre | chemin | contexte | raison. Le contexte est le texte qui doit entourer le motif, ou `@domaine` qui le
+# finit ; `*`, n'importe lequel. Aucun autre genre ne se permet. La première ligne `(commit)` dit aussi qui peut signer.
+
+# Son compte
+pseudo | (commit) | KingsRequin <61652807+KingsRequin@users.noreply.github.com> | l'auteur des commits, à son adresse masquée
+pseudo | (étiquette) | KingsRequin <61652807+KingsRequin@users.noreply.github.com> | de même, pour une étiquette
+pseudo | * | github.com/KingsRequin/recif/ | les pages du dépôt et de ses versions
+pseudo | * | github.com/KingsRequin/recif.git | l'adresse du dépôt
+pseudo | crates/recif-pose/src/source/github.rs | "KingsRequin/recif" | le dépôt où se cherchent les mises à jour
+pseudo | LICENSE | (c) 2026 KingsRequin | le titulaire de la licence
+pseudo | packaging/recif.iss | AppPublisher=KingsRequin | l'éditeur, que Windows montre dans ses applications
+
+# La police
+pseudo | app/Cargo.toml | que KingsRequin n'a pas | la police principale
+pseudo | app/src/polices.rs | KingsRequin ne porte | la police principale
+pseudo | app/src/liste/largeurs.rs | vectoriel::KINGSREQUIN | constante de la police embarquée
+pseudo | app/src/liste/largeurs.rs | parse(KINGSREQUIN, 0) | mesure du texte
+pseudo | app/polices/* | * | la police et sa licence
+pseudo | * | police KingsRequin | on parle de la police
+pseudo | * | KingsRequin-Medium | le nom de son fichier
+pseudo | * | KingsRequin-Bold | de même
+pseudo | * | KingsRequin-OFL | le nom de sa licence
+pseudo | app/src/apercu/tests/police.rs | "KingsRequin" | sa famille, lue par un essai
+pseudo | crates/recif-core/src/apercu/place.rs | px en KingsRequin 13 px | une largeur mesurée dans cette police
+pseudo | LICENCES-TIERCES.md | * | la licence de la police, recopiée
+pseudo | scripts/licences.ps1 | * | de même, dans le script qui l'écrit
+pseudo | app/ui/* | * | la police de l'interface
+pseudo | crates/recif-apercu/src/* | * | la police embarquée, dessinée et essayée
+pseudo | crates/recif-apercu/tests/donnees/* | * | les polices d'essai tirées d'elle
+
+# Les courriels
+courriel | (commit) | @users.noreply.github.com | l'adresse masquée de GitHub
+courriel | (étiquette) | @users.noreply.github.com | de même
+courriel | * | noreply@anthropic.com | la ligne de fin des messages, et les documents qui la citent
+courriel | LICENCES-TIERCES.md | * | les auteurs des paquets, dans leurs licences
+courriel | crates/recif-apercu/licences-syntaxes.md | * | de même, pour les syntaxes
+courriel | outils/licences/* | * | de même, dans les licences recopiées
+
+# Les mêmes licences dans les archives de la version et à côté du lecteur vidéo
+pseudo | recif-*.zip!LICENSE | (c) 2026 KingsRequin | le titulaire de la licence
+pseudo | recif-*.zip!LICENCES-TIERCES.md | * | la licence de la police
+courriel | recif-*.zip!LICENCES-TIERCES.md | * | les auteurs des paquets
+courriel | libmpv-????????????-licences.txt | * | les auteurs du lecteur et de ses bibliothèques
+courriel | libmpv-????????????.zip!libmpv-????????????-licences.txt | * | de même, dans l'archive
+
+# Une adresse prise pour un alias dans un essai
+reseau | crates/recif-core/src/distant/tests.rs | 10.0.0.1 | aucune machine
+
+# Cette liste et les essais, aux noms inventés
+chemin | crates/recif-porte/tests/publier.rs | /Users/QUELQU~1 | profil fictif au nom court
+chemin | crates/recif-porte/tests/publier.rs | /Users/quelqu-un | profil fictif
+chemin | scripts/publiable/permis.txt | /Users/QUELQU~1 | même exemple
+chemin | scripts/publiable/permis.txt | /Users/quelqu-un | même exemple
+courriel | packaging/recif.iss | @kernel32.dll | imports des fonctions Windows
+courriel | crates/recif-apercu/tests/donnees/archive.part1.rar!tar | @webhippie.de | auteur du paquet unrar_sys 0.2.0
+courriel | crates/recif-apercu/tests/donnees/archive.part1.rar!tar!Cargo.toml | @webhippie.de | même auteur
+pseudo | scripts/publiable/permis.txt | * | cette liste
+courriel | scripts/publiable/permis.txt | * | cette liste
+reseau | scripts/publiable/permis.txt | 10.0.0.1 | cette liste
+courriel | scripts/publiable/essais.ps1 | * | des adresses inventées

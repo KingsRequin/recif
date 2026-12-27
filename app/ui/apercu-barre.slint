@@ -1,0 +1,85 @@
+// La barre de lecture de l'aperçu (dessin D), sous une vidéo ou un son.
+
+import { Balise } from "theme.slint";
+import { BoutonIcone, Bulle } from "icone.slint";
+import { ApercuUi } from "apercu-vue.slint";
+
+// Un bouton de la barre, son libellé en infobulle.
+component BoutonDeBarre inherits BoutonIcone {
+    Tooltip {
+        Bulle {
+            texte: root.libelle;
+        }
+    }
+}
+
+// Lire ou Pause, la piste, où un clic va à cet endroit, et le temps ; dans son cadre, le bouton du
+// son, coupé tant qu'on ne le rétablit pas. Sans piste, le temps suit le bouton.
+export component BarreDeLecture inherits Rectangle {
+    // La part déjà lue.
+    in property <color> couleur: Balise.c-musique;
+    // Le cadre et le bouton du son d'une vidéo ; un son n'a ni l'un ni l'autre.
+    in property <bool> cadre: true;
+    in property <bool> piste: true;
+
+    // Le retrait qui met le pictogramme d'un bouton de 32 px à 12 px du bord du cadre, ou au bord.
+    private property <length> retrait: root.cadre ? 4px : -8px;
+    private property <length> fin: root.cadre ? root.width - 32px - root.retrait - 2px : root.width;
+
+    background: root.cadre ? Balise.boitier : transparent;
+    border-width: root.cadre ? 1px : 0px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+
+    lire := BoutonDeBarre {
+        x: root.retrait;
+        icone: ApercuUi.lecture ? @image-url("../icones/lucide/pause.svg") : @image-url("../icones/lucide/play.svg");
+        libelle: ApercuUi.lecture ? "Pause" : "Lire";
+        clic => {
+            ApercuUi.lire-ou-pause();
+        }
+    }
+
+    if root.piste: TouchArea {
+        x: lire.x + lire.width + 2px;
+        width: max(0px, temps.x - 10px - self.x);
+        enabled: ApercuUi.piste-active;
+        mouse-cursor: self.enabled ? pointer : default;
+        accessible-role: slider;
+        accessible-label: "Position";
+        accessible-value: ApercuUi.temps;
+        clicked => {
+            ApercuUi.aller-a(clamp(self.mouse-x / self.width, 0, 1));
+        }
+
+        Rectangle {
+            height: 3px;
+            border-radius: 2px;
+            background: Balise.piste-lecture;
+
+            Rectangle {
+                x: 0;
+                width: parent.width * ApercuUi.avance;
+                border-radius: 2px;
+                background: root.couleur;
+            }
+        }
+    }
+
+    temps := Text {
+        x: root.piste ? root.fin - self.width : lire.x + lire.width + 2px;
+        text: ApercuUi.temps;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+    }
+
+    if root.cadre: BoutonDeBarre {
+        x: root.fin + 2px;
+        icone: ApercuUi.son ? @image-url("../icones/lucide/volume-2.svg") : @image-url("../icones/lucide/volume-x.svg");
+        libelle: ApercuUi.son ? "Couper le son" : "Rétablir le son";
+        clic => {
+            ApercuUi.basculer-son();
+        }
+    }
+}

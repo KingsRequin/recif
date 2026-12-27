@@ -1,0 +1,433 @@
+// La page de réglages (la touche de « Réglages », ou le bouton au pied de la barre latérale) : les rubriques à gauche,
+// une seule montrée à la fois. Un choix vaut tout de suite, dans toutes les fenêtres : rien n'est à valider. Ce qu'elle
+// montre et où est le clavier viennent du Rust (`liaison::reglages`), qui apprend chaque geste par le rang de sa ligne.
+//
+// Le clavier fait tout : Tab passe des rubriques aux réglages, puis à « Fermer » ; ↑ et ↓ parcourent ; ← et → changent une
+// valeur, ou passent d'un geste à l'autre ; Espace ou Entrée agit ; Suppr remet d'origine ; Échap ferme, comme la touche de
+// « Réglages », quelle qu'elle soit (R2909).
+// Une seule zone a le clavier, et dit au lecteur d'écran sur quoi il est (`ReglagesUi.lu`) ; la liste ouverte et le champ
+// d'un nom le prennent, et laissent à la page les touches dont ils n'ont pas l'usage.
+
+import { FondDeChoix } from "fond-de-choix.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { Bulle, Icone } from "icone.slint";
+import { Anneau, LigneDeLaPage, LigneDeReglage, Lignes, ListeDeValeurs } from "reglages/lignes.slint";
+import { Balise } from "theme.slint";
+import { Rect } from "zones.slint";
+
+export { GesteDeReglage, LigneDeReglage, SorteDeLigne, ValeurDeReglage } from "reglages/lignes.slint";
+
+export enum ZoneDeReglages { rubriques, contenu, fermer }
+
+export struct RubriqueUi {
+    libelle: string,
+    picto: string,
+}
+
+// Une touche, telle que Slint la donne.
+export struct FrappeDeReglages {
+    texte: string,
+    ctrl: bool,
+    alt: bool,
+    maj: bool,
+    windows: bool,
+    repetee: bool,
+}
+
+export global ReglagesUi {
+    in property <[RubriqueUi]> rubriques;
+    in property <int> rubrique;
+    in property <[LigneDeReglage]> lignes;
+    // Ce qui n'a pas marché ; vide le plus souvent.
+    in property <string> message;
+
+    // Où est le clavier : la zone, puis la ligne et son geste. Il ne se montre qu'une fois qu'il a servi.
+    in property <ZoneDeReglages> zone;
+    in property <int> rang;
+    in property <int> geste;
+    in property <bool> au-clavier;
+    // La ligne dont la liste est ouverte (-1 : aucune), et la valeur du clavier dedans.
+    in property <int> liste: -1;
+    in property <int> curseur;
+    // Combien de touches la page a prises : à chacune, la ligne du clavier se remontre.
+    in property <int> frappes;
+    // Le nom d'une ligne s'écrit, et ce qui en est écrit.
+    in property <bool> nomme;
+    in-out property <string> saisie;
+
+    // Ce que lit le lecteur d'écran : la rubrique, le geste de la ligne (`Lignes.lu`), ou « Fermer ».
+    out property <int> lu: root.zone == ZoneDeReglages.rubriques ? root.rubrique
+        : root.zone == ZoneDeReglages.fermer ? 99 : Lignes.lu(root.rang, root.geste);
+
+    // Une touche pressée ; vrai si la page la prend. Relâchée, et le clavier parti ailleurs : pour la saisie d'une touche.
+    callback touche(FrappeDeReglages) -> bool;
+    callback relachee(FrappeDeReglages);
+    callback clavier-perdu();
+    callback ouvrir();
+    callback aller(int);
+    // Allumer ou éteindre, ou changer une touche.
+    callback choisir(int);
+    callback prendre(rang: int, valeur: int);
+    callback faire(rang: int, geste: int);
+    callback remettre(int);
+    callback ouvrir-la-liste(int);
+    callback fermer-la-liste();
+}
+
+component Rubrique inherits FondDeChoix {
+    in property <RubriqueUi> rubrique;
+    in property <bool> montree;
+    in property <bool> cible;
+    // Son pictogramme seul.
+    in property <bool> etroite;
+    in property <int> rang;
+    callback clic();
+
+    height: 34px;
+    pris: root.montree;
+    presse: souris.pressed;
+    survole: souris.has-hover;
+    accessible-role: tab;
+    accessible-label: root.rubrique.libelle;
+    accessible-item-index: root.rang;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.montree;
+    accessible-action-default => {
+        root.clic();
+    }
+    Icone {
+        x: root.etroite ? (root.width - self.width) / 2 : 10px;
+        source: Lignes.picto(root.rubrique.picto);
+        colorize: root.montree ? Balise.texte : Balise.icone;
+    }
+    if !root.etroite: Text {
+        x: 36px;
+        width: root.width - self.x - 8px;
+        height: root.height;
+        text: root.rubrique.libelle;
+        color: root.montree ? Balise.texte : Balise.texte-2;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+    if root.etroite: Tooltip {
+        Bulle {
+            texte: root.rubrique.libelle;
+        }
+    }
+    if root.cible: Anneau { }
+}
+
+export component PageDeReglages inherits Rectangle {
+    // La carte du panneau actif, où la page se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    private property <bool> etroite: root.width < 700px;
+    private property <length> marge: root.etroite ? 10px : 16px;
+    private property <length> l-rubriques: root.etroite ? 50px : 190px;
+    // Celle des lignes, dont le fond déborde le texte.
+    private property <length> l-lignes: page.width - root.l-rubriques - 2 * root.marge;
+    private property <Point> place-de-la-liste;
+    // Celle de la carte : une fenêtre redimensionnée la change.
+    private property <Point> coin: { x: page.absolute-position.x + page.width, y: page.absolute-position.y + page.height };
+    private property <bool> liste-ouverte: ReglagesUi.liste >= 0;
+
+    background: Balise.ombre-menu;
+
+    function montrer(haut: length, hauteur: length) {
+        // Avec le titre qui serait juste au-dessus.
+        vue.content-y = min(0px, max(52px - haut, min(vue.content-y, vue.height - haut - hauteur - 8px)));
+    }
+
+    function frapper(frappe: FrappeDeReglages) {
+        if !ReglagesUi.touche(frappe) && frappe.texte == Key.Escape {
+            root.renoncer();
+        }
+    }
+
+    init => {
+        clavier.focus();
+    }
+    changed liste-ouverte => {
+        if !root.liste-ouverte {
+            clavier.focus();
+        }
+    }
+    changed coin => {
+        if root.liste-ouverte {
+            ReglagesUi.fermer-la-liste();
+        }
+    }
+    property <bool> nomme: ReglagesUi.nomme;
+    changed nomme => {
+        if !root.nomme {
+            clavier.focus();
+        }
+    }
+    accessible-role: groupbox;
+    accessible-label: "Réglages";
+    accessible-delegate-focus: ReglagesUi.lu;
+
+    // Le voile : un clic ferme, la molette ne fait pas défiler la liste derrière lui.
+    TouchArea {
+        clicked => {
+            root.renoncer();
+        }
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    // Tout le clavier : aucune touche ne passe à la fenêtre derrière la page.
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            root.frapper({
+                texte: e.text,
+                ctrl: e.modifiers.control,
+                alt: e.modifiers.alt,
+                maj: e.modifiers.shift,
+                windows: e.modifiers.meta,
+                repetee: e.repeat,
+            });
+            accept
+        }
+        key-released(e) => {
+            ReglagesUi.relachee({
+                texte: e.text,
+                ctrl: e.modifiers.control,
+                alt: e.modifiers.alt,
+                maj: e.modifiers.shift,
+                windows: e.modifiers.meta,
+            });
+            accept
+        }
+        focus-lost => {
+            ReglagesUi.clavier-perdu();
+        }
+
+        page := Rectangle {
+            x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+            y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+            width: min(760px, root.width - 16px);
+            // La même pour toutes les rubriques : rien ne bouge en passant de l'une à l'autre.
+            height: min(560px, root.height - 16px);
+            background: Balise.menu;
+            border-width: 1px;
+            border-color: Balise.trait-net;
+            border-radius: Balise.rayon;
+            drop-shadow-offset-y: 12px;
+            drop-shadow-blur: 32px;
+            drop-shadow-color: Balise.ombre-menu;
+
+            // Un clic dans la page, hors de ses boutons, ne la ferme pas.
+            TouchArea { }
+
+            // Le boîtier, à gauche, porte les rubriques.
+            Rectangle {
+                x: 1px;
+                y: 1px;
+                width: root.l-rubriques;
+                height: parent.height - 2px;
+                background: Balise.boitier;
+                border-top-left-radius: Balise.rayon - 1px;
+                border-bottom-left-radius: Balise.rayon - 1px;
+                Rectangle {
+                    x: parent.width - 1px;
+                    width: 1px;
+                    background: Balise.trait;
+                }
+                if !root.etroite: Text {
+                    x: 18px;
+                    y: -1px;
+                    height: 56px;
+                    text: "Réglages";
+                    font-size: Balise.t-moyen;
+                    font-weight: 700;
+                    color: Balise.texte;
+                    vertical-alignment: center;
+                }
+                VerticalLayout {
+                    x: 8px;
+                    y: root.etroite ? 11px : 56px;
+                    width: parent.width - 17px;
+                    height: self.preferred-height;
+                    spacing: 2px;
+                    for rubrique[i] in ReglagesUi.rubriques: Rubrique {
+                        rubrique: rubrique;
+                        rang: i;
+                        montree: i == ReglagesUi.rubrique;
+                        cible: self.montree && ReglagesUi.au-clavier && ReglagesUi.zone == ZoneDeReglages.rubriques;
+                        etroite: root.etroite;
+                        clic => {
+                            ReglagesUi.aller(i);
+                        }
+                    }
+                }
+            }
+
+            Text {
+                x: root.l-rubriques + root.marge + Lignes.marge;
+                width: fermer.x - self.x - 12px;
+                y: 0;
+                height: 56px;
+                text: ReglagesUi.rubriques[ReglagesUi.rubrique].libelle;
+                font-size: Balise.t-moyen;
+                font-weight: 700;
+                color: Balise.texte;
+                overflow: elide;
+                vertical-alignment: center;
+            }
+            fermer := BoutonBoite {
+                x: parent.width - root.marge - Lignes.marge - self.width;
+                y: 12px;
+                libelle: "Fermer";
+                accessible-item-index: 99;
+                cible: ReglagesUi.au-clavier && ReglagesUi.zone == ZoneDeReglages.fermer;
+                clic => {
+                    root.renoncer();
+                }
+            }
+
+            vue := Flickable {
+                x: root.l-rubriques;
+                y: 56px;
+                width: parent.width - self.x - 1px;
+                height: parent.height - self.y - 1px - pied.height;
+                content-width: self.width;
+                content-height: contenu.preferred-height;
+                property <int> rubrique: ReglagesUi.rubrique;
+                changed rubrique => {
+                    self.content-y = 0px;
+                }
+                contenu := VerticalLayout {
+                    x: root.marge;
+                    width: root.l-lignes;
+                    padding-top: 4px;
+                    padding-bottom: 16px;
+                    alignment: start;
+                    for ligne[i] in ReglagesUi.lignes: rangee := LigneDeLaPage {
+                        ligne: ligne;
+                        rang: i;
+                        largeur: root.l-lignes;
+                        etroit: root.etroite;
+                        premier: i == 0;
+                        cible: ReglagesUi.au-clavier && ReglagesUi.zone == ZoneDeReglages.contenu && ReglagesUi.rang == i;
+                        geste: ReglagesUi.geste;
+                        frappes: ReglagesUi.frappes;
+                        ouverte: ReglagesUi.liste == i;
+                        saisie <=> ReglagesUi.saisie;
+                        choisir => {
+                            ReglagesUi.choisir(i);
+                        }
+                        prendre(valeur) => {
+                            ReglagesUi.prendre(i, valeur);
+                        }
+                        faire(geste) => {
+                            ReglagesUi.faire(i, geste);
+                        }
+                        remettre => {
+                            ReglagesUi.remettre(i);
+                        }
+                        ouvrir-la-liste => {
+                            ReglagesUi.ouvrir-la-liste(i);
+                        }
+                        taper(texte, maj, repetee) => {
+                            root.frapper({ texte: texte, maj: maj, repetee: repetee });
+                        }
+                        vise => {
+                            root.montrer(rangee.y, rangee.height);
+                        }
+                        placer(p) => {
+                            root.place-de-la-liste = p;
+                        }
+                    }
+                }
+            }
+            // Ce qui a défilé passe sous l'en-tête.
+            Rectangle {
+                x: root.l-rubriques;
+                y: 55px;
+                width: parent.width - self.x - 1px;
+                height: 1px;
+                background: vue.content-y < 0px ? Balise.trait : transparent;
+            }
+            BarreDefilement {
+                x: parent.width - self.width - 1px;
+                y: vue.y + 2px;
+                height: vue.height - 4px;
+                hauteur-contenu: vue.content-height;
+                haut: -vue.content-y;
+                aller(haut) => {
+                    vue.content-y = -haut;
+                }
+            }
+
+            pied := Rectangle {
+                x: root.l-rubriques;
+                y: parent.height - self.height - 1px;
+                width: parent.width - self.x - 1px;
+                height: ReglagesUi.message == "" ? 0px : refus.preferred-height;
+                visible: ReglagesUi.message != "";
+                Rectangle {
+                    y: 0;
+                    height: 1px;
+                    background: Balise.trait;
+                }
+                refus := HorizontalLayout {
+                    padding-left: root.marge + Lignes.marge;
+                    padding-right: root.marge + Lignes.marge;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    spacing: 16px;
+                    VerticalLayout {
+                        alignment: start;
+                        Icone {
+                            source: @image-url("../icones/lucide/circle-alert.svg");
+                            colorize: Balise.c-rouge;
+                        }
+                    }
+                    Text {
+                        text: ReglagesUi.message;
+                        font-size: Balise.t-petit;
+                        color: Balise.texte;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                        min-width: 0px;
+                        horizontal-stretch: 1;
+                        accessible-live-region: polite;
+                    }
+                }
+            }
+        }
+
+        // Tant qu'une liste est ouverte, un clic ailleurs ne ferme qu'elle.
+        if ReglagesUi.liste >= 0: TouchArea {
+            clicked => {
+                ReglagesUi.fermer-la-liste();
+            }
+            scroll-event(e) => {
+                accept
+            }
+            liste := ListeDeValeurs {
+                nom: ReglagesUi.lignes[ReglagesUi.liste].libelle;
+                valeurs: ReglagesUi.lignes[ReglagesUi.liste].valeurs;
+                choisie: ReglagesUi.lignes[ReglagesUi.liste].choisie;
+                curseur: ReglagesUi.curseur;
+                hauteur-max: root.height - 16px;
+                x: root.place-de-la-liste.x - self.width - root.absolute-position.x;
+                // Dessous s'il y a la place, sinon aussi bas que possible.
+                y: max(8px, min(root.height - self.height - 8px, root.place-de-la-liste.y - root.absolute-position.y + 18px));
+                prendre(valeur) => {
+                    ReglagesUi.prendre(ReglagesUi.liste, valeur);
+                }
+            }
+        }
+    }
+}

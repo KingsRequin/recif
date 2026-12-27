@@ -1,0 +1,65 @@
+// Les pages d'un PDF dans le média (dessin G du plan 3), l'une sous l'autre. Le Rust
+// (`app/src/apercu/pages.rs`) tient leur place et leur défilement : seules celles qui se voient
+// existent, posées sur des pixels entiers.
+
+import { Balise } from "theme.slint";
+import { ApercuUi } from "apercu-vue.slint";
+import { Poignee } from "apercu-texte.slint";
+
+export component VuePages inherits Rectangle {
+    clip: true;
+
+    for page in ApercuUi.pages: Rectangle {
+        x: page.place.x;
+        y: page.place.y;
+        width: page.place.largeur;
+        height: page.place.hauteur;
+
+        Rectangle {
+            border-radius: 3px;
+            clip: true;
+            Image {
+                x: page.place-image.x;
+                y: page.place-image.y;
+                width: page.place-image.largeur;
+                height: page.place-image.hauteur;
+                source: page.image;
+                image-fit: fill;
+            }
+        }
+        // Au milieu de ce qui se voit de la page, souvent plus haute que la vue.
+        if page.illisible: Text {
+            y: max(0px, -page.place.y);
+            width: parent.width;
+            height: min(page.place.hauteur, root.height - page.place.y) - self.y;
+            text: "Page illisible.";
+            color: Balise.texte-2;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        // Le liseré en dernier : l'image le couvrirait.
+        Rectangle {
+            border-radius: 3px;
+            border-width: 1px;
+            border-color: Balise.trait-net;
+        }
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            if e.delta-y == 0 {
+                return reject;
+            }
+            ApercuUi.defiler-pages(-e.delta-y);
+            accept
+        }
+    }
+
+    Poignee {
+        x: root.width - self.width;
+        contenu: ApercuUi.hauteur-pages;
+        visible-h: root.height;
+        defilement: ApercuUi.defilement-pages;
+    }
+}

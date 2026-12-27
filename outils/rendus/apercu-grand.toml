@@ -1,0 +1,12 @@
+# La vue en grand (dessin B, R286) : Espace montre la photo choisie sur toute la fenêtre, relue à
+# la taille du média, 1792 × 974 px à 1,0 ; sa tête, les flèches vers les fichiers voisins.
+# Rendu par `just rendu apercu-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576", "script.py:1536"]
+medias = [
+  { nom = "carte postale.jpg", source = "medias/portrait.jpg" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+]
+gestes = [{ choisir = "photo de vacances.jpg" }, { touche = "Espace" }]

@@ -1,0 +1,12 @@
+# Un modèle 3D dans l'aperçu (R287) : un tore de 1 024 triangles, de trois quarts, un peu d'en haut.
+# Rendu par `just rendu apercu-3d` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "tore.stl", source = "medias/tore.stl" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "tore.stl" },
+]

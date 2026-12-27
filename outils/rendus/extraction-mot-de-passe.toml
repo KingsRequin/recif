@@ -1,0 +1,12 @@
+# Une archive demande son mot de passe : le champ a le clavier, « Extraire » attend qu'il soit rempli.
+# Rendu par `just rendu extraction-mot-de-passe` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { archive = "mot_de_passe" },
+  { choisir = "Photos de vacances.7z" },
+  { action = "extraire" },
+  { attendre = 300 },
+]

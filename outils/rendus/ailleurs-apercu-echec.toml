@@ -1,0 +1,9 @@
+# Une lecture qui a échoué, et se retente.
+# Rendu par `just rendu ailleurs-apercu-echec` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/coffre.bin:734003@-900000", "srv/jeux/bilan 2026.docx:88000@-900000" ], liens = [["srv/jeux/ancien.toml", "/srv/vieux/serveur.toml"]] },
+]
+gestes = [{ touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { choisir = "joueur.py" }, { clic = [1645.0, 512.0] }]

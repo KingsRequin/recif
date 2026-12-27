@@ -1,0 +1,22 @@
+# Une fenêtre de la session retrouvée (R626 à R629) : deux panneaux, cinq onglets. À gauche, « Photos »
+# se montre et se lit, « Musique » et « Documents » dorment ; à droite, l'onglet montré est sur un
+# dossier absent, et le dit.
+# Rendu par `just rendu session` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Documents/",
+  "Musique/",
+  "Photos/Vacances/",
+  "Photos/montagne.jpg:2411724",
+  "Photos/plage.jpg:1887436",
+  "Photos/port.jpg:3145728",
+  "Projets/",
+]
+session = [
+  { double = true, second_actif = true, rangees = [
+    { onglets = ["Documents", "Photos", "Musique"], actif = 1 },
+    { onglets = ["Sauvegarde", "Projets"], actif = 0 },
+  ] },
+]

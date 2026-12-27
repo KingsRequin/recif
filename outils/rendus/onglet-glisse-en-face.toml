@@ -1,0 +1,36 @@
+# Un onglet qu'on glisse vers l'autre panneau, sous le sien : le repère est au bout de la rangée du bas
+# (R625). Le premier reste l'actif jusqu'au relâché.
+# Rendu par `just rendu onglet-glisse-en-face` (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { choisir = "notes.txt" },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Projets" },
+  { touche = "Entree" },
+  { choisir = "scripts" },
+  { touche = "Tab" },
+  { touche = "T", ctrl = true },
+  { choisir = "notes.txt" },
+  { appui = [94.0, 24.0] },
+  { survol = [264.0, 760.0] },
+]

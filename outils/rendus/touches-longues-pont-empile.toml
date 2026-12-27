@@ -1,0 +1,38 @@
+# Le pont en rangée, large, avec les mêmes touches longues : la destination passe avant elles.
+# Rendu par `just rendu touches-longues-pont-empile` (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+reglages = '''
+[raccourcis]
+onglet_suivant = "Ctrl+Page suiv."
+copier_en_face = "Ctrl+Maj+D"
+deplacer_en_face = "Ctrl+Maj+Page suiv."
+'''
+gestes = [
+  { choisir = "notes.txt" },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Projets" },
+  { touche = "Entree" },
+  { choisir = "scripts" },
+  { touche = "Tab" },
+]

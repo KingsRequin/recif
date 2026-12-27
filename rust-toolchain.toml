@@ -1,0 +1,5 @@
+# Une version exacte (R3028) : « stable » changerait un matin sans qu'on ait rien fait. Pour en changer : cette ligne,
+# puis `just verifier`.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]

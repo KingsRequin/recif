@@ -1,0 +1,23 @@
+# Le dossier à plat, en Détails : chaque fichier suivi de son sous-dossier, le bouton des options qui
+# reste allumé, « Nouveau dossier » éteint et son infobulle, et la barre d'état.
+# Rendu par `just rendu a-plat` (format : app/src/rendu/scenario.rs).
+largeur = 1500
+hauteur = 760
+apercu = false
+fichiers = [
+  "note.txt:2048", "plan.txt:5120", "Voyage/", "Voyage/billets.pdf:88000", "Voyage/note.txt:900",
+  "Voyage/Photos/port.jpg:1153434", "Voyage/Photos/plage au coucher du soleil.jpg:2453434",
+  "Voyage/Photos/À trier/port.jpg:950000", "Projets/site/index.html:4200",
+  "Projets/site/images/bannière.png:310000", "Projets/lisez-moi.md:1800",
+  "Projets/Archives 2024/Comptes rendus des réunions de préparation/compte rendu du premier trimestre avec les annexes.docx:64000",
+  "Musique/Un album sans titre/01 Ouverture.mp3:7340032", "Vide/",
+]
+gestes = [
+  { clic = [1469.0, 731.0] },
+  { touche = "Fin" },
+  { touche = "Espace" },
+  { touche = "Echap" },
+  { choisir = 'Voyage\note.txt' },
+  { survol = [290.0, 731.0] },
+  { attendre = 600 },
+]

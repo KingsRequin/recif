@@ -1,0 +1,16 @@
+# Le même en grand, tourné presque de face et vu d'un peu dessous, puis lâché.
+# Rendu par `just rendu apercu-3d-grue-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "grue.glb", source = "medias/grue.glb" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [
+  { choisir = "grue.glb" },
+  { touche = "Espace" },
+  { appui = [900.0, 500.0] },
+  { survol = [950.0, 440.0] },
+  { clic = [950.0, 440.0] },
+]

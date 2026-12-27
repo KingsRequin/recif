@@ -1,0 +1,34 @@
+# La fin : ce qui est à la corbeille, et le groupe dont un fichier a changé depuis la recherche.
+# Rendu par `just rendu doublons-partis` (format : app/src/rendu/scenario.rs).
+largeur = 1440
+hauteur = 860
+corbeille = [{ origine = "C:/Travaux/ancien.txt", octets = 1536, minutes = 9000 }]
+fichiers = [
+  "Bretagne/plage au coucher du soleil.jpg:4830208@0",
+  "Bretagne/port.jpg:3145728@60",
+  "À trier/plage au coucher du soleil (1).jpg:4830208@864000",
+  "À trier/copie de port.jpg:3145728@864060",
+  "À trier/marché.jpg:2516582@864120",
+  "Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260714_201530.jpg:4830208@-864000",
+  "Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260716_110212.jpg:2516582@-863000",
+  "Sauvegarde du téléphone de l'été dernier/DCIM/Camera/IMG_20260716_110214.jpg:1887436@-862000",
+  "plan de la ville.png:845120",
+  "plan de la ville - Copie.png:845120@120",
+  "facture.pdf:58200",
+  "billets.pdf:24576",
+  "billets (1).pdf:24576@300",
+]
+gestes = [
+  { clic = [560.0, 620.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { touche = "Tab", maj = true },
+  { touche = "Tab", maj = true },
+  { touche = "Entree" },
+  { remplace = ["billets.pdf", "facture.pdf"] },
+  { touche = "Tab", maj = true },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

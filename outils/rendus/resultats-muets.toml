@@ -1,0 +1,14 @@
+# Maj+Suppr sur un résultat que son disque ne laisse pas relire : la boîte ne s'ouvre pas, et l'avis le dit.
+largeur = 900
+hauteur = 400
+apercu = false
+everything = true
+relectures_retenues = true
+fichiers = ["tri.png:40", "tri.txt:12"]
+gestes = [
+  { touche = "F", ctrl = true, maj = true },
+  { saisie = "tri" },
+  { touche = "Bas" },
+  { touche = "Suppr", maj = true },
+  { relus = false },
+]

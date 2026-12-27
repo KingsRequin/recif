@@ -1,0 +1,128 @@
+// Une ligne de la liste en détails (`liste.slint`).
+
+import { Balise } from "theme.slint";
+import { Colonnes, Mesures } from "entete-liste.slint";
+import { ElementListe, IconeElement } from "element-liste.slint";
+
+// Une ligne (`.ep-ligne`) : 30 px, cadre de 1 px et marges 5 et 7 ; puis l'icône de 22 px, le
+// nom, la date, le type et la taille. Les positions des colonnes viennent de la liste : elles se
+// calculent une fois pour toutes les lignes.
+export component LigneListe inherits ElementListe {
+    in property <Colonnes> colonnes;
+    private property <length> place-du-nom: root.colonnes.l-nom - (Mesures.x-nom - Mesures.bord);
+    // Le nom, qui se lit aussi dans l'infobulle, cède à la note tout ce qu'il a au-delà de 90 px.
+    private property <length> place-de-la-note: root.ligne.note == "" ? 0px
+        : min(note.preferred-width + 10px, max(0px, root.place-du-nom - 90px));
+
+    fin-du-nom: nom.x + min(nom.width, nom.preferred-width) + 8px;
+    barre: { x: 2px, y: 6px, largeur: 3px, hauteur: root.height - 12px };
+    bande: { x: -7px, y: 6px, largeur: 3px, hauteur: root.height - 12px };
+
+    IconeElement {
+        x: Mesures.bord;
+        y: 4px;
+        ligne: root.ligne;
+        extinction: root.extinction;
+        vive: root.deux-voiles;
+        boite: 22px;
+        lecture: 12px;
+    }
+
+    nom := Text {
+        x: Mesures.x-nom;
+        width: max(0px, root.place-du-nom - root.place-de-la-note);
+        height: 100%;
+        text: root.ligne.nom;
+        color: root.couleur-du-nom;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    note := Text {
+        x: nom.x + min(nom.width, nom.preferred-width) + 10px;
+        width: max(0px, root.place-de-la-note - 10px);
+        height: 100%;
+        text: root.ligne.note;
+        font-size: Balise.t-petit;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    // Après le nom, qui ne lui cède rien : sans place pour une ou deux lettres, il ne se montre pas.
+    if root.ligne.sous-dossier != "" && root.ligne.dernier-dossier == "" && nom.width - nom.preferred-width >= 34px: Text {
+        x: nom.x + nom.preferred-width + 10px;
+        width: nom.width - nom.preferred-width - 10px;
+        height: 100%;
+        text: root.ligne.sous-dossier;
+        font-size: Balise.t-petit;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    // « Partout » : le dernier dossier reste entier, et le début du chemin cède jusqu'à « C:\… », avec
+    // lequel il doit au moins montrer quelques lettres.
+    if root.ligne.dernier-dossier != "" && nom.width - nom.preferred-width >= 80px: Rectangle {
+        private property <length> tete-au-moins: min(tete.preferred-width, 34px);
+        x: nom.x + nom.preferred-width + 10px;
+        width: nom.width - nom.preferred-width - 10px;
+        height: 100%;
+        tete := Text {
+            x: 0;
+            width: min(self.preferred-width, parent.width - queue.width);
+            height: 100%;
+            text: root.ligne.sous-dossier;
+            font-size: Balise.t-petit;
+            color: root.secondaire;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        queue := Text {
+            x: tete.width;
+            width: min(self.preferred-width, parent.width - parent.tete-au-moins);
+            height: 100%;
+            text: root.ligne.dernier-dossier;
+            font-size: Balise.t-petit;
+            color: root.secondaire;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    if root.colonnes.voir-origine: Text {
+        x: Mesures.bord + root.colonnes.x-origine;
+        width: root.colonnes.l-origine;
+        height: 100%;
+        text: root.ligne.origine;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.colonnes.voir-date: Text {
+        x: Mesures.bord + root.colonnes.x-date;
+        width: root.colonnes.l-date;
+        height: 100%;
+        text: root.ligne.modifie;
+        font-weight: root.ligne.difference == 3 || root.ligne.difference == 4 ? 700 : 500;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.colonnes.voir-type: Text {
+        x: Mesures.bord + root.colonnes.x-type;
+        width: root.colonnes.l-type;
+        height: 100%;
+        text: root.ligne.type;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.colonnes.voir-taille: Text {
+        x: Mesures.bord + root.colonnes.x-taille;
+        width: root.colonnes.l-taille;
+        height: 100%;
+        text: root.ligne.taille;
+        font-weight: root.ligne.difference == 2 || root.ligne.difference == 4 ? 700 : 500;
+        color: root.secondaire;
+        vertical-alignment: center;
+        horizontal-alignment: right;
+        overflow: elide;
+    }
+}

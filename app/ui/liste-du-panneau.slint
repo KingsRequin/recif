@@ -1,0 +1,138 @@
+// La liste d'un panneau : son état et ses rappels sont ceux de son côté (`Panneaux`). Ce que la fenêtre n'a
+// qu'une fois (l'anneau du clavier, le nom en cours d'édition) lui vient du panneau.
+
+import { ListeFichiers } from "liste.slint";
+import { ListeUi, Panneaux, SurvolUi } from "panneaux.slint";
+import { EtapeUi } from "trace.slint";
+import { CibleUi, CoteUi, GenreCible } from "zones.slint";
+
+export component ListeDuPanneau inherits ListeFichiers {
+    in property <CoteUi> cote;
+    // Ce qui recevrait le dépôt en cours.
+    in property <CibleUi> cible;
+
+    // Voir `panneau.slint`.
+    callback anneau-efface();
+    callback clavier-a-la-liste();
+
+    // Le dépôt en cours vise ce panneau, actif ou non (R610).
+    private property <bool> vise: root.cible.cote == root.cote;
+    private property <ListeUi> vue-liste: root.cote == CoteUi.second ? Panneaux.liste-2 : Panneaux.liste-1;
+    private property <SurvolUi> survol: root.cote == CoteUi.second ? Panneaux.survol-2 : Panneaux.survol-1;
+
+    cellules: root.vue-liste.cellules;
+    hauteur-contenu: root.vue-liste.hauteur-contenu;
+    entetes: root.vue-liste.entetes;
+    message: root.vue-liste.message;
+    bouton: root.vue-liste.bouton;
+    telephones: root.vue-liste.telephones;
+    agir-ailleurs(bouton) => {
+        root.clavier-a-la-liste();
+        Panneaux.agir-ailleurs(root.cote, bouton);
+    }
+    choisir-telephone(i) => {
+        root.clavier-a-la-liste();
+        Panneaux.choisir-telephone(root.cote, i);
+    }
+    entete: root.vue-liste.entete;
+    vue-montree: root.vue-liste.vue;
+    tri-colonne: root.vue-liste.tri-colonne;
+    tri-croissant: root.vue-liste.tri-croissant;
+    mini: root.vue-liste.mini;
+    mini-min: Panneaux.mini-min;
+    mini-max: Panneaux.mini-max;
+    cote-image: root.vue-liste.cote-image;
+    largeur-d-un-element: root.vue-liste.largeur-d-un-element;
+    regler-taille(taille) => {
+        root.anneau-efface();
+        Panneaux.regler-taille(root.cote, taille);
+    }
+    molette-taille(delta) => {
+        Panneaux.molette-taille(root.cote, delta);
+    }
+    rang-survole: root.survol.rang;
+    nom-survole: root.survol.nom;
+    rang-cible: root.vise && root.cible.genre == GenreCible.ligne ? root.cible.rang : -1;
+    zone-lignes(r) => {
+        Panneaux.zone-lignes(root.cote, r);
+    }
+    zone-entete(r) => {
+        Panneaux.zone-entete(root.cote, r);
+    }
+    // Un clic sur l'en-tête d'une colonne aussi rend le clavier à la liste.
+    trier(colonne) => {
+        root.clavier-a-la-liste();
+        Panneaux.trier(root.cote, colonne);
+    }
+    ouvrir-tri => {
+        root.clavier-a-la-liste();
+        Panneaux.ouvrir-tri(root.cote);
+    }
+    // Un clic dans la liste lui rend le focus (la saisie d'un chemin se ferme), et
+    // l'anneau du clavier s'efface.
+    cliquer(i, ctrl, maj) => {
+        root.clavier-a-la-liste();
+        Panneaux.cliquer-ligne(root.cote, i, ctrl, maj);
+    }
+    ouvrir(i) => {
+        Panneaux.ouvrir-ligne(root.cote, i);
+    }
+    ouvrir-l-assistant(i, a) => {
+        root.clavier-a-la-liste();
+        Panneaux.ouvrir-l-assistant-de-la-fiche(root.cote, i, a);
+    }
+    entete-des-jeux: root.vue-liste.jeux;
+    entete-de-la-corbeille: root.cote == CoteUi.second ? Panneaux.etat-2.corbeille : Panneaux.etat-1.corbeille;
+    entete-des-recents: root.cote == CoteUi.second ? Panneaux.etat-2.recents : Panneaux.etat-1.recents;
+    action-de-l-entete(a) => {
+        root.clavier-a-la-liste();
+        Panneaux.action-de-l-entete(root.cote, a);
+    }
+    bouton-de-jeu(i, bouton) => {
+        root.clavier-a-la-liste();
+        Panneaux.bouton-de-jeu(root.cote, i, bouton);
+    }
+    // Le clic droit aussi : à la fermeture de son menu, le clavier est à la liste.
+    menu-ligne(i, x, y, maj) => {
+        root.clavier-a-la-liste();
+        Panneaux.menu-ligne(root.cote, i, x, y, maj);
+    }
+    menu-fond(x, y, maj) => {
+        root.clavier-a-la-liste();
+        Panneaux.menu-fond(root.cote, x, y, maj);
+    }
+    appui-de-la-barre => {
+        Panneaux.prendre(root.cote);
+    }
+    rectangle(tirage) => {
+        if tirage.etape == EtapeUi.appui {
+            root.clavier-a-la-liste();
+        }
+        Panneaux.tirer(root.cote, tirage);
+    }
+    trace: Panneaux.rectangle-en-cours && Panneaux.trace.cote == root.cote ? Panneaux.trace.place : { largeur: 0px };
+    // Le glisser aussi : à son retour, le clavier est à la liste.
+    glisser-ligne(i, droit) => {
+        root.clavier-a-la-liste();
+        Panneaux.glisser-ligne(root.cote, i, droit);
+    }
+    vue-changee => {
+        Panneaux.vue-changee(root.cote);
+    }
+    pointeur-bouge => {
+        Panneaux.pointeur-bouge(root.cote);
+    }
+    revoir => {
+        Panneaux.revoir(root.cote);
+    }
+    tenir(i) => {
+        Panneaux.tenir(root.cote, i);
+    }
+    place-editee: root.vue-liste.place-editee;
+    valider-nom(texte) => {
+        Panneaux.valider-nom(root.cote, texte);
+    }
+    abandonner-nom => {
+        Panneaux.abandonner-nom(root.cote);
+    }
+}

@@ -1,0 +1,33 @@
+# Une page qui mêle projets, dossiers et fichiers : une image, une vidéo, un programme, un tableur. Une fiche
+# est survolée, la dernière est coupée depuis son dossier.
+# Rendu par `just rendu page-melangee` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+fichiers = [
+  "Travaux/Récolte/Cargo.toml:320",
+  "Notes/idées.txt:1536",
+  "Notes/budget.xlsx:24576",
+  "Notes/calcul.exe:812000",
+]
+medias = [
+  { nom = "Notes/affiche.png", source = "medias/affiche.png" },
+  { nom = "Notes/extrait.mp4", source = "medias/extrait.mp4" },
+]
+pages = { projets = [
+  "Travaux/Récolte/",
+  "Notes/affiche.png",
+  "Notes/extrait.mp4",
+  "Notes/budget.xlsx",
+  "Notes/calcul.exe",
+  "Notes/disparu.txt",
+  "Notes/idées.txt",
+] }
+session = [{ rangees = [{ onglets = [{ page = "projets" }, "Notes"], actif = 1 }] }]
+gestes = [
+  { choisir = "idées.txt" },
+  { touche = "x", ctrl = true },
+  { touche = "Tab", ctrl = true },
+  { survol = [420.0, 250.0] },
+  { attendre = 200 },
+]

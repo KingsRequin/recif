@@ -1,0 +1,432 @@
+// Un panneau de la fenêtre : sa rangée d'onglets, puis sa carte (l'écran noir ouvert par la barre
+// d'adresse, la liste et la barre d'état dessous). Il prend toute la fenêtre et pose
+// l'une et l'autre aux places qu'on lui donne, en pixels logiques de la fenêtre. Son état et ses
+// rappels sont ceux de son côté (`Panneaux`) ; ce qui n'existe qu'une fois lui vient de la
+// fenêtre, et ne se montre que dans le panneau actif.
+
+import { AssistantUi } from "assistants.slint";
+import { Balise } from "theme.slint";
+import { LigneDAvisGarde } from "avis-garde.slint";
+import { BarreAdresse, ModeAdresse } from "barre-adresse.slint";
+import { BarreBas } from "barre-bas.slint";
+import { Citation } from "citation.slint";
+import { RangeeDeFiltres } from "filtres.slint";
+import { PlaceDesFiltres } from "note-recherche.slint";
+import { ListeDuPanneau } from "liste-du-panneau.slint";
+import { ActionUi, LigneAction } from "menu-actions.slint";
+import { GenreMenuUi } from "menu-options.slint";
+import { RangeeOnglets } from "onglets.slint";
+import { ClavierDeLaRecherche } from "recherche.slint";
+import { AdresseUi, EtatUi, NoteUi, ListeUi, OngletsUi, Panneaux } from "panneaux.slint";
+import { DockerUi, VueDocker } from "vue-docker.slint";
+import { CibleUi, CoteUi, GenreCible, PointeurUi, Rect, VueUi } from "zones.slint";
+
+export component Panneau inherits Rectangle {
+    in property <CoteUi> cote;
+    // La place offerte aux onglets, dont la rangée ne prend que la largeur de son contenu, et
+    // celle de la carte.
+    in property <Rect> place-onglets;
+    in property <Rect> place-carte;
+
+    // ---- Ce que la fenêtre n'a qu'une fois ----
+    // Le clavier est aux raccourcis de la fenêtre, et l'anneau du focus se montre.
+    in property <bool> anneau;
+    // Le menu du chemin ouvert : sa flèche (-1 : aucune), ou « … ».
+    in property <int> menu-segment: -1;
+    in property <bool> menu-plis;
+    // Le menu ouvert de la fenêtre, d'où qu'il s'ouvre.
+    in property <GenreMenuUi> menu;
+    // La ligne dont le nom s'édite (-1 : aucune), le texte du champ et ce qui ne va pas. Seul le
+    // champ ouvert, qui a le clavier, écrit ce texte.
+    in property <int> rang-edite: -1;
+    in-out property <string> texte-edite;
+    in property <string> erreur-nom;
+    in property <Citation> avis;
+    in property <[LigneAction]> boutons;
+    in property <Citation> operation;
+    in property <int> operation-genre;
+    in property <float> operation-part;
+    in property <int> operation-autres;
+    // Ce qui recevrait le dépôt en cours.
+    in property <CibleUi> cible;
+    in property <length> seuil-glisser;
+
+    // Un geste de la souris dans la liste : l'anneau du clavier s'efface ; de plus, la liste
+    // reprend le clavier.
+    callback anneau-efface();
+    callback clavier-a-la-liste();
+    // Le même, demandé au clavier : l'anneau se remontre.
+    callback rendre-le-clavier();
+    callback ouvrir-l-assistant(AssistantUi);
+    callback choisir-action(ActionUi);
+    callback ouvrir-plus(length, length);
+    callback arreter-operation();
+
+    // ---- Ce que la fenêtre lit et appelle ----
+    out property <ModeAdresse> mode: root.vue-adresse.mode;
+    out property <bool> champ-a-le-focus: liste.champ-a-le-focus;
+    // Un bouton de sa recherche, ou de l'avis gardé, a le clavier.
+    out property <bool> bouton-a-le-focus: (root.actif && root.cherche && ClavierDeLaRecherche.au-bouton) || garde.a-le-clavier;
+    // La vue de la liste telle qu'elle est.
+    out property <VueUi> etat-de-la-vue: liste.etat-de-la-vue;
+    out property <PointeurUi> pointeur: liste.pointeur;
+    // Le haut du menu du chemin, dans la fenêtre.
+    out property <length> haut-menu: adresse.haut-menu;
+    // La rangée d'onglets telle qu'elle est : ce qui s'y clique ne déplace pas la fenêtre.
+    out property <Rect> rangee-onglets: {
+        x: rangee.absolute-position.x,
+        y: rangee.absolute-position.y,
+        largeur: rangee.width,
+        hauteur: rangee.height,
+    };
+
+    // Les zones de dépôt de la liste, une fois les rappels branchés. Celles des onglets et des
+    // segments s'annoncent à leur création.
+    public function annoncer-zones() {
+        liste.annoncer-zones();
+    }
+    // Maj+Tab : les boutons de l'avis gardé.
+    public function clavier-a-l-avis() {
+        garde.prendre-le-clavier();
+    }
+    // Ctrl+L et Alt+D : taper un chemin ; déjà en saisie, son texte se resélectionne.
+    public function taper-chemin() {
+        if root.mode == ModeAdresse.saisie {
+            root.selection-saisie += 1;
+        } else {
+            Panneaux.saisir(root.cote);
+        }
+    }
+    // Place la vue de la liste à `haut` ; `aller-a`, pour montrer un élément.
+    public function placer(haut: length) {
+        liste.placer(haut);
+    }
+    public function aller-a(haut: length) {
+        liste.aller-a(haut);
+    }
+    // Le champ du renommage : ouvert, repris après un refus, ou rendu au clavier.
+    public function commencer-edition(debut: int, fin: int) {
+        liste.commencer-edition(debut, fin);
+    }
+    public function reprendre-edition() {
+        liste.reprendre-edition();
+    }
+    public function focus-au-champ() {
+        liste.focus-au-champ();
+    }
+
+    private property <bool> actif: Panneaux.actif == root.cote;
+    // L'autre a la main : ses couleurs s'éteignent. Un panneau seul reste allumé.
+    private property <bool> eteint: Panneaux.double && !root.actif;
+    // Le cadre de la carte et de l'onglet montré ; seul, le panneau garde le trait fin.
+    private property <color> cadre: Panneaux.double && root.actif ? Balise.cadre-actif : Balise.trait;
+    animate cadre { duration: Balise.duree-fond; }
+    // Le dépôt en cours vise ce panneau, actif ou non (R610).
+    private property <bool> vise: root.cible.cote == root.cote;
+    private property <OngletsUi> vue-onglets: root.cote == CoteUi.second ? Panneaux.onglets-2 : Panneaux.onglets-1;
+    private property <AdresseUi> vue-adresse: root.cote == CoteUi.second ? Panneaux.adresse-2 : Panneaux.adresse-1;
+    private property <ListeUi> vue-liste: root.cote == CoteUi.second ? Panneaux.liste-2 : Panneaux.liste-1;
+    private property <EtatUi> vue-etat: root.cote == CoteUi.second ? Panneaux.etat-2 : Panneaux.etat-1;
+    private property <NoteUi> vue-note: root.cote == CoteUi.second ? Panneaux.note-2 : Panneaux.note-1;
+    // Everything répond : son bouton s'en va, et le clavier qu'il avait revient au champ.
+    private property <bool> bouton-de-la-note: root.vue-note.bouton != "";
+    changed bouton-de-la-note => {
+        if root.actif && root.cherche && !root.bouton-de-la-note && ClavierDeLaRecherche.au-lancement {
+            ClavierDeLaRecherche.au-lancement = false;
+            Panneaux.chercher(root.cote, false);
+        }
+    }
+    // Ses filtres se montrent, même pendant la saisie d'un chemin : la liste ne saute pas.
+    private property <bool> cherche: root.vue-adresse.cherche;
+    // Slint ne dit rien à un bouton détruit avec le clavier : ce qui le disait se remet à faux ici. Les
+    // boutons d'en face le partagent : seul l'actif y touche.
+    changed cherche => {
+        if root.actif && !root.cherche {
+            ClavierDeLaRecherche.au-bouton = false;
+            ClavierDeLaRecherche.au-lancement = false;
+        }
+    }
+    // Compte les Ctrl+L et Alt+D faits pendant la saisie d'un chemin.
+    private property <int> selection-saisie;
+
+    // La carte, dessinée avant les onglets : l'actif passe sur son trait du haut.
+    Rectangle {
+        x: root.place-carte.x;
+        y: root.place-carte.y;
+        width: root.place-carte.largeur;
+        height: root.place-carte.hauteur;
+        background: Balise.ecran;
+        border-width: 1px;
+        border-color: root.cadre;
+        border-radius: Balise.rayon;
+
+        // Sous tout le reste : le vide de l'adresse et de la barre du bas, un bouton éteint. Éteinte
+        // dans l'actif, elle y laisse passer les appuis comme si elle n'était pas là.
+        TouchArea {
+            enabled: !root.actif;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    Panneaux.prendre(root.cote);
+                }
+            }
+        }
+
+        adresse := BarreAdresse {
+            actif: root.actif;
+            eteint: root.eteint;
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            segments: root.vue-adresse.segments;
+            mode: root.vue-adresse.mode;
+            peut-reculer: root.vue-adresse.peut-reculer;
+            peut-avancer: root.vue-adresse.peut-avancer;
+            peut-monter: root.vue-adresse.peut-monter;
+            nom-dossier: root.vue-adresse.nom-dossier;
+            invite: root.vue-adresse.invite;
+            signe: root.vue-adresse.signe;
+            refus-des-assistants: root.vue-adresse.refus-des-assistants;
+            ou-ouvrir: root.vue-adresse.ou-ouvrir;
+            chez-un-serveur: root.vue-adresse.chez-un-serveur;
+            refus-de-chercher: (root.cote == CoteUi.second ? Panneaux.liste-2 : Panneaux.liste-1).refus-de-chercher;
+            saisie-texte: root.vue-adresse.saisie-texte;
+            selection-saisie: root.selection-saisie;
+            partout: root.vue-adresse.partout;
+            sans-partout: root.vue-adresse.sans-partout;
+            recherche-texte: root.vue-adresse.recherche-texte;
+            cle-recherche: root.vue-adresse.cle-recherche;
+            recherche-rendue: root.vue-adresse.recherche-rendue;
+            appel-recherche: root.vue-adresse.appel-recherche;
+            appel-choisit: root.vue-adresse.appel-choisit;
+            menu-segment: root.actif ? root.menu-segment : -1;
+            menu-plis: root.actif && root.menu-plis;
+            segment-cible: root.vise && root.cible.genre == GenreCible.segment ? root.cible.rang : -1;
+            zone-segment(i, r) => {
+                Panneaux.zone-segment(root.cote, i, r);
+            }
+            precedent => {
+                Panneaux.precedent(root.cote);
+            }
+            suivant => {
+                Panneaux.suivant(root.cote);
+            }
+            parent => {
+                Panneaux.parent(root.cote);
+            }
+            aller-segment(i) => {
+                Panneaux.aller-segment(root.cote, i);
+            }
+            derouler(i, x) => {
+                Panneaux.derouler(root.cote, i, x);
+            }
+            derouler-plis(x) => {
+                Panneaux.derouler-plis(root.cote, x);
+            }
+            saisir => {
+                Panneaux.saisir(root.cote);
+            }
+            valider-saisie(texte) => {
+                Panneaux.valider-saisie(root.cote, texte);
+            }
+            annuler-saisie => {
+                Panneaux.annuler-saisie(root.cote);
+            }
+            chercher => {
+                Panneaux.chercher(root.cote, false);
+            }
+            changer-portee(partout) => {
+                Panneaux.changer-portee(root.cote, partout);
+            }
+            filtrer(texte) => {
+                Panneaux.filtrer(root.cote, texte);
+            }
+            fermer-recherche => {
+                Panneaux.fermer-recherche(root.cote);
+            }
+            recherche-descend(ouvrir) => {
+                Panneaux.recherche-descend(root.cote, ouvrir);
+            }
+            champ-pris => {
+                Panneaux.saisie-prise(root.cote);
+            }
+            ouvrir-l-assistant(a) => {
+                Panneaux.prendre(root.cote);
+                root.ouvrir-l-assistant(a);
+            }
+            mesure-segment(i, l) => {
+                Panneaux.mesure-segment(root.cote, i, l);
+            }
+            mesure-chemin(l) => {
+                Panneaux.mesure-chemin(root.cote, l);
+            }
+        }
+
+        filtres := PlaceDesFiltres {
+            largeur: parent.width - 2px;
+            note: root.vue-note;
+        }
+
+        // Entre l'adresse et la liste, pour Tab aussi.
+        if root.cherche: RangeeDeFiltres {
+            x: 1px;
+            y: adresse.y + adresse.height;
+            width: parent.width - 2px;
+            cote: root.cote;
+            filtres: root.vue-adresse.filtres;
+            sur-place: root.vue-adresse.signe.picto != "" && !root.vue-adresse.partout;
+            note: root.vue-note;
+            avec-libelles: filtres.avec-libelles;
+            hauteur-de-la-note: filtres.hauteur-de-la-note;
+            eteint: root.eteint;
+        }
+
+        liste := ListeDuPanneau {
+            x: 1px;
+            y: adresse.y + adresse.height + (root.cherche ? filtres.hauteur : 0px);
+            width: parent.width - 2px;
+            height: garde.y - self.y;
+            cote: root.cote;
+            cible: root.cible;
+            eteint: root.eteint;
+            anneau: root.actif && root.anneau;
+            seuil-glisser: root.seuil-glisser;
+            rang-edite: root.actif ? root.rang-edite : -1;
+            texte-edite <=> root.texte-edite;
+            erreur-nom: root.erreur-nom;
+            anneau-efface => {
+                root.anneau-efface();
+            }
+            clavier-a-la-liste => {
+                root.clavier-a-la-liste();
+            }
+        }
+
+        VueDocker {
+            visible: (root.cote == CoteUi.second ? DockerUi.vue-2 : DockerUi.vue-1).montree;
+            x: liste.x;
+            y: liste.y;
+            width: liste.width;
+            height: liste.height;
+            cote: root.cote;
+            eteint: root.eteint;
+            anneau: root.actif && root.anneau;
+            clavier-a-la-liste => {
+                root.clavier-a-la-liste();
+            }
+        }
+
+        // Toujours dans le même des deux panneaux : prendre l'autre ne déplace aucune liste.
+        garde := LigneDAvisGarde {
+            x: 1px;
+            y: pied.y - self.height;
+            width: parent.width - 2px;
+            garde: Panneaux.double && root.cote == CoteUi.second ? { rang: 0 } : Panneaux.avis-garde;
+            fermer(rang) => {
+                Panneaux.fermer-l-avis(rang);
+            }
+            agir(rang) => {
+                Panneaux.agir-sur-l-avis-garde(rang);
+            }
+            details => {
+                Panneaux.montrer-les-details();
+            }
+            rendre-le-clavier => {
+                root.rendre-le-clavier();
+            }
+        }
+
+        pied := BarreBas {
+            x: 1px;
+            y: parent.height - self.height - 1px;
+            width: parent.width - 2px;
+            eteint: root.eteint;
+            selection: root.vue-etat.selection;
+            chemin: root.vue-etat.chemin;
+            bouton: root.vue-etat.bouton;
+            agir-ailleurs(bouton) => {
+                root.clavier-a-la-liste();
+                Panneaux.agir-ailleurs(root.cote, bouton);
+            }
+            taille: root.vue-etat.taille;
+            elements: root.vue-etat.elements;
+            elements-courts: root.vue-etat.elements-courts;
+            libre: root.vue-etat.libre;
+            ailleurs: root.vue-etat.ailleurs;
+            a-plat: root.vue-etat.a-plat;
+            avis: root.actif ? root.avis : { texte: "" };
+            boutons: root.boutons;
+            menu: root.actif ? root.menu : GenreMenuUi.aucun;
+            operation: root.operation;
+            operation-genre: root.operation-genre;
+            operation-part: root.operation-part;
+            operation-autres: root.operation-autres;
+            vue-montree: root.vue-liste.vue;
+            changer-vue(v) => {
+                root.anneau-efface();
+                Panneaux.changer-vue(root.cote, v);
+            }
+            ouvrir-options(droite, haut) => {
+                root.anneau-efface();
+                Panneaux.ouvrir-options(root.cote, droite, haut);
+            }
+            choisir-action(a) => {
+                root.choisir-action(a);
+            }
+            ouvrir-plus(x, y) => {
+                root.ouvrir-plus(x, y);
+            }
+            arreter-operation => {
+                root.arreter-operation();
+            }
+        }
+    }
+
+    // Le vide à droite des onglets d'un panneau du bas ; en haut de la fenêtre, il la déplace.
+    TouchArea {
+        enabled: !root.actif;
+        x: root.place-onglets.x;
+        y: root.place-onglets.y;
+        width: root.place-onglets.largeur;
+        height: root.place-onglets.hauteur;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                Panneaux.prendre(root.cote);
+            }
+        }
+    }
+
+    rangee := RangeeOnglets {
+        x: root.place-onglets.x;
+        y: root.place-onglets.y;
+        width: min(self.preferred-width, root.place-onglets.largeur);
+        height: root.place-onglets.hauteur;
+        onglets: root.vue-onglets.onglets;
+        actif: root.vue-onglets.actif;
+        eteint: root.eteint;
+        cadre: root.cadre;
+        cible: root.vise && root.cible.genre == GenreCible.onglet ? root.cible.rang : -1;
+        activer(i) => {
+            Panneaux.activer-onglet(root.cote, i);
+        }
+        zone-onglet(i, r) => {
+            Panneaux.zone-onglet(root.cote, i, r);
+        }
+        fermer(i) => {
+            Panneaux.fermer-onglet(root.cote, i);
+        }
+        seuil-glisser: root.seuil-glisser;
+        en-glisse: Panneaux.onglet-glisse;
+        glisser(i, x, y) => {
+            Panneaux.glisser-onglet(root.cote, i, x, y);
+        }
+        lacher(x, y) => {
+            Panneaux.lacher-onglet(x, y);
+        }
+        annuler => {
+            Panneaux.annuler-geste();
+        }
+        nouveau => {
+            Panneaux.nouvel-onglet(root.cote);
+        }
+    }
+}

@@ -1,0 +1,310 @@
+// La recherche dans la barre d'adresse (maquette : `.ep-rech`) : ce qui s'y tape filtre à chaque frappe,
+// « Ici » et « Partout » disent où ; Échap ou la croix la ferme. Et ce que ses boutons partagent avec les
+// filtres (`filtres.slint`).
+
+import { FondDeChoix } from "fond-de-choix.slint";
+import { Balise } from "theme.slint";
+import { Bulle, BoutonIcone, Icone } from "icone.slint";
+import { Raccourcis } from "raccourcis.slint";
+
+// Un champ de texte du champ d'adresse : saisie d'un chemin ou recherche.
+export component Champ inherits TextInput {
+    color: Balise.texte;
+    selection-background-color: Balise.selection-texte;
+    selection-foreground-color: Balise.texte;
+    vertical-alignment: center;
+    single-line: true;
+    min-width: 0px;
+    horizontal-stretch: 1;
+}
+
+// Un bouton de la recherche a le clavier. `TextInputInterface` ne suit que les champs. Détruit avec le
+// clavier, un bouton ne le rend pas : le champ qui le prend et la recherche qui se ferme s'en chargent.
+export global ClavierDeLaRecherche {
+    in-out property <bool> au-bouton;
+    // Celui qui lance Everything : il s'en va dès qu'Everything répond.
+    in-out property <bool> au-lancement;
+}
+
+// Un choix de la recherche : la portée, un filtre. Tab y mène, Espace ou Entrée le presse, Échap ferme la
+// recherche et ↓ descend aux résultats, comme dans le champ. Un clic laisse le clavier où il est.
+export component ChoixDeRecherche inherits Rectangle {
+    in property <string> nom;
+    in property <bool> allume;
+    // Il reste allumé ou éteint ; sinon, il agit.
+    in property <bool> bascule: true;
+    out property <bool> a-le-clavier: clavier.has-focus;
+    out property <bool> survole: souris.has-hover;
+    out property <bool> presse: souris.pressed;
+    callback clic();
+    callback fermer();
+    callback descendre();
+
+    accessible-role: button;
+    accessible-label: root.nom;
+    accessible-checkable: root.bascule;
+    accessible-checked: root.allume;
+    accessible-action-default => {
+        root.clic();
+    }
+
+    clavier := FocusScope {
+        focus-on-click: false;
+        focus-gained => {
+            ClavierDeLaRecherche.au-bouton = true;
+        }
+        focus-lost => {
+            ClavierDeLaRecherche.au-bouton = false;
+        }
+        key-pressed(e) => {
+            if e.modifiers.control || e.modifiers.shift || e.modifiers.alt {
+                return reject;
+            }
+            if e.text == Key.Space || e.text == Key.Return {
+                if !e.repeat {
+                    root.clic();
+                }
+                return accept;
+            }
+            if e.text == Key.Escape {
+                root.fermer();
+                return accept;
+            }
+            if e.text == Key.DownArrow {
+                root.descendre();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    souris := TouchArea {
+        clicked => {
+            root.clic();
+        }
+    }
+
+    @children
+
+    if clavier.has-focus: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+}
+
+// « Ici » ou « Partout » : l'un des deux est toujours allumé, sauf sur une page, qui n'a que « Partout ».
+component BoutonDePortee inherits ChoixDeRecherche {
+    in property <image> picto;
+    // La place manque : le pictogramme à la place du nom.
+    in property <bool> serre;
+    in property <string> infobulle;
+
+    height: 24px;
+    width: root.serre ? 28px : libelle.preferred-width + 20px;
+    border-radius: Balise.rayon-petit;
+
+    FondDeChoix {
+        pris: root.allume;
+        presse: root.presse;
+        survole: root.survole;
+    }
+    libelle := Text {
+        visible: !root.serre;
+        text: root.nom;
+        color: root.allume || root.presse || root.survole ? Balise.texte : Balise.texte-2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    if root.serre: Icone {
+        source: root.picto;
+        colorize: root.allume || root.survole ? Balise.texte : Balise.icone;
+    }
+
+    Tooltip {
+        Bulle {
+            texte: root.infobulle;
+        }
+    }
+}
+
+export component ChampDeRecherche inherits HorizontalLayout {
+    // La largeur du champ d'adresse : la sienne ne se lit pas ici, elle dépend de ce qu'il contient.
+    in property <length> largeur;
+    // Voir `barre-adresse.slint`.
+    in property <bool> actif;
+    in property <string> invite-ici;
+    // C'est une page : ce qui se tape filtre ses fiches. « Ici » n'y dit rien ; « Partout », seul, s'allume
+    // et s'éteint.
+    in property <bool> page;
+    // Cherche sur tous les disques.
+    in property <bool> partout;
+    // C'est la corbeille : « Partout » n'y mènerait à rien de ce qu'elle garde.
+    in property <bool> sans-partout;
+    in property <string> recherche-texte;
+    in property <int> cle-recherche;
+    in property <bool> recherche-rendue;
+    in property <int> appel-recherche;
+    in property <bool> appel-choisit;
+    in-out property <int> appel-suivi;
+
+    callback filtrer(string);
+    // Vrai : partout.
+    callback changer-portee(bool);
+    callback fermer();
+    // ↓ (faux), ou Entrée (vrai).
+    callback descendre(bool);
+    // Le focus vient d'arriver dans le champ.
+    callback pris();
+
+    // Trop étroit pour les noms des boutons : leurs pictogrammes, et la loupe part.
+    private property <bool> serre: root.largeur < 310px;
+    private property <string> invite: root.partout ? "Rechercher partout" : root.invite-ici;
+
+    padding-left: 11px;
+    padding-right: 4px;
+    spacing: 8px;
+    if !root.serre: VerticalLayout {
+        alignment: center;
+        Icone {
+            source: @image-url("../icones/lucide/search.svg");
+        }
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        champ-recherche := Champ {
+            width: 100%;
+            height: 100%;
+            text: root.recherche-texte;
+            accessible-label: root.invite;
+            property <int> cle: root.cle-recherche;
+            property <int> appel: root.appel-recherche;
+            // Sans appel nouveau (un onglet qui se remontre), tout est choisi aussi.
+            // Un second panneau rouvert change aussi d'appel sans être l'actif : `select-all` y
+            // rallumerait le curseur de texte, même sans le focus.
+            function prendre-le-clavier() {
+                if root.actif {
+                    self.focus();
+                    ClavierDeLaRecherche.au-bouton = false;
+                    self.select-all();
+                    if root.appel-recherche != root.appel-suivi && !root.appel-choisit {
+                        self.clear-selection();
+                    }
+                }
+                root.appel-suivi = root.appel-recherche;
+            }
+            init => {
+                // Rendue par l'historique, on y revient pour ses résultats : la liste garde le clavier.
+                if !root.recherche-rendue || root.appel-recherche != root.appel-suivi {
+                    self.prendre-le-clavier();
+                }
+            }
+            changed cle => {
+                self.text = root.recherche-texte;
+            }
+            changed appel => {
+                self.text = root.recherche-texte;
+                self.prendre-le-clavier();
+            }
+            edited => {
+                root.filtrer(self.text);
+            }
+            changed has-focus => {
+                if self.has-focus {
+                    ClavierDeLaRecherche.au-bouton = false;
+                    root.pris();
+                }
+            }
+            key-pressed(e) => {
+                if e.text == Key.Escape {
+                    root.fermer();
+                    return accept;
+                }
+                if e.modifiers.control || e.modifiers.shift || e.modifiers.alt {
+                    return reject;
+                }
+                if e.text == Key.DownArrow {
+                    root.descendre(false);
+                    return accept;
+                }
+                if e.text == Key.Return {
+                    // Tenue, elle n'ouvre qu'une fois.
+                    if !e.repeat {
+                        root.descendre(true);
+                    }
+                    return accept;
+                }
+                reject
+            }
+        }
+        // Le texte d'invite, tant que le champ est vide.
+        if champ-recherche.text == "": Text {
+            x: 0;
+            width: 100%;
+            text: root.invite;
+            color: Balise.texte-2;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+    }
+    if !root.sans-partout: VerticalLayout {
+        alignment: center;
+        Rectangle {
+            height: 30px;
+            border-width: 1px;
+            border-color: Balise.trait;
+            border-radius: Balise.rayon;
+            background: Balise.boitier;
+            HorizontalLayout {
+                padding: 3px;
+                spacing: 2px;
+                if !root.page: BoutonDePortee {
+                    nom: "Ici";
+                    infobulle: "Ici : ce dossier et ses sous-dossiers";
+                    picto: @image-url("../icones/lucide/folder.svg");
+                    serre: root.serre;
+                    allume: !root.partout;
+                    clic => {
+                        root.changer-portee(false);
+                    }
+                    fermer => {
+                        root.fermer();
+                    }
+                    descendre => {
+                        root.descendre(false);
+                    }
+                }
+                BoutonDePortee {
+                    nom: "Partout";
+                    infobulle: root.page && root.partout ? "Revenir à la page" : Raccourcis.avec("Partout : tous les disques", Raccourcis.rechercher-partout);
+                    picto: @image-url("../icones/lucide/hard-drive.svg");
+                    serre: root.serre;
+                    allume: root.partout;
+                    clic => {
+                        root.changer-portee(!root.page || !root.partout);
+                    }
+                    fermer => {
+                        root.fermer();
+                    }
+                    descendre => {
+                        root.descendre(false);
+                    }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        BoutonIcone {
+            width: 28px;
+            height: 26px;
+            border-radius: Balise.rayon-petit;
+            icone: @image-url("../icones/lucide/x.svg");
+            libelle: "Fermer la recherche (Échap)";
+            clic => {
+                root.fermer();
+            }
+        }
+    }
+}

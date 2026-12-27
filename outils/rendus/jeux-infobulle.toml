@@ -1,0 +1,12 @@
+# La page Jeux serrée par l'aperçu : l'infobulle de l'œil barré dit ce que fait le nombre de jeux masqués.
+# Rendu par `just rendu jeux-infobulle` (format : app/src/rendu/scenario.rs).
+largeur = 860
+hauteur = 600
+fichiers = ["Jeux/Le phare/", "Jeux/Orbite/"]
+medias = [{ nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" }]
+jeux_trouves = [
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", masque = true },
+]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ survol = [476.0, 103.0] }, { attendre = 900 }]

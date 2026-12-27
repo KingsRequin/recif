@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le paquet « épars » de Récif : il ne contient aucun programme. Il dit seulement à Windows quelle DLL, posée à côté
+     de la porte (son emplacement externe), met « Ouvrir dans Claude Code » dans le menu court de Windows 11.
+     L'installation (crates/recif-lien/src/paquets.rs) le copie dans %LOCALAPPDATA%\Recif\paquet, y écrit le vrai nom de la DLL à la place de
+     « recif-menu.dll », et l'inscrit sans signature, ce que permet le mode développeur. Son éditeur est inventé.
+     L'identifiant de la classe est celui de crates/recif-menu/src/lib.rs. Le type « Drive » demande Windows 11 22H2. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:desktop10="http://schemas.microsoft.com/appx/manifest/desktop/windows10/10"
+  IgnorableNamespaces="uap uap10 rescap com desktop4 desktop6 desktop10">
+  <Identity Name="Recif.MenuDeWindows" Publisher="CN=Recif" Version="1.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Récif</DisplayName>
+    <PublisherDisplayName>Récif</PublisherDisplayName>
+    <Logo>recif.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+    <!-- Un programme lancé par l'entrée écrit dans les vrais dossiers et le vrai registre, pas dans une copie. -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+  </Properties>
+  <Resources>
+    <Resource Language="fr-fr" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22621.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+  <Applications>
+    <Application Id="Porte" Executable="recif-porte.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements DisplayName="Récif" Description="Récif, explorateur de fichiers" BackgroundColor="transparent"
+                          Square150x150Logo="recif.png" Square44x44Logo="recif.png" AppListEntry="none" />
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Récif">
+              <com:Class Id="f3b79308-5179-43dc-b775-8147ac4f8cc0" Path="recif-menu.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop10:ItemType Type="Directory">
+              <desktop10:Verb Id="ClaudeCode" Clsid="f3b79308-5179-43dc-b775-8147ac4f8cc0" />
+            </desktop10:ItemType>
+            <desktop10:ItemType Type="Directory\Background">
+              <desktop10:Verb Id="ClaudeCode" Clsid="f3b79308-5179-43dc-b775-8147ac4f8cc0" />
+            </desktop10:ItemType>
+            <desktop10:ItemType Type="Drive">
+              <desktop10:Verb Id="ClaudeCode" Clsid="f3b79308-5179-43dc-b775-8147ac4f8cc0" />
+            </desktop10:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

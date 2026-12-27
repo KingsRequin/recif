@@ -1,0 +1,8 @@
+# Un programme dans l'aperçu (dessin F, R285) : sa grande icône, et ce que dit sa version. C'est
+# Récif lui-même : ses accents viennent de `app/recif.rc`.
+# Rendu par `just rendu apercu-programme` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [{ nom = "recif.exe", source = "@recif" }]
+gestes = [{ choisir = "recif.exe" }]

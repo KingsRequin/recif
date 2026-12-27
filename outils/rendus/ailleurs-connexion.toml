@@ -1,0 +1,6 @@
+# Une connexion qui dure plus de 400 ms.
+# Rendu par `just rendu ailleurs-connexion` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [{ nom = "alpha", muet = true }]
+gestes = [{ touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 500 }]

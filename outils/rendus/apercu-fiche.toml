@@ -1,0 +1,8 @@
+# La fiche d'un fichier qu'aucun lecteur ne sait lire (dessin A, R269) : son pictogramme fin de
+# 96 px au milieu du média, puis les infos que la liste en sait (Type, Taille, Modifié,
+# Emplacement) et le pied (Ouvrir). Rendu par `just rendu apercu-fiche`
+# (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "budget.xlsx:24576", "données brutes.bin:1234567", "script.py:1536"]
+gestes = [{ choisir = "données brutes.bin" }]

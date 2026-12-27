@@ -1,0 +1,26 @@
+# Une opération dans une fenêtre moyenne (R142, dessin D) : à 820 px, la barre latérale dépliée
+# (Ctrl+B), une seule rangée ne tient plus avec l'état lisible (la sélection, les éléments et
+# l'espace libre entiers). Les actions prennent leur propre rangée ; dessous, la ligne de
+# l'opération sans libellé (moins de 900 px de carte), l'état sur deux lignes en petit (moins de 760
+# px de carte) et le choix de la vue. Rendu par `just rendu operation-moyenne` (format :
+# app/src/rendu/scenario.rs).
+largeur = 820
+hauteur = 720
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "notes.txt:2048",
+  "photo de vacances.jpg:2516582",
+]
+gestes = [
+  { touche = "b", ctrl = true },
+  { choisir = "photo de vacances.jpg" },
+  { operation = "Mise à la corbeille de 12 345 éléments", genre = "suppression", part = 0.45, autres = 2 },
+]

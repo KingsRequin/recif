@@ -1,0 +1,29 @@
+# Ce que dit chaque panne de Docker à la place des conteneurs, une photo chacune, dans une fenêtre étroite.
+# Rendu par `just rendu docker-pannes` (format : app/src/rendu/scenario.rs).
+largeur = 560
+hauteur = 420
+apercu = false
+hotes = [
+  { nom = "absent", docker_panne = "Absent" },
+  { nom = "eteint", docker_panne = "Eteint" },
+  { nom = "refuse", docker_panne = "Refuse" },
+  { nom = "sudorefuse", docker_panne = "SudoRefuse" },
+  { nom = "illisible", docker_panne = "Illisible" },
+  { nom = "autre", docker_panne = "Autre" },
+  { nom = "hoteinconnu", panne = "HoteInconnu" },
+  { nom = "clechangee", panne = "CleChangee" },
+  { nom = "injoignable", panne = "Injoignable" },
+  { nom = "muet", panne = "Muet" },
+]
+gestes = [
+  { docker = "absent" }, { photo = "docker-panne-absent.png" },
+  { docker = "eteint" }, { photo = "docker-panne-eteint.png" },
+  { docker = "refuse" }, { photo = "docker-panne-refuse.png" },
+  { docker = "sudorefuse" }, { photo = "docker-panne-sudorefuse.png" },
+  { docker = "illisible" }, { photo = "docker-panne-illisible.png" },
+  { docker = "autre" }, { photo = "docker-panne-autre.png" },
+  { docker = "hoteinconnu" }, { photo = "docker-panne-hoteinconnu.png" },
+  { docker = "clechangee" }, { photo = "docker-panne-clechangee.png" },
+  { docker = "injoignable" }, { photo = "docker-panne-injoignable.png" },
+  { docker = "muet" }, { photo = "docker-panne-muet.png" },
+]

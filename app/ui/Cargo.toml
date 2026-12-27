@@ -1,0 +1,25 @@
+[package]
+name = "recif-ui"
+description = "Interface Slint de Récif, compilée à part de l'exe"
+# Version fixe : avec celle du workspace, chaque nouvelle version de Récif recompilerait tout le
+# code que Slint génère.
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+build = "build.rs"
+
+[lib]
+name = "recif_ui"
+path = "lib.rs"
+# Ni tests ni exemples de documentation ici : sans ces deux lignes, `cargo test` et clippy
+# `--all-targets` compileraient une seconde fois tout le code généré, pour rien.
+test = false
+doctest = false
+
+[dependencies]
+slint.workspace = true
+
+[build-dependencies]
+slint-build = "~1.19"

@@ -1,0 +1,281 @@
+// Un élément de la liste d'un panneau, dans n'importe quelle vue : ce que le Rust en dit, les états
+// que ses vues partagent (choisi, visé par un dépôt, différent, survolé, curseur), ses gestes, et son
+// icône. Chaque vue y pose le reste (`ligne-liste.slint`, `ligne-compacte.slint`, `tuile.slint`).
+
+import { Balise, Famille } from "theme.slint";
+import { BandeEtiquette } from "bande-etiquette.slint";
+import { Icone } from "icone.slint";
+import { Prise } from "prise.slint";
+import { TirageUi } from "trace.slint";
+import { Rect } from "zones.slint";
+
+// Une ligne de la liste, telle que le Rust la construit (`liste/modele.rs`).
+export struct LigneUi {
+    nom: string,
+    // À plat, le chemin de son dossier depuis celui que montre la liste ; vide pour celui-ci.
+    sous-dossier: string,
+    // Dans « Partout », `sous-dossier` part du disque et s'arrête avant le dernier dossier, que voici avec
+    // son « \ » : le chemin s'abrège au milieu.
+    dernier-dossier: string,
+    famille: Famille,
+    // Le pictogramme de sa famille, montré tant que `image` n'est pas arrivée.
+    picto: image,
+    // La vignette (images, vidéos) ou l'icône propre (programmes, raccourcis).
+    image: image,
+    a-image: bool,
+    // Dans la corbeille, le dossier d'où il vient ; dans les Récents, celui où il est ; vide ailleurs.
+    origine: string,
+    // Dans la corbeille, le jour où il a été jeté ; dans les Récents, celui où il a servi.
+    modifie: string,
+    type: string,
+    taille: string,
+    choisie: bool,
+    // La ligne du curseur clavier : elle seule porte l'anneau du focus.
+    curseur: bool,
+    // Coupé (Ctrl+X), en attente d'être collé : vignette ou picto à 45 %, nom en `texte-2`
+    // (dessin E).
+    coupee: bool,
+    // Caché (« Fichiers cachés ») : vignette ou picto à 60 %, nom en `texte-2` (R829).
+    cachee: bool,
+    // Sur une page : ce qui se dit d'un élément que son disque ne montre pas ; vide sinon.
+    etat: string,
+    // Il n'est plus là : vignette ou picto à 45 %, nom en `texte-2`.
+    absente: bool,
+    // En quoi elle diffère du dossier d'en face pendant une comparaison (0 rien, 1 seule de son
+    // côté, 2 sa taille, 3 sa date, 4 les deux) ; en profondeur, aussi 5 son contenu, 6 celui d'un
+    // dossier, 7 pas comparé, 8 pas encore su.
+    difference: int,
+    // En profondeur, ce qui se lit après son nom : « 3 différences dedans ».
+    note: string,
+    // Le numéro de son étiquette de couleur (0 : aucune), et son nom : la bande ne parle jamais seule.
+    etiquette: int,
+    nom-etiquette: string,
+}
+
+// Un élément coupé s'éteint (`balise-notes.md`, « Marqué »), un caché un peu moins (R829).
+export global Extinctions {
+    pure public function de-l-image(ligne: LigneUi) -> float {
+        return ligne.coupee || ligne.absente ? 0.45 : ligne.cachee ? 0.6 : 1;
+    }
+}
+
+// Le triangle de lecture d'une vidéo, rose « musique », dans un carré noir.
+export component TriangleDeLecture inherits Rectangle {
+    in property <length> cote;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+
+    width: root.cote;
+    height: root.cote;
+    border-radius: root.cote / 4;
+    background: Balise.ecran;
+
+    Path {
+        width: root.cote;
+        height: root.cote;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        commands: "M3.6 2.4 v7.2 L10 6 z";
+        fill: Balise.eteindre(Balise.couleur(Famille.video), Balise.icone, root.extinction);
+    }
+}
+
+// L'icône d'un élément, dans sa boîte de `boite` de côté : le pictogramme de 16 px en son centre, ou
+// l'image qui la remplit, découpée au rayon de son liseré intérieur, qui la détache du noir.
+export component IconeElement inherits Rectangle {
+    in property <LigneUi> ligne;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    // Deux voiles se posent dessous (`Balise.vive`).
+    in property <bool> vive;
+    in property <length> boite;
+    // Le côté du triangle de lecture d'une vidéo, qui dépasse la boîte de 2 px.
+    in property <length> lecture;
+
+    private property <float> opacite: Extinctions.de-l-image(root.ligne);
+
+    width: root.boite;
+    height: root.boite;
+
+    private property <color> couleur: Balise.eteindre(Balise.couleur(root.ligne.famille), Balise.icone, root.extinction);
+
+    if !root.ligne.a-image: Icone {
+        x: (root.boite - 16px) / 2;
+        y: (root.boite - 16px) / 2;
+        source: root.ligne.picto;
+        colorize: root.vive ? Balise.vive(root.couleur) : root.couleur;
+        opacity: root.opacite;
+    }
+    if root.ligne.a-image: Rectangle {
+        border-radius: 3px;
+        clip: true;
+        opacity: root.opacite;
+        Image {
+            width: root.boite;
+            height: root.boite;
+            source: root.ligne.image;
+            image-fit: cover;
+        }
+    }
+    if root.ligne.a-image: Rectangle {
+        border-radius: 3px;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        opacity: root.opacite;
+    }
+    if root.ligne.a-image && root.ligne.famille == Famille.video: TriangleDeLecture {
+        x: root.boite + 2px - root.lecture;
+        y: root.boite + 2px - root.lecture;
+        cote: root.lecture;
+        extinction: root.extinction;
+        opacity: root.opacite;
+    }
+}
+
+export component ElementListe inherits Rectangle {
+    in property <LigneUi> ligne;
+    // Son rang dans le dossier.
+    in property <int> rang;
+    // Il est sous le pointeur ; et son voile vient ou part en fondu (`liste/survol.rs`).
+    in property <bool> survolee;
+    in property <bool> fondu;
+    // L'anneau du focus, quand la liste a le focus et que le dernier geste venait du clavier.
+    in property <bool> anneau;
+    // La part éteinte du panneau, de 0 (actif) à 1 (l'autre a la main).
+    in property <float> extinction;
+    // L'élément (un dossier) recevrait le dépôt en cours : le fond d'un élément choisi, et le
+    // cadre de 2 px du focus, son signe à lui (dessin E, R219).
+    in property <bool> cible;
+    // La barre d'une différence, dans l'élément, et la bande de son étiquette, dans la marge à sa gauche.
+    in property <Rect> barre;
+    in property <Rect> bande;
+    // La bande est dans l'élément, comme sur une miniature, et non dans la marge : elle a son propre fond.
+    in property <bool> bande-dedans;
+    // L'arrondi de ses coins.
+    in property <length> arrondi: Balise.rayon-petit;
+    // Son fond quand rien ne le marque.
+    in property <color> fond: transparent;
+    // Ses gestes (`prise.slint`).
+    in property <bool> edition <=> souris.edition;
+    in property <length> seuil-glisser <=> souris.seuil-glisser;
+    // Au-delà de cette abscisse, un appui tire un rectangle si l'élément n'est pas choisi (R831) : la fin
+    // de son nom, et 8 px. Ailleurs, et partout dans une miniature, il fait glisser l'élément.
+    in property <length> fin-du-nom: root.width;
+    callback rectangle <=> souris.rectangle;
+    callback appui <=> souris.appui;
+    callback ouvrir <=> souris.ouvrir;
+    callback menu <=> souris.menu;
+    callback glisser <=> souris.glisser;
+    callback tenir <=> souris.tenir;
+    callback molette-taille <=> souris.molette-taille;
+
+    // Choisi, ou visé par un dépôt : le fond de la sélection.
+    private property <bool> marquee: root.ligne.choisie || root.cible;
+    // Différent du dossier d'en face (R620) : fond de l'appui et barre au bord. Survolé ou
+    // enfoncé, il prend le voile le plus léger, et ses couleurs s'accentuent.
+    out property <bool> differente: root.ligne.difference != 0 && root.ligne.difference != 8;
+    // Différent et survolé : deux voiles l'un sur l'autre.
+    out property <bool> deux-voiles: root.differente && !root.marquee && (root.survolee || souris.pressed);
+    // Le pointeur est sur un de ses boutons, qui prend le voile à sa place.
+    in-out property <bool> sur-un-bouton;
+    // Pas encore comparé : un court trait au milieu de la barre, sans le fond d'une différence. Rien au bord d'un élément
+    // dit donc toujours qu'il est pareil.
+    private property <bool> en-cours: root.ligne.difference == 8;
+    out property <bool> marque-au-bord: root.differente || root.en-cours;
+    // Pas comparé, ou un seul fichier des deux côtés : la barre est coupée en deux.
+    private property <bool> pas-comparee: root.ligne.difference == 7;
+    private property <bool> barre-couchee: root.barre.largeur > root.barre.hauteur;
+    private property <bool> claire: root.marquee || root.deux-voiles;
+    // Les couleurs de ses textes. Coupé et choisi (ou visé), le nom reste `texte` : `texte-2` sur la
+    // sélection ne ferait que Lc 74,9 (dessin E).
+    out property <color> couleur-du-nom: (root.ligne.coupee || root.ligne.cachee || root.ligne.absente) && !root.claire ? Balise.texte-2 : Balise.texte;
+    out property <color> secondaire: root.claire ? Balise.texte : Balise.texte-2;
+
+    border-radius: root.arrondi;
+    border-width: root.cible ? 2px : 1px;
+    border-color: root.cible ? Balise.focus : root.ligne.choisie ? Balise.eteindre(Balise.selection-trait, Balise.trait-net, root.extinction) : transparent;
+    // La sélection, sans fondu : la liste recycle ses cellules en défilant, et une ligne qui passe
+    // d'un fichier choisi à un autre ne doit pas s'éteindre lentement. Quand le panneau s'éteint,
+    // c'est `extinction` qui glisse, pour toute la liste.
+    background: root.cible ? Balise.selection
+        : root.ligne.choisie ? Balise.eteindre(Balise.selection, Balise.selection-repos, root.extinction)
+        : root.differente ? Balise.appui : root.fond;
+    accessible-role: list-item;
+    // Ce qui se dit après son nom.
+    out property <string> etiquette-dite: root.ligne.etiquette == 0 ? "" : ", étiquette " + root.ligne.nom-etiquette;
+    accessible-label: root.ligne.nom + (root.ligne.etat == "" ? "" : ", " + root.ligne.etat) + (root.ligne.note == "" ? "" : ", " + root.ligne.note) + root.etiquette-dite;
+    accessible-item-index: root.rang;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.ligne.choisie;
+    accessible-action-default => {
+        root.ouvrir();
+    }
+
+    // Le voile du survol et de l'appui, avec le fondu de 120 ms de la maquette (`.ep-ligne`). La
+    // sélection passe avant : un élément choisi (ou visé par un dépôt) ne prend aucun voile.
+    Rectangle {
+        border-radius: root.arrondi;
+        background: root.marquee || root.sur-un-bouton ? transparent : souris.pressed && !souris.tire && !root.differente ? Balise.appui : root.survolee || (souris.pressed && !souris.tire) ? Balise.survol : transparent;
+        // `enabled`, pas une durée nulle, qui coûterait encore une image.
+        animate background { duration: Balise.duree-fond; enabled: root.fondu; }
+    }
+
+    souris := Prise {
+        choisie: root.ligne.choisie;
+        rang: root.rang;
+        rectangle-permis: self.mouse-x > root.fin-du-nom;
+    }
+
+    if root.differente: Rectangle {
+        x: root.barre.x;
+        y: root.barre.y;
+        width: root.pas-comparee && root.barre-couchee ? root.barre.largeur / 2 - 2px : root.barre.largeur;
+        height: root.pas-comparee && !root.barre-couchee ? root.barre.hauteur / 2 - 2px : root.barre.hauteur;
+        border-radius: 1.5px;
+        background: Balise.eteindre(Balise.voyant, Balise.icone, root.extinction);
+    }
+    if root.en-cours: Rectangle {
+        x: root.barre.x + (root.barre-couchee ? (root.barre.largeur - self.width) / 2 : 0px);
+        y: root.barre.y + (root.barre-couchee ? 0px : (root.barre.hauteur - self.height) / 2);
+        width: root.barre-couchee ? 6px : root.barre.largeur;
+        height: root.barre-couchee ? root.barre.hauteur : 6px;
+        border-radius: 1.5px;
+        background: Balise.icone;
+    }
+    if root.pas-comparee: Rectangle {
+        x: root.barre.x + (root.barre-couchee ? root.barre.largeur / 2 + 2px : 0px);
+        y: root.barre.y + (root.barre-couchee ? 0px : root.barre.hauteur / 2 + 2px);
+        width: root.barre-couchee ? root.barre.largeur / 2 - 2px : root.barre.largeur;
+        height: root.barre-couchee ? root.barre.hauteur : root.barre.hauteur / 2 - 2px;
+        border-radius: 1.5px;
+        background: Balise.eteindre(Balise.voyant, Balise.icone, root.extinction);
+    }
+
+    // `ecran`, comme dans la marge : choisi, survolé ou différent, le fond de l'élément ne lui laisse pas toujours Lc 60.
+    // Le cadre reste entier.
+    if root.bande-dedans && root.ligne.etiquette != 0: Rectangle {
+        x: root.bande.x - 2px;
+        y: root.border-width;
+        width: root.bande.largeur + 4px;
+        height: root.bande.y + root.bande.hauteur + 1px - self.y;
+        border-radius: 2px;
+        background: Balise.ecran;
+    }
+    if root.ligne.etiquette != 0: BandeEtiquette {
+        x: root.bande.x;
+        y: root.bande.y;
+        width: root.bande.largeur;
+        height: root.bande.hauteur;
+        numero: root.ligne.etiquette;
+        extinction: root.extinction;
+    }
+
+    @children
+
+    // L'anneau du focus clavier : 2 px à l'intérieur, par-dessus le cadre de la sélection.
+    if root.anneau && root.ligne.curseur: Rectangle {
+        border-radius: root.arrondi;
+        border-width: 2px;
+        border-color: Balise.focus;
+    }
+}

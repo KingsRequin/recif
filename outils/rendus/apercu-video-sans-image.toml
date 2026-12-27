@@ -1,0 +1,10 @@
+# Une vidéo sans image dans l'aperçu : elle se présente comme un son, avec le pictogramme et les infos
+# d'une vidéo. Rendu par `just rendu apercu-video-sans-image` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "son-seul.mp4", source = "medias/son-seul.mp4" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "son-seul.mp4" }, { attendre = 200 }, { lecteur = "rien_a_lire" }]

@@ -1,0 +1,41 @@
+# Une demi-largeur d'écran, deux panneaux et l'aperçu d'une image, plusieurs onglets de chaque côté
+# : l'image de la maquette, la barre latérale en rail
+# (R804). Rendu par `just rendu double-960` (format : app/src/rendu/scenario.rs).
+largeur = 960
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [
+  { nom = "photo de vacances.jpg", source = "medias/photo.jpg" },
+  { nom = "affiche du concert.png", source = "medias/affiche.png" },
+]
+gestes = [
+  { touche = "t", ctrl = true },
+  { choisir = "Musique" },
+  { touche = "Entree" },
+  { touche = "Tab", ctrl = true },
+  { choisir = "photo de vacances.jpg" },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { touche = "t", ctrl = true },
+  { touche = "Tab", ctrl = true },
+  { choisir = "Projets" },
+  { touche = "Entree" },
+  { choisir = "scripts" },
+  { touche = "Tab" },
+]

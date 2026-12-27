@@ -1,0 +1,55 @@
+formule	sorte	texte qui la couvre
+you can redistribute it and or modify it under the terms of the gnu (?:lesser|library) general public license.{0,900}?(?:boston ma [\d ]+(?: usa)?|licenses)	connue	GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999
+license lgpl v2 1 or later	connue	GNU LESSER GENERAL PUBLIC LICENSE Version 2.1, February 1999
+for licensing issues contact fribidi license gmail com	rien	
+this file is part of libplacebo which is normally licensed under the terms of the lgpl v2 1 however this file [\w ]{1,40} is also available under the terms of the more permissive mit license	rien	
+this file can be distributed under the 3 clause license new bsd license(?: you can alternatively redistribute the non glumpy parts of this file and or modify it under the terms of the gnu lesser general public license.{0,150}?any later version)?	connue	Neither the name of
+changed for recif on \d+ \d+ \d+ the licence and the name of the file	rien	
+unicode inc license agreement data files and software.{0,3500}?authorization of the copyright holder	citer	
+© \d+ unicode inc unicode and the unicode logo are registered trademarks of unicode inc in the u s and other countries for terms of use and license see https www unicode org terms of use html	connue	UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
+this file is part of the independent jpeg group s software the authors make no warranty.{0,2500}?assumed by the product vendor	citer	
+this software and all works of authorship whether in source or object code form as indicated by the copyright notice s.{0,1700}?you accept them fully	citer	
+nvidia corporation nvidia supplies this software to you.{0,2500}?possibility of such damage	citer	
+permission to use copy modify distribute and sell this software.{0,1500}?authorization from the open group	citer	
+permission is hereby granted.{0,3000}?(?:dealings in the (?:software|materials)|enhancements or modifications)	citer	
+permission to use copy modify.{0,1200}?(?:performance of this software|suitability of this software for any purpose(?: it is provided as is without express or implied warranty)?)	citer	
+redistribution and use in source and binary forms.{0,2500}?possibility of such damage	citer	
+(?:this software is provided as is without any express or implied warranty.{0,200}?)?permission is granted to anyone to use this software.{0,900}?source distribution	citer	
+based on bsd licensed dsd2pcm by sebastian gesemann copyright c 2009 2011 sebastian gesemann all rights reserved	nommer	Redistribution and use in source and binary forms
+(?:based on|and on) bsd licensed sha 2 code by aaron d gifford	nommer	Neither the name of
+from glumpy copyright c 2009 2016 nicolas p rougier all rights reserved distributed under the new bsd license	nommer	Neither the name of
+copied from musl http git musl libc org cgit musl tree copyright copyright © 2005 2013 rich felker standard mit license	nommer	Permission is hereby granted, free of charge
+copyright c microsoft corporation licensed under the mit license	nommer	Permission is hereby granted, free of charge
+part of the llvm project under the apache license v2 0 with llvm exceptions see https llvm org license txt for license information	connue	LLVM Exceptions to the Apache 2.0 License
+spdx license identifier apache 2 0 with llvm exception	connue	LLVM Exceptions to the Apache 2.0 License
+licensed under the apache license version 2 0 the license.{0,700}?limitations under the license	connue	TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+at your option you may choose to accept this material under either 1 the apache license version 2 0 found at http www apache org licenses license 2 0 or 2 the mit license found at http opensource org licenses mit	connue	TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+this file is part of the freetype project and may only be used modified and distributed under the terms of the freetype project license.{0,250}?accept it fully	connue	The FreeType Project is distributed in several archive packages
+for conditions of distribution and use see (?:the )?copyright notice in zlib h	connue	Jean-loup Gailly and Mark Adler
+spdx license identifier (?:mit|apache 2 0 or mit)	connue	Permission is hereby granted, free of charge
+spdx license identifier apache 2 0	connue	TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+license mit modifications to this file may mean it no longer accurately reflects khronos standards	connue	Permission is hereby granted, free of charge
+spdx filecopyrighttext	rien	
+this program is free software you can redistribute it and or modify it under the terms of the gnu general public license as published by the free software foundation either version 3 .{0,700}?as a special exception you may create a larger work that contains part or all of the bison parser skeleton and distribute that work under terms of your choice.{0,500}?version 2 2 of bison	rien	
+this software is provided under the zope public license zpl version 2 1	rien	
+this license has been certified as open source	rien	
+use modification and distribution are subject to the boost software license version 1 0 see notice below	rien	
+boost software license version 1 0 august 17th 2003	rien	
+use at own risk there is no implied warranty to this code	rien	
+bsd 2 clause license	rien	
+the mit license	rien	
+the copyright in this software is being made available under the bsd license included below this software may be subject to other third party and contributor rights including patent rights and no such rights are granted under this license	rien	
+this is free and unencumbered software released into the public domain(?: under the unlicense http unlicense org|.{0,1500}?for more information please refer to http unlicense org)	rien	
+the unlicense	rien	
+to the extent possible under law the author s have dedicated all copyright and related and neighboring rights to this software to the public domain worldwide this software is distributed without any warranty http creativecommons org publicdomain zero 1 0	rien	
+this file has no copyright assigned and is placed in the public domain	rien	
+this software is not copyrighted.{0,150}?this source code is offered for use in the public domain.{0,500}?fitness for a particular purpose	rien	
+(?:the mingw w64 runtime package and its code|this code) is distributed in the hope that it will be useful but without any warranty.{0,250}?fitness for a particular purpose	rien	
+this is free software you may redistribute and or modify it as you see fit without restriction of copyright.{0,450}?from the use of this software	rien	
+no warranty is given refer to the file disclaimer(?: pd)? within (?:this|the) package	rien	
+not copyrighted in public domain	rien	
+this (?:file is|routine has been placed) in the public domain	rien	
+copyright public domain	rien	
+released to public domain	rien	
+based on public domain (?:decoder at http www honeypot net audio|sha 1 code by steve reid)	rien	
+all rights reserved	rien	

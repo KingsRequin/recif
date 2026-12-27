@@ -1,0 +1,253 @@
+// La fiche d'un élément sur une page : ce qu'il est et son nom, le dossier où il vit, puis ce qui se dit de
+// lui. Celle d'un projet dit sa sorte et sa branche, et ouvre les assistants dans son dossier.
+
+import { AssistantUi, AssistantsUi } from "assistants.slint";
+import { Balise, Famille } from "theme.slint";
+import { BoutonDeFiche } from "bouton-de-fiche.slint";
+import { ElementListe, Extinctions, TriangleDeLecture } from "element-liste.slint";
+import { Icone } from "icone.slint";
+
+// Les assistants sur une fiche : allumés si son dossier est là, éteints tant que son disque se tait, et aucun si
+// rien n'est à attendre (parti, refusé, ou pas un projet).
+export enum EtatDesAssistants {
+    aucun,
+    eteint,
+    allume,
+}
+
+// Ce qu'une fiche dit de plus qu'une ligne de liste.
+export struct FicheUi {
+    projet: bool,
+    // Où vit l'élément, déjà abrégé à la largeur de la fiche (`liste/largeurs.rs`).
+    dossier: string,
+    // « Rust », « Godot »… ; vide si rien ne le dit.
+    sorte: string,
+    // Vide pour la branche principale, sans dépôt, ou si `etat` prend sa place.
+    branche: string,
+    assistants: EtatDesAssistants,
+}
+
+export global MesuresFiches {
+    // Du bord de la fiche à ce qu'elle contient.
+    out property <length> bord: 12px;
+    // La boîte de l'image ou du pictogramme.
+    out property <length> boite: 40px;
+    // Le nom, à côté d'elle.
+    out property <length> x-nom: 64px;
+    out property <length> y-nom: 11px;
+    out property <length> h-nom: 22px;
+}
+
+export component Fiche inherits ElementListe {
+    in property <FicheUi> fiche;
+    // Son image dans la boîte, à ses pixels (`liste/vignettes.rs`).
+    in property <length> image-l;
+    in property <length> image-h;
+    callback ouvrir-l-assistant(AssistantUi);
+    // Ce que dit l'infobulle du bouton sous le pointeur, à la place du nom ; vide s'il n'y est plus.
+    callback bulle(string);
+
+    private property <bool> avec-assistants: root.fiche.assistants != EtatDesAssistants.aucun && AssistantsUi.nombre(AssistantsUi.ici) > 0;
+    // Deux noms ne laisseraient rien à la branche d'une fiche étroite.
+    private property <bool> sans-libelle: AssistantsUi.nombre(AssistantsUi.ici) > 1 && root.width < 400px;
+
+    private property <float> opacite: Extinctions.de-l-image(root.ligne);
+    private property <length> l-textes: max(0px, root.width - MesuresFiches.x-nom - MesuresFiches.bord);
+    // Le milieu d'un reste, sur un pixel entier de l'écran.
+    pure function milieu(reste: length) -> length {
+        return round(reste / 2 / 1phx) * 1phx;
+    }
+
+    // Un bouton parti sous le pointeur ne dit pas qu'il en sort.
+    changed survolee => {
+        if !root.survolee {
+            root.sur-un-bouton = false;
+        }
+    }
+
+    fond: Balise.boitier;
+    arrondi: Balise.rayon;
+    barre: { x: 2px, y: 12px, largeur: 3px, hauteur: root.height - 24px };
+    // Au milieu de ce qui sépare deux fiches.
+    bande: { x: -6px, y: 12px, largeur: 3px, hauteur: root.height - 24px };
+
+    // Ce que c'est, sur l'écran d'une touche : le même fond sous un choix ou un survol, où le pictogramme garde
+    // Lc 60 dans les deux thèmes (un voile le ferait descendre à 52 en clair).
+    Rectangle {
+        x: MesuresFiches.bord;
+        y: MesuresFiches.bord;
+        width: MesuresFiches.boite;
+        height: MesuresFiches.boite;
+        border-radius: Balise.rayon;
+        background: root.ligne.a-image ? transparent : Balise.ecran;
+        opacity: root.opacite;
+
+        if !root.ligne.a-image: Image {
+            x: root.milieu(MesuresFiches.boite - self.width);
+            y: root.milieu(MesuresFiches.boite - self.height);
+            width: 22px;
+            height: 22px;
+            source: root.fiche.projet ? @image-url("../icones/lucide/folder-kanban.svg") : root.ligne.picto;
+            colorize: Balise.eteindre(root.fiche.projet ? Balise.c-mixage : Balise.couleur(root.ligne.famille), Balise.icone, root.extinction);
+        }
+        // L'image à ses pixels, dans le liseré des Détails : sombre, elle garde ses bords.
+        if root.ligne.a-image: Rectangle {
+            x: root.milieu(MesuresFiches.boite - self.width);
+            y: root.milieu(MesuresFiches.boite - self.height);
+            width: root.image-l;
+            height: root.image-h;
+            border-radius: 3px;
+            clip: true;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: root.ligne.image;
+                image-fit: fill;
+            }
+            Rectangle {
+                border-radius: 3px;
+                border-width: 1px;
+                border-color: Balise.trait-net;
+            }
+        }
+        if root.ligne.a-image && root.ligne.famille == Famille.video: TriangleDeLecture {
+            x: MesuresFiches.boite - self.width;
+            y: MesuresFiches.boite - self.height;
+            cote: 14px;
+            extinction: root.extinction;
+        }
+    }
+
+    // Son nom, puis le dossier où il vit.
+    Text {
+        x: MesuresFiches.x-nom;
+        y: MesuresFiches.y-nom;
+        width: root.l-textes;
+        height: MesuresFiches.h-nom;
+        text: root.ligne.nom;
+        font-size: Balise.t-moyen;
+        font-weight: 700;
+        color: root.couleur-du-nom;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    Text {
+        x: MesuresFiches.x-nom;
+        y: MesuresFiches.y-nom + MesuresFiches.h-nom;
+        width: root.l-textes;
+        height: 18px;
+        text: root.fiche.dossier;
+        font-size: Balise.t-petit;
+        color: root.secondaire;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    // La dernière rangée : ce qui se dit de lui, et à droite ce qu'on y fait, ou sa taille.
+    HorizontalLayout {
+        x: MesuresFiches.bord;
+        y: root.height - self.height - 4px;
+        // Le texte du bouton s'aligne sur le bord ; son voile le dépasse.
+        width: max(0px, root.width - 2 * self.x + (!root.avec-assistants ? 0px : root.sans-libelle ? 6px : 8px));
+        height: 28px;
+        spacing: 8px;
+        etat := Text {
+            // Avec une branche, c'est elle qui cède.
+            horizontal-stretch: root.fiche.branche != "" ? 0 : 1;
+            min-width: root.fiche.branche != "" ? self.preferred-width : 0px;
+            text: root.ligne.etat != "" ? root.ligne.etat
+                : !root.fiche.projet ? root.ligne.type
+                : root.fiche.sorte != "" ? root.fiche.sorte : "Dossier";
+            font-size: Balise.t-petit;
+            color: root.secondaire;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.fiche.branche != "": HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 4px;
+            VerticalLayout {
+                alignment: center;
+                Icone {
+                    width: 14px;
+                    height: 14px;
+                    source: @image-url("../icones/lucide/git-branch.svg");
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                text: root.fiche.branche;
+                font-size: Balise.t-petit;
+                color: root.secondaire;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        if !root.fiche.projet && root.ligne.etat == "": Text {
+            horizontal-stretch: 0;
+            text: root.ligne.taille;
+            font-size: Balise.t-petit;
+            color: root.secondaire;
+            vertical-alignment: center;
+        }
+        if root.avec-assistants: HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 2px;
+            if AssistantsUi.ici.claude-code: BoutonDeFiche {
+                icone: AssistantsUi.picto(AssistantUi.claude-code);
+                couleur: Balise.c-applis;
+                libelle: root.sans-libelle ? "" : AssistantsUi.nom(AssistantUi.claude-code);
+                nom-accessible: AssistantsUi.nom(AssistantUi.claude-code) + " dans ce dossier";
+                actif: root.fiche.assistants == EtatDesAssistants.allume;
+                texte-eteint: root.secondaire;
+                extinction: root.extinction;
+                survole(oui) => {
+                    root.sur-un-bouton = oui && self.actif;
+                    root.bulle(oui && root.sans-libelle ? self.nom-accessible : "");
+                }
+                tenir(oui) => {
+                    root.tenir(oui);
+                }
+                clic => {
+                    root.ouvrir-l-assistant(AssistantUi.claude-code);
+                }
+                appui-droit => {
+                    if !root.ligne.choisie {
+                        root.appui(false, false);
+                    }
+                }
+                menu(x, y, maj) => {
+                    root.menu(x, y, maj);
+                }
+            }
+            if AssistantsUi.ici.codex: BoutonDeFiche {
+                icone: AssistantsUi.picto(AssistantUi.codex);
+                couleur: Balise.c-applis;
+                libelle: root.sans-libelle ? "" : AssistantsUi.nom(AssistantUi.codex);
+                nom-accessible: AssistantsUi.nom(AssistantUi.codex) + " dans ce dossier";
+                actif: root.fiche.assistants == EtatDesAssistants.allume;
+                texte-eteint: root.secondaire;
+                extinction: root.extinction;
+                survole(oui) => {
+                    root.sur-un-bouton = oui && self.actif;
+                    root.bulle(oui && root.sans-libelle ? self.nom-accessible : "");
+                }
+                tenir(oui) => {
+                    root.tenir(oui);
+                }
+                clic => {
+                    root.ouvrir-l-assistant(AssistantUi.codex);
+                }
+                appui-droit => {
+                    if !root.ligne.choisie {
+                        root.appui(false, false);
+                    }
+                }
+                menu(x, y, maj) => {
+                    root.menu(x, y, maj);
+                }
+            }
+        }
+    }
+}

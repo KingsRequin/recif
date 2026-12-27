@@ -1,0 +1,18 @@
+# Un glissé de fichiers survole le segment « Temp » du chemin : fond `appui`, cadre
+# de 2 px du focus (R219), rayon 4, sur le bouton du segment sans sa flèche (dessin E).
+# Rendu par `just rendu depot-chemin` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false  # la carte garde sa largeur du plan 2 : ce rendu en dépend (R263)
+fichiers = [
+  "Captures/",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "bilan 2026.pdf:845120",
+  "notes.txt:2048",
+]
+gestes = [
+  { cible_depot = [734.0, 63.0] },
+  { attendre = 300 },
+]

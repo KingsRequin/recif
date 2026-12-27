@@ -1,0 +1,38 @@
+// Un élément de la liste compacte (`liste.slint`, maquette : `.ep-compact`) : son icône et son nom.
+
+import { ElementListe, IconeElement } from "element-liste.slint";
+
+export global MesuresCompactes {
+    // Du bord de l'élément à son contenu (le cadre de 1 px, puis la marge de 3 px).
+    out property <length> bord: 4px;
+    out property <length> icone: 18px;
+    // Du bord à son nom : 8 px après l'icône.
+    out property <length> x-nom: 30px;
+}
+
+// 26 px de haut, cadre de 1 px et marges 3 et 7 ; sa largeur est celle de sa colonne.
+export component LigneCompacte inherits ElementListe {
+    fin-du-nom: nom.x + min(nom.width, nom.preferred-width) + 8px;
+    barre: { x: 2px, y: 5px, largeur: 3px, hauteur: root.height - 10px };
+    // Au milieu de ce qui sépare deux colonnes.
+    bande: { x: -6px, y: 5px, largeur: 3px, hauteur: root.height - 10px };
+
+    IconeElement {
+        x: MesuresCompactes.bord;
+        y: (root.height - self.height) / 2;
+        ligne: root.ligne;
+        extinction: root.extinction;
+        vive: root.deux-voiles;
+        boite: MesuresCompactes.icone;
+        lecture: 10px;
+    }
+    nom := Text {
+        x: MesuresCompactes.x-nom;
+        width: max(0px, root.width - self.x - 8px);
+        height: 100%;
+        text: root.ligne.nom;
+        color: root.couleur-du-nom;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}

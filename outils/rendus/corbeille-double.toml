@@ -1,0 +1,14 @@
+# La corbeille à côté d'un dossier.
+# Rendu par `just rendu corbeille-double` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = ["Travaux/notes.md:19456", "Travaux/budget.xlsx:24576"]
+corbeille = [
+  { origine = "C:/Vacances/Bretagne/plage.jpg", octets = 1153434, minutes = 12 },
+  { origine = "C:/Travaux/bilan 2026.pdf", octets = 845120, minutes = 75 },
+  { origine = "D:/Musique/Ancien album/", octets = 73400320, minutes = 1500 },
+  { origine = "D:/Chantiers/un dossier au nom vraiment très long/avec un sous-dossier/notes de la réunion.md", octets = 19456, minutes = 2900 },
+]
+session = [{ double = true, rangees = [{ onglets = [{ page = "corbeille" }], actif = 0 }, { onglets = ["Travaux"], actif = 0 }] }]
+gestes = [{ choisir = "plage.jpg" }]

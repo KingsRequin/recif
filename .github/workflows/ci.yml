@@ -1,0 +1,37 @@
+name: Vérification
+on:
+  push:
+    # Les étiquettes de version passent par release.yml, qui appelle aussi ce flux.
+    branches: ['**']
+    tags-ignore: ['v*.*.*']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: windows-2025
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+      NEXTEST_PROFILE: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cargo-cache
+      - name: Installer cargo-nextest
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nextest.zip'
+          Invoke-WebRequest 'https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-x86_64-pc-windows-msvc.zip' -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne '5e12f72b603894c6e0a2b2b8c4421e1a3009633ff6ef49be8c85be61f43a9e83') { throw 'Archive de nextest inattendue' }
+          Expand-Archive $zip "$env:RUNNER_TEMP/nextest"
+          "$env:RUNNER_TEMP/nextest" >> $env:GITHUB_PATH
+      - run: ./scripts/essais-ci.ps1
+      - run: ./scripts/verifier.ps1
+      - if: always()
+        run: Get-PSDrive -PSProvider FileSystem

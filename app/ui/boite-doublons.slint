@@ -1,0 +1,598 @@
+// Trouver les doublons : les groupes de fichiers pareils, du plus gros gain au plus petit, et ce qu'on en coche pour la
+// corbeille. Un voile sur toute la fenêtre mange les clics ; il ne ferme rien, une recherche peut être longue. Remplie
+// et menée par `liaison::outils::doublons`.
+//
+// Le clavier fait tout : Tab et Maj+Tab passent des boutons à la liste ; dans la liste, les flèches vont d'un fichier à
+// l'autre, Espace coche et Entrée montre l'emplacement ; sur un bouton, Entrée ou Espace le presse ; Échap ferme.
+
+import { ListView } from "std-widgets.slint";
+import { Balise } from "theme.slint";
+import { BarreDefilement } from "barre-defilement.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { BulleAuDessus, BulleDUnRang, Icone } from "icone.slint";
+import { NomDuLot } from "nom-du-lot.slint";
+import { Rect } from "zones.slint";
+
+export enum GenreDeLigne { groupe, fichier, autre-nom }
+
+// Le titre d'un groupe, un de ses fichiers, ou un autre nom de ce fichier.
+export struct LigneDeDoublon {
+    genre: GenreDeLigne,
+    // Pour un titre : combien de fichiers, et de quelle taille.
+    nom-du-fichier: string,
+    dossier: string,
+    // Les mêmes en deux morceaux : trop longs, seul leur début s'abrège.
+    debut-du-nom: string,
+    fin-du-nom: string,
+    debut-du-dossier: string,
+    fin-du-dossier: string,
+    // Le chemin entier, pour l'infobulle ; vide pour un titre.
+    chemin: string,
+    date: string,
+    // À droite : le gain d'un groupe, ou ce qu'il faut savoir du fichier.
+    note: string,
+    coche: bool,
+    // Le seul de son groupe à rester : il ne se coche pas.
+    dernier: bool,
+    // Ce que la ligne montre, pour le Rust : le numéro du groupe, du fichier, et de son nom.
+    groupe: int,
+    rang: int,
+    nom: int,
+}
+
+export global Doublons {
+    in property <string> titre;
+    in property <string> etat;
+    // La part faite ; négative, rien n'est en cours.
+    in property <float> avance: -1;
+    // Une recherche, une vérification ou la mise à la corbeille : « Arrêter » est là.
+    in property <bool> occupee;
+    // De la vérification à la fin de la mise à la corbeille : rien ne se coche.
+    in property <bool> fige;
+    in property <[LigneDeDoublon]> lignes;
+    in property <bool> des-groupes;
+    in property <bool> des-coches;
+    // À la place d'une liste vide.
+    in property <string> vide;
+    // Ce que la comparaison ne regarde pas ; un message prend sa place.
+    in property <string> portee;
+    in property <string> message;
+    in property <bool> grave;
+    // Ce qui n'a pas été comparé.
+    in property <string> sautes;
+    in property <string> bouton;
+    in property <bool> pret;
+
+    callback basculer(LigneDeDoublon);
+    callback ouvrir(LigneDeDoublon);
+    // Coche tout sauf le plus récent (vrai) ou le plus ancien de chaque groupe.
+    callback garder(bool);
+    callback tout-decocher();
+    callback arreter();
+    callback jeter();
+    // L'utilisateur tient la liste : elle ne se range pas sous lui.
+    callback tenir(bool);
+}
+
+component Case inherits Rectangle {
+    in property <bool> cochee;
+    in property <bool> eteinte;
+
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: root.eteinte ? Balise.trait : root.cochee ? Balise.selection-trait : Balise.icone;
+    background: root.cochee ? Balise.selection-trait : transparent;
+
+    if root.cochee: Icone {
+        width: 12px;
+        height: 12px;
+        source: @image-url("../icones/lucide/check.svg");
+        colorize: Balise.ecran;
+    }
+}
+
+component VueDeLigne inherits Rectangle {
+    in property <LigneDeDoublon> ligne;
+    // Sa place dans la liste.
+    in property <int> index;
+    // Le curseur du clavier y est.
+    in property <bool> visee;
+    in property <bool> fige;
+    callback basculer();
+    callback ouvrir();
+
+    private property <bool> titre: root.ligne.genre == GenreDeLigne.groupe;
+    private property <bool> fichier: root.ligne.genre == GenreDeLigne.fichier;
+    private property <length> debut: root.titre ? 10px : 38px;
+    private property <length> place: max(0px, note.x - 12px - root.debut);
+
+    background: root.titre ? Balise.survol : lien.has-hover || case.has-hover ? Balise.survol : transparent;
+    border-width: root.visee ? 2px : 0px;
+    border-color: Balise.focus;
+    accessible-role: list-item;
+    accessible-label: root.ligne.nom-du-fichier + (root.titre ? "" : (root.ligne.coche ? ", coché" : "") + ", " + root.ligne.dossier + (root.ligne.date == "" ? "" : ", " + root.ligne.date)) + (root.ligne.note == "" ? "" : ", " + root.ligne.note);
+    accessible-item-index: root.index;
+    // Montrer l'emplacement, comme un clic ou Entrée ; la case a son action à elle.
+    accessible-action-default => {
+        if !root.titre {
+            root.ouvrir();
+        }
+    }
+
+    if root.fichier: Case {
+        x: 12px;
+        y: (root.height - self.height) / 2;
+        cochee: root.ligne.coche;
+        eteinte: root.ligne.dernier || root.fige;
+        accessible-role: checkbox;
+        accessible-label: root.ligne.nom-du-fichier;
+        accessible-checkable: true;
+        accessible-checked: root.ligne.coche;
+        accessible-enabled: !self.eteinte;
+        accessible-action-default => {
+            if !self.eteinte {
+                root.basculer();
+            }
+        }
+    }
+    if root.titre: Text {
+        x: root.debut;
+        width: root.place;
+        height: root.height;
+        text: root.ligne.nom-du-fichier;
+        font-weight: 700;
+        color: Balise.texte;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    nom := NomDuLot {
+        x: root.debut;
+        height: root.height;
+        visible: !root.titre;
+        debut: root.ligne.debut-du-nom;
+        fin: root.ligne.fin-du-nom;
+        couleur: Balise.texte;
+        place: root.place * 0.55;
+    }
+    if !root.titre: NomDuLot {
+        x: nom.x + nom.width + 10px;
+        height: root.height;
+        debut: root.ligne.debut-du-dossier;
+        fin: root.ligne.fin-du-dossier;
+        couleur: Balise.texte-2;
+        place: max(0px, root.debut + root.place - self.x);
+    }
+    note := Text {
+        x: date.x - self.width - (root.ligne.date == "" ? 0px : 14px);
+        width: root.ligne.note == "" ? 0px : self.preferred-width;
+        height: root.height;
+        text: root.ligne.note;
+        font-size: root.titre ? 13px : Balise.t-petit;
+        color: root.titre ? Balise.texte : Balise.texte-2;
+        vertical-alignment: center;
+    }
+    date := Text {
+        x: root.width - self.width - 10px;
+        width: root.ligne.date == "" ? 0px : self.preferred-width;
+        height: root.height;
+        text: root.ligne.date;
+        color: Balise.texte-2;
+        vertical-alignment: center;
+    }
+    case := TouchArea {
+        x: 0;
+        width: 38px;
+        enabled: root.fichier && !root.fige;
+        clicked => {
+            root.basculer();
+        }
+    }
+    lien := TouchArea {
+        x: 38px;
+        width: root.width - 38px;
+        enabled: !root.titre;
+        mouse-cursor: self.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => {
+            root.ouvrir();
+        }
+    }
+}
+
+export component BoiteDoublons inherits Rectangle {
+    // La carte du panneau actif, où la boîte se centre.
+    in property <Rect> carte;
+    callback renoncer();
+
+    // Où est le clavier : 0 « Arrêter », 1 « Garder les plus récents », 2 « … anciens », 3 « Tout décocher », 4 la
+    // liste, 5 « Fermer », 6 la corbeille.
+    private property <int> zone: 4;
+    private property <bool> range: Doublons.des-groupes && !Doublons.fige;
+    private property <bool> la-zone: root.est-la(root.zone);
+    // La ligne du clavier dans la liste ; aucune tant que les flèches n'ont pas servi.
+    private property <int> curseur: -1;
+    private property <int> nombre: Doublons.lignes.length;
+    private property <length> h-ligne: 28px;
+    private property <bool> tenue: survol.has-hover || vue.content-y < 0px || (root.zone == 4 && root.curseur >= 0);
+    // La ligne sous le pointeur, si elle a un chemin à montrer.
+    private property <int> sous-le-pointeur: survol.has-hover && survol.mouse-x < vue.width ? floor((survol.mouse-y - vue.y - vue.content-y) / root.h-ligne) : -1;
+    private property <int> rang-survole: root.sous-le-pointeur >= 0 && root.sous-le-pointeur < root.nombre && Doublons.lignes[root.sous-le-pointeur].chemin != "" ? root.sous-le-pointeur : -1;
+    private property <length> marge: 20px;
+    // Tout sauf la liste, qui prend le reste : rien ne bouge quand un texte arrive.
+    private property <length> h-reste: 2 * root.marge + 20px + 8px + 32px + 4px + 3px + 10px + 32px + 10px + 8px + 36px + 4px + 16px + 10px + 32px;
+
+    background: Balise.ombre-menu;
+
+    changed tenue => {
+        Doublons.tenir(root.tenue);
+    }
+    changed nombre => {
+        // Des groupes sont partis.
+        if root.curseur >= root.nombre {
+            root.curseur = -1;
+        }
+        root.defiler-a(-vue.content-y);
+    }
+    changed zone => {
+        root.prendre-le-clavier();
+    }
+    changed la-zone => {
+        if !root.la-zone {
+            root.zone = 4;
+        }
+    }
+
+    pure function est-la(zone: int) -> bool {
+        zone == 0 ? Doublons.occupee : zone <= 2 ? root.range : zone == 3 ? root.range && Doublons.des-coches : zone == 6 ? Doublons.pret : true
+    }
+    // La première zone qui est là, de `pas` en `pas` après celle du clavier. La liste et « Fermer » le sont toujours.
+    pure function apres(pas: int) -> int {
+        root.est-la(mod(root.zone + pas, 7)) ? mod(root.zone + pas, 7)
+            : root.est-la(mod(root.zone + 2 * pas, 7)) ? mod(root.zone + 2 * pas, 7)
+            : root.est-la(mod(root.zone + 3 * pas, 7)) ? mod(root.zone + 3 * pas, 7)
+            : root.est-la(mod(root.zone + 4 * pas, 7)) ? mod(root.zone + 4 * pas, 7)
+            : root.est-la(mod(root.zone + 5 * pas, 7)) ? mod(root.zone + 5 * pas, 7)
+            : mod(root.zone + 6 * pas, 7)
+    }
+    // Le focus est dans la liste, ou parmi les boutons : un lecteur d'écran lit alors la ligne du curseur, ou le bouton.
+    function prendre-le-clavier() {
+        if root.zone == 4 {
+            clavier-de-la-liste.focus();
+        } else {
+            clavier.focus();
+        }
+    }
+    function defiler-a(haut: length) {
+        vue.content-y = -clamp(haut, 0px, max(0px, root.nombre * root.h-ligne - vue.height));
+    }
+    function presser(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            Doublons.arreter();
+        } else if zone == 1 || zone == 2 {
+            Doublons.garder(zone == 1);
+        } else if zone == 3 {
+            Doublons.tout-decocher();
+        } else if zone == 5 {
+            root.renoncer();
+        } else if zone == 6 {
+            Doublons.jeter();
+        }
+    }
+    // Va à la ligne `vers`, ou à sa voisine si c'est un titre ; `pas` dit de quel côté.
+    function aller-a(vers: int, pas: int) {
+        if root.nombre > 0 {
+            root.curseur = clamp(vers, 1, root.nombre - 1);
+            if Doublons.lignes[root.curseur].genre == GenreDeLigne.groupe {
+                root.curseur += pas;
+            }
+            // Le titre au-dessus se voit aussi.
+            if (root.curseur - 1) * root.h-ligne < -vue.content-y {
+                root.defiler-a((root.curseur - 1) * root.h-ligne);
+            } else if (root.curseur + 1) * root.h-ligne > -vue.content-y + vue.height {
+                root.defiler-a((root.curseur + 1) * root.h-ligne - vue.height);
+            }
+        }
+    }
+
+    // Tout le clavier : aucune touche ne passe à la fenêtre derrière la boîte.
+    function taper(texte: string, maj: bool, repetee: bool) {
+        if texte == Key.Escape {
+            root.renoncer();
+        } else if texte == Key.Backtab || (texte == Key.Tab && maj) {
+            root.zone = root.apres(6);
+        } else if texte == Key.Tab {
+            root.zone = root.apres(1);
+        } else if texte == Key.PageDown {
+            root.defiler-a(-vue.content-y + vue.height - root.h-ligne);
+        } else if texte == Key.PageUp {
+            root.defiler-a(-vue.content-y - vue.height + root.h-ligne);
+        } else if root.zone != 4 {
+            // Tenue depuis le menu qui a ouvert la boîte, une touche ne presse rien.
+            if (texte == Key.Return || texte == Key.Space) && !repetee {
+                root.presser(root.zone);
+            }
+        } else if texte == Key.DownArrow {
+            root.aller-a(root.curseur + 1, 1);
+        } else if texte == Key.UpArrow {
+            root.aller-a(root.curseur - 1, root.curseur > 2 ? -1 : 1);
+        } else if texte == Key.Home {
+            root.aller-a(1, 1);
+        } else if texte == Key.End {
+            root.aller-a(root.nombre - 1, -1);
+        } else if root.curseur >= 0 && !repetee {
+            if texte == Key.Space && !Doublons.fige && Doublons.lignes[root.curseur].genre == GenreDeLigne.fichier {
+                Doublons.basculer(Doublons.lignes[root.curseur]);
+            } else if texte == Key.Return {
+                Doublons.ouvrir(Doublons.lignes[root.curseur]);
+            }
+        }
+    }
+
+    init => {
+        root.prendre-le-clavier();
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            accept
+        }
+    }
+
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: min(860px, root.width - 16px);
+        height: min(660px, root.height - 16px);
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: Doublons.titre;
+        accessible-delegate-focus: root.zone;
+
+        clavier := FocusScope {
+            width: 0px;
+            height: 0px;
+            focus-on-click: false;
+            key-pressed(e) => {
+                root.taper(e.text, e.modifiers.shift, e.repeat);
+                accept
+            }
+        }
+        VerticalLayout {
+            padding: root.marge;
+            Text {
+                height: 20px;
+                text: Doublons.titre;
+                font-size: 15px;
+                font-weight: 700;
+                color: Balise.texte;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Rectangle {
+                height: 8px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                spacing: 12px;
+                Text {
+                    text: Doublons.etat;
+                    color: Balise.texte;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                }
+                if Doublons.occupee: BoutonBoite {
+                    accessible-item-index: 0;
+                    libelle: "Arrêter";
+                    cible: root.zone == 0;
+                    clic => {
+                        root.presser(0);
+                    }
+                }
+            }
+            Rectangle {
+                height: 4px;
+            }
+            Rectangle {
+                height: 3px;
+                border-radius: 1.5px;
+                background: Doublons.avance < 0 ? transparent : Balise.jauge-fond;
+                if Doublons.avance >= 0: Rectangle {
+                    x: 0;
+                    width: parent.width * Doublons.avance;
+                    border-radius: 1.5px;
+                    background: Balise.jauge-trait;
+                }
+            }
+            Rectangle {
+                height: 10px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                spacing: 8px;
+                alignment: start;
+                for libelle[i] in ["Garder les plus récents", "Garder les plus anciens", "Tout décocher"]: BoutonBoite {
+                    accessible-item-index: i + 1;
+                    libelle: libelle;
+                    eteint: !root.est-la(i + 1);
+                    cible: root.zone == i + 1;
+                    clic => {
+                        root.presser(i + 1);
+                    }
+                }
+            }
+            Rectangle {
+                height: 10px;
+            }
+            Rectangle {
+                height: max(2 * root.h-ligne, parent.height - root.h-reste);
+                background: Balise.ecran;
+                border-width: root.zone == 4 ? 2px : 1px;
+                border-color: root.zone == 4 ? Balise.focus : Balise.trait;
+                border-radius: Balise.rayon-petit;
+                accessible-role: list;
+                accessible-label: "Groupes de fichiers pareils";
+                accessible-item-count: root.nombre;
+                accessible-delegate-focus: root.curseur;
+
+                clavier-de-la-liste := FocusScope {
+                    width: 0px;
+                    height: 0px;
+                    focus-on-click: false;
+                    key-pressed(e) => {
+                        root.taper(e.text, e.modifiers.shift, e.repeat);
+                        accept
+                    }
+                }
+                survol := TouchArea {
+                    vue := ListView {
+                        x: 2px;
+                        y: 2px;
+                        width: parent.width - 14px;
+                        height: parent.height - 4px;
+                        vertical-scrollbar-policy: always-off;
+                        horizontal-scrollbar-policy: always-off;
+
+                        for ligne[i] in Doublons.lignes: VueDeLigne {
+                            height: root.h-ligne;
+                            ligne: ligne;
+                            index: i;
+                            visee: root.zone == 4 && i == root.curseur;
+                            fige: Doublons.fige;
+                            basculer => {
+                                Doublons.basculer(ligne);
+                            }
+                            ouvrir => {
+                                Doublons.ouvrir(ligne);
+                            }
+                        }
+                    }
+                    BarreDefilement {
+                        x: parent.width - 12px;
+                        y: 2px;
+                        height: vue.height;
+                        hauteur-contenu: root.nombre * root.h-ligne;
+                        haut: -vue.content-y;
+                        aller(haut) => {
+                            root.defiler-a(haut);
+                        }
+                    }
+                }
+                if root.nombre == 0: Text {
+                    width: parent.width - 32px;
+                    text: Doublons.vide;
+                    color: Balise.texte;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+            Rectangle {
+                height: 8px;
+            }
+            HorizontalLayout {
+                height: 36px;
+                spacing: 8px;
+                if Doublons.message != "": VerticalLayout {
+                    alignment: center;
+                    Icone {
+                        source: Doublons.grave ? @image-url("../icones/lucide/circle-alert.svg") : @image-url("../icones/lucide/info.svg");
+                        colorize: Doublons.grave ? Balise.c-rouge : Balise.icone;
+                    }
+                }
+                sur-le-message := TouchArea {
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                    message := Text {
+                        width: 100%;
+                        height: 100%;
+                        text: Doublons.message != "" ? Doublons.message : Doublons.portee;
+                        font-size: Balise.t-petit;
+                        color: Doublons.message != "" ? Balise.texte : Balise.texte-2;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                        overflow: elide;
+                        accessible-role: text;
+                        accessible-label: self.text;
+                        accessible-live-region: polite;
+                    }
+                    BulleAuDessus {
+                        texte: message.text;
+                        survol: sur-le-message.has-hover && message.preferred-height > message.height;
+                        largeur-max: parent.width;
+                    }
+                }
+            }
+            Rectangle {
+                height: 4px;
+            }
+            sur-les-sautes := TouchArea {
+                height: 16px;
+                sautes := Text {
+                    width: 100%;
+                    height: 100%;
+                    text: Doublons.sautes;
+                    font-size: Balise.t-petit;
+                    color: Balise.texte-2;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                BulleAuDessus {
+                    texte: sautes.text;
+                    survol: sur-les-sautes.has-hover && sautes.preferred-width > sautes.width;
+                    largeur-max: parent.width;
+                }
+            }
+            Rectangle {
+                height: 10px;
+            }
+            HorizontalLayout {
+                height: 32px;
+                alignment: end;
+                spacing: 8px;
+                BoutonBoite {
+                    accessible-item-index: 5;
+                    libelle: "Fermer";
+                    cible: root.zone == 5;
+                    clic => {
+                        root.presser(5);
+                    }
+                }
+                BoutonBoite {
+                    accessible-item-index: 6;
+                    libelle: Doublons.bouton;
+                    eteint: !Doublons.pret;
+                    cible: root.zone == 6;
+                    clic => {
+                        root.presser(6);
+                    }
+                }
+            }
+        }
+    }
+
+    // Le chemin entier du fichier survolé, sous le pointeur, ou au-dessus sans place en bas.
+    BulleDUnRang {
+        private property <length> pointeur-x;
+        private property <length> pointeur-y;
+
+        x: max(8px, min(self.pointeur-x, root.width - self.width - 8px));
+        y: self.pointeur-y + 20px + self.height <= root.height ? self.pointeur-y + 20px : max(0px, self.pointeur-y - self.height - 8px);
+        rang: root.rang-survole;
+        largeur-max: root.width - 16px;
+        texte: root.rang-survole >= 0 ? Doublons.lignes[root.rang-survole].chemin : "";
+        paraitre => {
+            self.pointeur-x = survol.absolute-position.x - root.absolute-position.x + survol.mouse-x;
+            self.pointeur-y = survol.absolute-position.y - root.absolute-position.y + survol.mouse-y;
+        }
+    }
+}

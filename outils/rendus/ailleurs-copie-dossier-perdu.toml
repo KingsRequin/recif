@@ -1,0 +1,14 @@
+# Tout un dossier manque : l'avis le dit d'abord, « Détails » aussi.
+# Rendu par `just rendu ailleurs-copie-dossier-perdu` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/musique/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/serveur.toml:1331@-7200", "srv/jeux/notes de version.md:19456@-600000", "srv/jeux/carte du monde.png:2411724@-900000", "srv/jeux/plan 12:30.txt:900@-900000", "etc/a.conf:12", "root/bilan.txt:900" ] },
+  { nom = "beta", fichiers = ["root/a.txt:12"] },
+]
+fichiers = ["cartes/", "joueur.py:1536", "serveur.toml:900", "carte du monde.png:200000", "bilan 2026.pdf:845120"]
+gestes = [{ touche = "F10" }, { touche = "Tab" }, { touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { manque = "Le dossier « \u2068cartes\u2069 » n'a pas été copié : un autre programme y tient un fichier abîmé. 4 éléments copiés dans « \u2068Photos\u2069 ». 1 élément n'a pas pu être copié : « \u2068niveau 01.map\u2069 », l'écriture a été refusée par Windows.", manquants = [
+  ["cartes/niveau 01.map", "L'écriture a été refusée par Windows."],
+  ["cartes/", "Un autre programme y tient un fichier abîmé."]
+] }, { photo = "ailleurs-copie-dossier-perdu-avant.png" }, { clic = [735.0, 953.0] }]

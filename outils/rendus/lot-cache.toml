@@ -1,0 +1,15 @@
+# Un nom pris par un fichier que la liste ne montre pas, dans la plus petite fenêtre.
+# Rendu par `just rendu lot-cache` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 400
+apercu = false
+fichiers = ["anse.jpg:1000", "cap.jpg:1000", "digue.jpg:1000", "Vacances en Bretagne 2.jpg:1000"]
+caches = ["Vacances en Bretagne 2.jpg"]
+gestes = [
+  { choisir = "anse.jpg" },
+  { touche = "a", ctrl = true },
+  { touche = "F2" },
+  { saisie = "Vacances en Bretagne #" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

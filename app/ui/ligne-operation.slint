@@ -1,0 +1,77 @@
+import { Balise } from "theme.slint";
+import { BoutonIcone, BulleAuDessus, Icone } from "icone.slint";
+import { Jauge } from "jauge.slint";
+import { Trait } from "actions-barre.slint";
+import { Citation, TexteCite } from "citation.slint";
+
+// La ligne d'une opération en cours (dessin D) : trait de tête (sauf quand elle ouvre la seconde
+// rangée), picto de son genre, libellé (dès 900 px de carte), jauge, part faite, Arrêter, et
+// « +2 » s'il y en a d'autres. Serrée, seul son libellé cède : son nom raccourcit au milieu, puis
+// il se coupe à sa fin, jusqu'à « … » (le texte entier au survol).
+export component LigneOperation inherits HorizontalLayout {
+    in property <Citation> operation;
+    // 0 copie, 1 déplacement, 2 suppression.
+    in property <int> genre;
+    // La part faite, de 0 à 1.
+    in property <float> part;
+    // Les autres opérations en cours de la fenêtre.
+    in property <int> autres;
+    in property <bool> avec-trait;
+    in property <bool> avec-libelle;
+    // Le libellé se coupe à sa fin, jusqu'à « … » ; sinon, sa forme la plus courte est son
+    // plancher (pour mesurer la ligne au nom abrégé, `ligne-nom-abrege`).
+    in property <bool> libelle-coupable: true;
+    in property <length> largeur-jauge: 80px;
+    // Le bord droit de la barre, moins sa marge, dans la fenêtre : la place des infobulles.
+    in property <length> bord-droit;
+    callback arreter();
+
+    spacing: 8px;
+    cross-axis-alignment: center;
+    if root.avec-trait: Trait {
+        marge: 0px;
+    }
+    Icone {
+        source: root.genre == 2 ? @image-url("../icones/lucide/trash-2.svg")
+            : root.genre == 1 ? @image-url("../icones/lucide/scissors.svg")
+            : @image-url("../icones/lucide/copy.svg");
+        colorize: root.genre == 2 ? Balise.c-rouge : Balise.icone;
+    }
+    if root.avec-libelle: TexteCite {
+        abreges: root.operation.abreges;
+        petit: true;
+        jusqu-a-l-ellipse: root.libelle-coupable;
+        place-a-droite: root.bord-droit - self.absolute-position.x;
+    }
+    Jauge {
+        width: root.largeur-jauge;
+        height: 4px;
+        part: root.part;
+    }
+    Text {
+        text: "\{round(clamp(root.part, 0, 1) * 100)} %";
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+    }
+    arreter := BoutonIcone {
+        width: 24px;
+        height: 24px;
+        border-radius: Balise.rayon-petit;
+        icone: @image-url("../icones/lucide/x.svg");
+        libelle: "Arrêter";
+        clic => {
+            root.arreter();
+        }
+
+        BulleAuDessus {
+            texte: "Arrêter";
+            survol: arreter.survole;
+            place-a-droite: root.bord-droit - arreter.absolute-position.x;
+        }
+    }
+    if root.autres > 0: Text {
+        text: "+\{root.autres}";
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+    }
+}

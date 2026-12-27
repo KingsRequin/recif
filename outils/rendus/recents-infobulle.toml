@@ -1,0 +1,11 @@
+# L'infobulle d'un fichier des Récents dont le disque dort : aucune taille, « Non vérifié », la date et l'heure.
+# Rendu par `just rendu recents-infobulle` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 720
+apercu = false
+recents = [
+  { chemin = "C:/Travaux/bilan 2026.pdf", minutes = 4 },
+  { chemin = "E:/Archives/2024/relevé.pdf", minutes = 11, non_verifie = true },
+]
+session = [{ rangees = [{ onglets = [{ page = "recents" }], actif = 0 }] }]
+gestes = [{ survol = [330.0, 232.0] }, { attendre = 1500 }]

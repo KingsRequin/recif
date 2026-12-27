@@ -1,0 +1,25 @@
+# Des fiches étroites (290 px) : une longue branche s'y abrège, et se lit en entier dans l'infobulle. Une image
+# sombre garde ses bords.
+# Rendu par `just rendu page-branche` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 480
+apercu = false
+fichiers = [
+  "Travaux/Récolte/Cargo.toml:320",
+  "Travaux/Boussole/pyproject.toml:180",
+  "Travaux/Atelier/Outils/Vieux essais/Radio/CMakeLists.txt:400",
+]
+medias = [
+  { nom = "Travaux/Récolte/.git/HEAD", source = "medias/branche-longue.txt" },
+  { nom = "Notes/affiche.png", source = "medias/affiche.png" },
+]
+pages = { projets = [
+  "Travaux/Récolte/",
+  "Travaux/Boussole/",
+  "Travaux/Atelier/Outils/Vieux essais/Radio/",
+  "Notes/affiche.png",
+  "Travaux/Ancien site/",
+  "\\\\nas\\partage\\Archives/",
+] }
+session = [{ rangees = [{ onglets = [{ page = "projets" }], actif = 0 }] }]
+gestes = [{ choisir = "Travaux/Boussole" }, { survol = [200.0, 172.0] }, { attendre = 600 }]

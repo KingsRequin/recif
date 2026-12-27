@@ -1,0 +1,72 @@
+name: Préparer une version
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  essais:
+    uses: ./.github/workflows/ci.yml
+
+  construire:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cargo-cache
+      - run: ./scripts/etiquette.ps1 -Etiquette $env:GITHUB_REF_NAME
+      - run: ./scripts/mpv.ps1
+      - run: ./scripts/empaqueter.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distribution
+          path: target/dist/
+          if-no-files-found: error
+          compression-level: 0
+      - if: always()
+        run: Get-PSDrive -PSProvider FileSystem
+
+  pc-neuf:
+    needs: construire
+    runs-on: windows-2025
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cargo-cache
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: target/dist
+      - run: ./scripts/pc-neuf.ps1
+      - if: always()
+        run: Get-PSDrive -PSProvider FileSystem
+
+  brouillon:
+    needs: [essais, pc-neuf]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      # Aucun programme du dépôt ne tourne dans ce travail.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: dist
+      - run: cd dist && sha256sum --check --strict SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/SHA256SUMS
+          create-storage-record: false
+      - name: Créer le brouillon à signer localement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Récif ${GITHUB_REF_NAME#v}" --generate-notes dist/*

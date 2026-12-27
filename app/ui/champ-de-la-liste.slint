@@ -1,0 +1,71 @@
+// Le champ du renommage à sa place dans un élément d'une liste, selon la vue (`liste.slint`).
+
+import { MesuresJeux } from "carte-jeu.slint";
+import { ChampRenommage } from "champ-renommage.slint";
+import { VueListe } from "choix-vue.slint";
+import { Mesures } from "entete-liste.slint";
+import { MesuresFiches } from "fiche.slint";
+import { MesuresCompactes } from "ligne-compacte.slint";
+import { MesuresMiniatures } from "tuile.slint";
+import { Rect } from "zones.slint";
+
+export component ChampDeLaListe inherits ChampRenommage {
+    in property <VueListe> vue-montree;
+    // La place de l'élément dans le contenu, et le haut de ce contenu dans la vue.
+    in property <Rect> place-editee;
+    in property <length> haut;
+    // En Détails, le bout de la colonne Nom ; en miniatures, le côté de la case d'une image.
+    in property <length> bout-du-nom;
+    in property <length> cote-image;
+
+    private property <bool> details: root.vue-montree == VueListe.details;
+    private property <bool> miniatures: root.vue-montree == VueListe.miniatures;
+    private property <bool> fiches: root.vue-montree == VueListe.fiches;
+    private property <bool> jeux: root.vue-montree == VueListe.jeux;
+
+    element: {
+        x: root.vue.x + root.place-editee.x,
+        y: root.vue.y + root.haut + root.place-editee.y,
+        largeur: root.place-editee.largeur,
+        hauteur: root.place-editee.hauteur,
+    };
+    // 24 px centrés dans l'élément, ou sur le nom d'une fiche, ou sur la première ligne de celui d'une
+    // miniature.
+    place: root.details ? root.place-des-details : root.miniatures ? root.place-miniature : root.fiches ? root.place-fiche : root.jeux ? root.place-jeu : root.place-compacte;
+    // Sous la jaquette : son trait et sa marge en débordent, le texte reste à la place du nom.
+    private property <length> x-jeu: max(0px, round(MesuresJeux.x-dans(root.place-editee.largeur) / 1phx) * 1phx - 7px);
+    private property <Rect> place-jeu: {
+        x: root.x-jeu,
+        y: MesuresJeux.y-nom - 3px,
+        largeur: root.place-editee.largeur - 2 * root.x-jeu,
+        hauteur: 24px,
+    };
+    private property <Rect> place-fiche: {
+        x: MesuresFiches.x-nom - 7px,
+        y: MesuresFiches.y-nom + (MesuresFiches.h-nom - 24px) / 2,
+        largeur: max(0px, root.place-editee.largeur - MesuresFiches.x-nom + 7px - MesuresFiches.bord + 6px),
+        hauteur: 24px,
+    };
+    // Son trait et sa marge de 6 px le font commencer 7 px avant le nom : le texte reste à la place du
+    // nom.
+    private property <length> debut: Mesures.x-nom - 7px;
+    private property <Rect> place-des-details: { x: root.debut, y: 3px, largeur: max(0px, root.bout-du-nom - root.debut), hauteur: 24px };
+    // De 3 px après l'icône au bout de l'élément ; 160 px au moins, sans sortir de la vue.
+    private property <length> apres-l-icone: MesuresCompactes.bord + MesuresCompactes.icone + 3px;
+    private property <length> l-compacte: max(160px, root.place-editee.largeur - root.apres-l-icone);
+    private property <Rect> place-compacte: {
+        x: max(-root.place-editee.x, min(root.apres-l-icone, root.vue.largeur - root.place-editee.x - root.l-compacte)),
+        y: 1px,
+        largeur: root.l-compacte,
+        hauteur: 24px,
+    };
+    // De la largeur de la tuile ; 160 px au moins, sans sortir de la vue.
+    private property <length> l-miniature: max(160px, root.place-editee.largeur);
+    private property <Rect> place-miniature: {
+        x: max(-root.place-editee.x, min((root.place-editee.largeur - root.l-miniature) / 2, root.vue.largeur - root.place-editee.x - root.l-miniature)),
+        y: MesuresMiniatures.bord + root.cote-image + MesuresMiniatures.ecart + (MesuresMiniatures.ligne - 24px) / 2,
+        largeur: root.l-miniature,
+        hauteur: 24px,
+    };
+    debut-bulle: root.details ? Mesures.bord + 3px : root.miniatures ? MesuresMiniatures.bord : root.fiches ? MesuresFiches.bord : root.jeux ? root.x-jeu : MesuresCompactes.bord + 1px;
+}

@@ -1,0 +1,40 @@
+[package]
+name = "recif-menu"
+description = "Récif : l'entrée du menu court de Windows 11, une petite DLL que Windows charge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+# La DLL ; et une bibliothèque Rust, pour que les essais de `tests/` la construisent et lisent son identifiant.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+recif-core.workspace = true
+recif-lien.workspace = true
+# Le code produit par `#[implement]` passe par `windows_core`.
+windows-core.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    # Pour les essais.
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    # Pour l'exemple des essais.
+    "Win32_System_Environment",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+] }
+
+[dev-dependencies]
+# Un essai ne lit pas les choix de ce PC.
+recif-lien = { workspace = true, features = ["garde-essais"] }
+roxmltree.workspace = true
+tempfile.workspace = true

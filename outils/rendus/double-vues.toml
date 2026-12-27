@@ -1,0 +1,35 @@
+# Deux panneaux, chacun sa vue : les Détails à gauche, dans l'actif, la liste compacte à droite, éteinte.
+# Rendu par `just rendu double-vues` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Captures/",
+  "Captures/Écran 1.txt:1200",
+  "Musique/",
+  "Photos/",
+  "Projets/",
+  "Projets/addons/",
+  "Projets/docs/",
+  "Projets/scripts/",
+  "Projets/tools/",
+  "Projets/export_presets.cfg:1331",
+  "Projets/notes.md:19456",
+  "Projets/project.godot:2150",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "script.py:1536",
+]
+medias = [{ nom = "notes.txt", source = "medias/notes.txt" }]
+gestes = [
+  { touche = "T", ctrl = true },
+  { touche = "Tab", ctrl = true },
+  { choisir = "notes.txt" },
+  { touche = "F10" },
+  { touche = "Tab" },
+  { choisir = "Projets" },
+  { touche = "Entree" },
+  { choisir = "scripts" },
+  { touche = "5", ctrl = true, maj = true },
+  { touche = "Tab" },
+  { attendre = 300 },
+]

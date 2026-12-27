@@ -1,0 +1,10 @@
+# Une vidéo dans la vue en grand (R286) : jamais plus d'un de ses pixels par pixel, sa barre dessous.
+# Rendu par `just rendu apercu-video-grand` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = ["Captures/", "Musique/", "budget.xlsx:24576"]
+medias = [
+  { nom = "extrait.mp4", source = "medias/extrait.mp4" },
+  { nom = "notes.txt", source = "medias/notes.txt" },
+]
+gestes = [{ choisir = "extrait.mp4" }, { attendre = 200 }, { touche = "Espace" }]

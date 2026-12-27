@@ -1,0 +1,26 @@
+# Le menu « Plus » complet, une archive choisie : « Compresser » et « Extraire ici » y sont.
+# Rendu par `just rendu menu-plus-archive` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+apercu = false
+fichiers = [
+  "Captures/",
+  "Captures/capture du 30 novembre.png:812345",
+  "Musique/",
+  "Projets/",
+  "affiche du concert.png:1153434",
+  "bilan 2026.pdf:845120",
+  "budget.xlsx:24576",
+  "carte postale.jpg:248320",
+  "compte rendu.docx:58200",
+  "extrait.mp4:13631488",
+  "main.rs:4096",
+  "notes.txt:2048",
+  "sauvegarde.zip:7340032",
+]
+gestes = [
+  { choisir = "sauvegarde.zip" },
+  { clic = [858.0, 1001.0] },
+  { touche = "Bas" },
+  { attendre = 300 },
+]

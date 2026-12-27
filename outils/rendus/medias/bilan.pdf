@@ -1,0 +1,58 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 310 >>
+stream
+BT /F1 28 Tf 72 760 Td (Bilan de l'année 2026) Tj ET
+BT /F1 12 Tf 72 730 Td (Récif, explorateur de fichiers : avancement des plans.) Tj ET
+0.13 0.83 0.77 rg
+72 520 60 160 re f
+152 520 60 120 re f
+232 520 60 90 re f
+312 520 60 40 re f
+0 0 0 rg
+BT /F1 11 Tf 72 500 Td (Plan 1    Plan 2    Plan 3    Plan 4) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Length 206 >>
+stream
+BT /F1 20 Tf 72 760 Td (Ce qui reste à faire) Tj ET
+BT /F1 12 Tf 72 730 Td (Les vues, la recherche, les pages et le réseau.) Tj ET
+BT /F1 12 Tf 72 712 Td (Puis le thème clair et la page des réglages.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Title (Bilan 2026) /Producer (fabriquer.py) >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000379 00000 n 
+0000000476 00000 n 
+0000000837 00000 n 
+0000001094 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R /Info 8 0 R >>
+startxref
+1160
+%%EOF

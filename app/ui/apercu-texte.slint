@@ -1,0 +1,468 @@
+// Le texte et le Markdown dans le média (dessin C du plan 3) : les lignes d'un fichier, colorées,
+// et les blocs d'un Markdown. Le Rust (`app/src/apercu/texte.rs`) fait chaque ligne quand la
+// `ListView` la demande : seules celles qui se voient existent.
+
+import { ListView } from "std-widgets.slint";
+import { Balise } from "theme.slint";
+import { ApercuUi, BlocVue, LigneVue, PointDuTexte, RangeeVue } from "apercu-vue.slint";
+
+// La poignée de défilement, au bord droit du média, quand tout ne tient pas.
+export component Poignee inherits Rectangle {
+    in property <length> contenu;
+    in property <length> visible-h;
+    in property <length> defilement;
+
+    y: (root.visible-h - self.height) * clamp(root.defilement / max(1px, root.contenu - root.visible-h), 0, 1);
+    width: 3px;
+    height: max(24px, root.visible-h * root.visible-h / max(1px, root.contenu));
+    visible: root.contenu > root.visible-h + 1px;
+    border-radius: 1.5px;
+    background: Balise.defile;
+}
+
+// Les gestes de la souris sur un texte (R294), au-dessus de lui : un appui et un glisser choisissent, hors du
+// cadre le texte défile, le clic droit ouvre le menu. Le Rust sait quel signe est sous un point ; ici, le
+// point se compte dans le contenu. Les liens sont dessous : le Rust les sonde (`ApercuUi.sonde`).
+component SourisDuTexte inherits TouchArea {
+    in property <bool> grand;
+    // Le défilement, et l'abscisse du premier signe des lignes.
+    in property <length> contenu-x;
+    in property <length> contenu-y;
+    in property <length> debut;
+    in property <int> bloc-decale: -1;
+    in property <length> decalage;
+    // Les bords du texte, en largeur : au-delà, il défile.
+    in property <length> gauche: 0px;
+    in property <length> droite: self.width;
+    callback defiler(length, length);
+
+    // Le bouton tenu a bougé de plus de 3 px : ce n'est plus un clic.
+    private property <bool> glisse;
+    // De combien le pointeur est sorti du cadre.
+    private property <length> dehors-x: self.mouse-x - clamp(self.mouse-x, self.gauche, self.droite);
+    private property <length> dehors-y: self.mouse-y - clamp(self.mouse-y, 0px, self.height);
+    private property <Point> dans-la-fenetre: {
+        x: self.absolute-position.x + self.mouse-x,
+        y: self.absolute-position.y + self.mouse-y,
+    };
+
+    pure function point() -> PointDuTexte {
+        return {
+            y: clamp(root.mouse-y, 0px, root.height - 1px) - root.contenu-y,
+            colonne: (clamp(root.mouse-x, root.gauche, root.droite) - root.contenu-x - root.debut) / Balise.chasse-code,
+            bloc-decale: root.bloc-decale,
+            decalage: root.decalage / Balise.chasse-code,
+            h-ligne: Balise.h-code,
+            grand: root.grand,
+        };
+    }
+
+    enabled: !ApercuUi.sonde;
+    mouse-cursor: ApercuUi.sur-un-lien && !self.pressed ? MouseCursor.pointer : MouseCursor.text;
+    pointer-event(e) => {
+        if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+            root.glisse = false;
+            ApercuUi.appuyer-texte(root.point(), e.modifiers.shift);
+        } else if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+            ApercuUi.ouvrir-menu-texte(root.dans-la-fenetre);
+        } else if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) || e.kind == PointerEventKind.cancel {
+            // Les lignes que le dernier défilement a découvertes sont maintenant dessinées : elles se choisissent.
+            if root.glisse && e.kind == PointerEventKind.up {
+                ApercuUi.glisser-texte(root.point());
+            }
+            ApercuUi.relacher-texte(root.point(), root.glisse || e.kind == PointerEventKind.cancel, root.dans-la-fenetre);
+        } else if e.kind == PointerEventKind.move && !self.pressed {
+            ApercuUi.survoler-texte(root.point(), root.dans-la-fenetre);
+        }
+    }
+    moved => {
+        if self.pressed {
+            root.glisse = root.glisse || abs(self.mouse-x - self.pressed-x) >= 3px || abs(self.mouse-y - self.pressed-y) >= 3px;
+            if root.glisse {
+                ApercuUi.glisser-texte(root.point());
+            }
+        }
+    }
+    // La molette va au texte dessous ; bouton tenu, il est ici, et le choix la suit.
+    scroll-event(e) => {
+        if !self.pressed {
+            return reject;
+        }
+        root.glisse = true;
+        root.defiler(e.delta-x, e.delta-y);
+        ApercuUi.glisser-texte(root.point());
+        accept
+    }
+
+    Timer {
+        interval: 30ms;
+        running: root.pressed && root.glisse && (root.dehors-x != 0px || root.dehors-y != 0px);
+        triggered => {
+            // Plus le pointeur est loin, plus il va vite.
+            root.defiler(clamp(-root.dehors-x / 2, -40px, 40px), clamp(-root.dehors-y / 2, -40px, 40px));
+            ApercuUi.glisser-texte(root.point());
+        }
+    }
+}
+
+// Une ligne de code : chaque morceau à sa colonne, dans la couleur de son rôle. La chasse est
+// fixe : la place d'un morceau se calcule, sans mesurer ceux d'avant. Ce qui y est choisi se redessine
+// par-dessus, dans la couleur du texte : celles du code n'ont pas le contraste sur le fond du choix.
+component LigneDeCode inherits Rectangle {
+    in property <LigneVue> ligne;
+
+    height: Balise.h-code;
+
+    for morceau in root.ligne.morceaux: Text {
+        x: morceau.colonne * Balise.chasse-code;
+        width: self.preferred-width;
+        height: root.height;
+        text: morceau.texte;
+        font-family: Balise.police-code;
+        font-size: Balise.t-code;
+        color: Balise.code(morceau.role);
+        vertical-alignment: center;
+    }
+
+    // Les colonnes choisies ; jusqu'à la ligne suivante, une de plus que la ligne.
+    private property <bool> touchee: ApercuUi.choix.ligne >= 0 && root.ligne.rang >= ApercuUi.choix.ligne && root.ligne.rang <= ApercuUi.choix.ligne-fin;
+    private property <int> de: ApercuUi.choix.ligne == root.ligne.rang ? ApercuUi.choix.colonne : 0;
+    private property <int> a: ApercuUi.choix.ligne-fin == root.ligne.rang ? ApercuUi.choix.colonne-fin : root.ligne.colonnes + 1;
+
+    if root.touchee && root.a > root.de: Rectangle {
+        x: root.de * Balise.chasse-code;
+        width: (root.a - root.de) * Balise.chasse-code;
+        height: root.height;
+        background: Balise.selection-texte;
+        clip: true;
+        for morceau in root.ligne.morceaux: Text {
+            x: (morceau.colonne - root.de) * Balise.chasse-code;
+            width: self.preferred-width;
+            height: root.height;
+            text: morceau.texte;
+            font-family: Balise.police-code;
+            font-size: Balise.t-code;
+            color: Balise.texte;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Ce qui manque à la fin du fichier (« 2 000 premières lignes sur 14 532 »), sous un trait.
+export component LigneDeCoupe inherits Rectangle {
+    height: 32px;
+
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    Text {
+        width: root.width;
+        height: root.height;
+        text: ApercuUi.coupe;
+        font-size: Balise.t-petit;
+        color: Balise.texte-2;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// Un texte : les numéros à gauche, qui restent en place quand les lignes défilent en largeur.
+export component VueTexte inherits Rectangle {
+    in property <bool> grand;
+    private property <int> chiffres: ApercuUi.lignes.length >= 1000 ? 4 : ApercuUi.lignes.length >= 100 ? 3 : 2;
+    private property <length> colonne-numeros: root.chiffres * Balise.chasse-code * (Balise.t-petit / Balise.t-code) + 12px;
+    private property <int> sujet: ApercuUi.vue.sujet;
+
+    clip: true;
+
+    changed sujet => {
+        vue.content-x = 0;
+        vue.content-y = 0;
+    }
+
+    // La poignée garde sa place au bord droit : elle ne couvre pas la fin des lignes.
+    vue := ListView {
+        x: 0;
+        width: root.width - 8px;
+        height: root.height;
+        vertical-scrollbar-policy: always-off;
+        horizontal-scrollbar-policy: always-off;
+        // La plus longue ligne, et de quoi en voir la fin.
+        content-width: max(self.visible-width, root.colonne-numeros + ApercuUi.colonnes * Balise.chasse-code + 12px);
+
+        for ligne[i] in ApercuUi.lignes: Rectangle {
+            property <RangeeVue> rangee: { y: self.y, hauteur: self.height, lignes: 0px };
+
+            width: vue.content-width;
+            height: ligne.numero > 0 ? Balise.h-code : 32px;
+            init => {
+                ApercuUi.ranger-texte(root.grand, i, self.rangee);
+            }
+            changed rangee => {
+                ApercuUi.ranger-texte(root.grand, i, self.rangee);
+            }
+
+            if ligne.numero > 0: LigneDeCode {
+                x: root.colonne-numeros;
+                width: parent.width - self.x;
+                ligne: ligne;
+            }
+            if ligne.numero > 0: Rectangle {
+                x: -vue.content-x;
+                width: root.colonne-numeros;
+                background: Balise.ecran;
+                Text {
+                    x: 0;
+                    width: parent.width - 12px;
+                    height: parent.height;
+                    text: ligne.numero;
+                    font-family: Balise.police-code;
+                    font-size: Balise.t-petit;
+                    color: Balise.texte-2;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+            }
+            if ligne.numero == 0: LigneDeCoupe {
+                x: -vue.content-x;
+                width: vue.visible-width;
+            }
+        }
+    }
+
+    SourisDuTexte {
+        x: 0;
+        width: vue.width;
+        grand: root.grand;
+        contenu-x: vue.content-x;
+        contenu-y: vue.content-y;
+        debut: root.colonne-numeros;
+        defiler(dx, dy) => {
+            vue.content-x = clamp(vue.content-x + dx, min(0px, vue.visible-width - vue.content-width), 0px);
+            vue.content-y = clamp(vue.content-y + dy, min(0px, vue.visible-height - vue.content-height), 0px);
+        }
+    }
+
+    Poignee {
+        x: root.width - self.width;
+        contenu: vue.content-height;
+        visible-h: vue.visible-height;
+        defilement: -vue.content-y;
+    }
+}
+
+// Un bloc de Markdown. Un long bloc de code vient en plusieurs tranches, que rien ne sépare :
+// `premier` et `dernier` disent celles qui portent le haut et le bas de son cadre.
+component BlocMarkdown inherits Rectangle {
+    in property <BlocVue> bloc;
+    // Le défilement en largeur du bloc de code.
+    in property <length> decalage;
+    callback decaler(length);
+
+    private property <bool> texte: root.bloc.genre <= 3;
+    private property <bool> encadre: root.bloc.genre == 4 || root.bloc.genre == 6;
+    private property <length> avant: root.bloc.premier ? 8px : 0px;
+    private property <length> retrait: root.bloc.genre == 2 ? root.bloc.niveau * 16px + root.bloc.chiffres * Balise.chasse-chiffre
+        : root.bloc.genre == 3 ? 13px : 0px;
+    private property <length> t-texte: root.bloc.genre != 0 ? Balise.t
+        : root.bloc.niveau == 1 ? 20px : root.bloc.niveau == 2 ? 17px : 15px;
+    private property <length> haut-code: root.bloc.premier ? 8px : 0px;
+    private property <length> h-code: root.bloc.code.length * Balise.h-code + root.haut-code + (root.bloc.dernier ? 8px : 0px);
+
+    height: root.avant + (root.texte ? mots.height
+        : root.encadre ? root.h-code
+        : root.bloc.genre == 5 ? 9px : 32px);
+
+    // Où commencent ses lignes de code.
+    out property <length> haut-des-lignes: root.avant + root.haut-code;
+    // Un texte se choisit tout entier (R294) : `StyledText` ne dit pas quel signe est sous un point.
+    private property <bool> choisi: (root.texte || root.bloc.genre == 5) && ApercuUi.choix.ligne >= 0
+        && (root.bloc.rang > ApercuUi.choix.ligne || (root.bloc.rang == ApercuUi.choix.ligne && ApercuUi.choix.colonne == 0))
+        && (root.bloc.rang < ApercuUi.choix.ligne-fin || (root.bloc.rang == ApercuUi.choix.ligne-fin && ApercuUi.choix.colonne-fin > 0));
+
+    if root.choisi: Rectangle {
+        x: root.bloc.genre == 2 ? marque.x - 2px : 0px;
+        y: root.avant;
+        width: root.width - self.x;
+        height: root.height - root.avant;
+        background: Balise.selection-texte;
+    }
+
+    mots := StyledText {
+        visible: root.texte;
+        x: root.retrait;
+        y: root.avant;
+        width: root.width - root.retrait;
+        // Un élément vide a la hauteur de sa marque.
+        height: !root.texte ? 0px
+            : root.bloc.genre == 2 ? max(self.preferred-height, marque.preferred-height)
+            : self.preferred-height;
+        text: root.bloc.texte;
+        default-font-size: root.t-texte;
+        default-color: root.bloc.genre == 3 && !root.choisi ? Balise.texte-2 : Balise.texte;
+        link-color: root.choisi ? Balise.texte : Balise.lien;
+        link-clicked(lien) => {
+            ApercuUi.lien(lien);
+        }
+    }
+
+    // La marque d'un élément, calée à droite contre son texte.
+    marque := Text {
+        visible: root.bloc.marque != "";
+        x: root.retrait - 5px - self.width;
+        y: root.avant;
+        width: self.preferred-width;
+        text: root.bloc.marque;
+        // KingsRequin n'a pas la coche des tâches.
+        font-family: root.bloc.tache ? Balise.police-code : Balise.police;
+        color: Balise.texte;
+    }
+
+    if root.bloc.genre == 3: Rectangle {
+        y: root.avant;
+        x: 0;
+        width: 3px;
+        height: mots.height;
+        background: Balise.trait-net;
+    }
+
+    if root.encadre: Rectangle {
+        y: root.avant;
+        height: root.h-code;
+        clip: true;
+
+        // Le cadre dépasse de la tranche du côté où le bloc continue : la coupe l'y efface.
+        Rectangle {
+            y: root.bloc.premier ? 0px : -8px;
+            height: parent.height - self.y + (root.bloc.dernier ? 0px : 8px);
+            background: Balise.ecran;
+            border-width: 1px;
+            border-color: Balise.trait-net;
+            border-radius: 4px;
+        }
+
+        Rectangle {
+            x: 10px;
+            y: root.haut-code;
+            width: parent.width - 20px;
+            height: root.bloc.code.length * Balise.h-code;
+            clip: true;
+            for ligne[i] in root.bloc.code: LigneDeCode {
+                x: root.decalage;
+                y: i * Balise.h-code;
+                width: root.width;
+                ligne: ligne;
+            }
+        }
+
+        // La molette en largeur (Maj+molette) fait défiler ce bloc-ci ; en hauteur, tout le
+        // document.
+        TouchArea {
+            private property <length> reste: min(0px, parent.width - 20px - root.bloc.colonnes * Balise.chasse-code);
+            scroll-event(e) => {
+                // Windows donne Maj+molette en hauteur ; Slint n'échange les axes que dans ses
+                // propres vues.
+                let pas = e.modifiers.shift && e.delta-x == 0 ? e.delta-y : e.delta-x;
+                if pas == 0 || self.reste == 0px {
+                    return reject;
+                }
+                root.decaler(clamp(root.decalage + pas, self.reste, 0px));
+                accept
+            }
+        }
+    }
+
+    if root.bloc.genre == 5: Rectangle {
+        y: root.avant + 4px;
+        height: 1px;
+        background: Balise.trait;
+    }
+
+    if root.bloc.genre == 7: LigneDeCoupe {
+        y: root.avant;
+    }
+}
+
+// Un Markdown : ses blocs l'un sous l'autre, dans une colonne que l'œil suit sans se perdre quand
+// la vue est large.
+export component VueMarkdown inherits Rectangle {
+    in property <bool> grand;
+    private property <int> sujet: ApercuUi.vue.sujet;
+    private property <length> colonne: min(vue.width, 760px);
+    // Le bloc de code défilé en largeur, et de combien : un seul à la fois.
+    private property <int> bloc-decale: -1;
+    private property <length> decalage;
+
+    clip: true;
+
+    changed sujet => {
+        vue.content-y = 0;
+        root.bloc-decale = -1;
+    }
+
+    // La poignée garde sa place au bord droit : elle ne couvre pas la fin des lignes.
+    vue := ListView {
+        x: 0;
+        width: root.width - 8px;
+        height: root.height;
+        vertical-scrollbar-policy: always-off;
+        horizontal-scrollbar-policy: always-off;
+
+        for bloc[i] in ApercuUi.blocs: Rectangle {
+            property <RangeeVue> rangee: { y: self.y, hauteur: self.height, lignes: contenu.haut-des-lignes };
+
+            height: contenu.height;
+            init => {
+                ApercuUi.ranger-texte(root.grand, i, self.rangee);
+            }
+            changed rangee => {
+                ApercuUi.ranger-texte(root.grand, i, self.rangee);
+            }
+            contenu := BlocMarkdown {
+                x: (vue.width - root.colonne) / 2;
+                y: 0;
+                width: root.colonne;
+                bloc: bloc;
+                decalage: bloc.numero == root.bloc-decale ? root.decalage : 0px;
+                decaler(x) => {
+                    root.bloc-decale = bloc.numero;
+                    root.decalage = x;
+                }
+            }
+        }
+    }
+
+    SourisDuTexte {
+        x: 0;
+        width: vue.width;
+        grand: root.grand;
+        contenu-y: vue.content-y;
+        // Le texte d'un bloc de code, dans son cadre.
+        debut: (vue.width - root.colonne) / 2 + 10px;
+        bloc-decale: root.bloc-decale;
+        decalage: root.decalage;
+        gauche: self.debut;
+        droite: self.debut + root.colonne - 20px;
+        defiler(dx, dy) => {
+            vue.content-y = clamp(vue.content-y + dy, min(0px, vue.visible-height - vue.content-height), 0px);
+            // En largeur, le code d'où part le choix.
+            if dx != 0px && ApercuUi.bloc-ancre >= 0 {
+                if root.bloc-decale != ApercuUi.bloc-ancre {
+                    root.bloc-decale = ApercuUi.bloc-ancre;
+                    root.decalage = 0px;
+                }
+                root.decalage = clamp(root.decalage + dx, min(0px, root.colonne - 20px - ApercuUi.colonnes-ancre * Balise.chasse-code), 0px);
+            }
+        }
+    }
+
+    Poignee {
+        x: root.width - self.width;
+        contenu: vue.content-height;
+        visible-h: vue.visible-height;
+        defilement: -vue.content-y;
+    }
+}

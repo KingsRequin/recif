@@ -1,0 +1,8 @@
+# Un dossier déjà montré dont le partage ne répond plus : sa liste reste, et la barre d'état dit de quand elle est.
+# Rendu par `just rendu partage-muet` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Budget 2026.xlsx:48230", "Vacances/plage.jpg:1153434", "Factures/", "Recettes.md:2210", "Plan du jardin.pdf:845120",
+]
+gestes = [{ choisir = "Recettes.md" }, { ne_repond_plus = "" }, { touche = "F5" }]

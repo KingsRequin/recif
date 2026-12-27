@@ -1,0 +1,31 @@
+[package]
+name = "recif-lien"
+description = "Récif : tout ce qui s'écrit dans Windows, avec sa sauvegarde et son retour"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Garde-fou des essais : les clés de Windows ne s'écrivent plus (panique), sauf sous la racine d'essai ; et le
+# registre faux.
+garde-essais = []
+
+[dependencies]
+recif-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+windows = { workspace = true, features = [
+    # Les paquets du menu court.
+    "ApplicationModel",
+    "Management_Deployment",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Registry",
+    # `SHChangeNotify` : une association a changé.
+    "Win32_UI_Shell",
+] }
+
+[dev-dependencies]
+tempfile.workspace = true

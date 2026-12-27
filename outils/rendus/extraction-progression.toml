@@ -1,0 +1,10 @@
+# Une extraction en cours, une autre derrière elle.
+# Rendu par `just rendu extraction-progression` (format : app/src/rendu/scenario.rs).
+largeur = 1280
+hauteur = 800
+apercu = false
+fichiers = ["Photos/", "notes.txt:2048", "Photos de vacances.7z:73400320", "Projet.zip:5242880"]
+gestes = [
+  { choisir = "Photos de vacances.7z" },
+  { operation = "Extraction de « \u2068Photos de vacances.7z\u2069 »", genre = "copie", part = 0.62, autres = 1 },
+]

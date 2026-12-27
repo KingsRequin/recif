@@ -1,0 +1,25 @@
+# L'aperçu d'un jeu choisi sur la page Jeux : la jaquette de sa carte, entière, puis ce que l'aperçu dit de son
+# dossier. L'emplacement qu'il écrit est sous %TEMP% : à rendre avec un TEMP neutre avant de montrer l'image.
+# Rendu par `just rendu jeux-apercu` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+fichiers = [
+  "Jeux/Grande plaine/", "Jeux/Le phare/", "Jeux/Le phare/capture.png:2048", "Jeux/Le phare/donnees.bin:734003",
+  "Jeux/Les cimes/", "Jeux/Orbite/", "Jeux/Rue Néon/",
+]
+medias = [
+  { nom = "Jaquettes/cimes.png", source = "medias/jaquettes/cimes.png" },
+  { nom = "Jaquettes/neon.png", source = "medias/jaquettes/neon.png" },
+  { nom = "Jaquettes/orbite.png", source = "medias/jaquettes/orbite.png" },
+  { nom = "Jaquettes/phare.png", source = "medias/jaquettes/phare.png" },
+  { nom = "Jaquettes/plaine.png", source = "medias/jaquettes/plaine.png" },
+]
+jeux_trouves = [
+  { nom = "Grande plaine", dossier = "Jeux/Grande plaine/", jaquette = "Jaquettes/plaine.png", magasin = "xbox" },
+  { nom = "Le phare", dossier = "Jeux/Le phare/", jaquette = "Jaquettes/phare.png" },
+  { nom = "Les cimes", dossier = "Jeux/Les cimes/", jaquette = "Jaquettes/cimes.png" },
+  { nom = "Orbite", dossier = "Jeux/Orbite/", jaquette = "Jaquettes/orbite.png" },
+  { nom = "Rue Néon", dossier = "Jeux/Rue Néon/", jaquette = "Jaquettes/neon.png", magasin = "epic" },
+]
+session = [{ rangees = [{ onglets = [{ page = "jeux" }], actif = 0 }] }]
+gestes = [{ choisir = "Jeux/Le phare" }]

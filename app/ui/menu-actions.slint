@@ -1,0 +1,614 @@
+// Le menu d'actions (dessin A du plan 2) : celui de « Plus » dans la barre du bas, et celui du
+// clic droit. Ses lignes viennent toutes faites du Rust (`actions::ligne`) : libellé, raccourci,
+// état ; le pictogramme se choisit ici, par l'action.
+
+import { BarreDeMenu } from "barre-de-menu.slint";
+import { Balise } from "theme.slint";
+import { Bulle, Icone, Touche } from "icone.slint";
+import { TexteCite } from "citation.slint";
+import { SousMenuUi, SousMenus } from "sous-menus.slint";
+
+// Les actions sur les fichiers (`actions::Action` dans le Rust), puis les choix du menu d'un
+// dépôt au bouton droit (`liaison::depot`, R209), de celui d'une page ou d'un favori (`liaison::menus`) et de celui d'un
+// serveur, qui n'en sont pas.
+export enum ActionUi {
+    ouvrir,
+    ouvrir-nouvel-onglet,
+    ouvrir-en-face,
+    ouvrir-avec,
+    ouvrir-emplacement,
+    couper,
+    copier,
+    copier-en-face,
+    deplacer-en-face,
+    coller,
+    renommer,
+    supprimer,
+    supprimer-definitivement,
+    nouveau-dossier,
+    nouveau-fichier,
+    annuler,
+    copier-chemin,
+    ajouter-a-une-page,
+    epingler-aux-favoris,
+    retirer-des-favoris,
+    ajouter-a-la-soundboard,
+    claude-code,
+    codex,
+    terminal,
+    vs-code,
+    plus-d-options,
+    proprietes,
+    restaurer,
+    vider-la-corbeille,
+    effacer-les-recents,
+    remontrer,
+    montrer-les-masques,
+    trier-les-jeux,
+    lancer-le-jeu,
+    ouvrir-les-sauvegardes,
+    ajouter-un-jeu,
+    choisir-le-programme,
+    choisir-les-sauvegardes,
+    choisir-une-image,
+    renommer-en-lot,
+    compresser,
+    extraire-ici,
+    etiqueter,
+    trouver-les-doublons,
+    comparer-en-profondeur,
+    tout-lire,
+    deplacer-ici,
+    copier-ici,
+    abandonner-depot,
+    ouvrir-la-page,
+    ouvrir-la-page-dans-un-onglet,
+    modifier-la-page,
+    supprimer-la-page,
+    // Un favori de la barre latérale (`liaison::menus::favoris`).
+    monter,
+    descendre,
+    // Les conteneurs d'un serveur (`liaison::docker::menu`).
+    docker,
+    docker-nouvel-onglet,
+    journaux,
+    demarrer,
+    arreter,
+    redemarrer,
+}
+
+// Une ligne du menu, ou un séparateur (`separateur` : les autres champs ne comptent pas).
+export struct LigneAction {
+    action: ActionUi,
+    libelle: string,
+    // Les formes du libellé qui cite un nom (« Annuler le renommage de « … » »), de la plus
+    // courte à la plus longue, où seul le nom raccourcit (R167) ; vide sans nom à abréger.
+    abreges: [string],
+    // « Ctrl+X » ; vide sans raccourci.
+    raccourci: string,
+    active: bool,
+    // Son infobulle : pourquoi elle est éteinte, ou ce qu'elle entraîne ; vide sinon.
+    pourquoi: string,
+    danger: bool,
+    // Supprimer, sur une page : la ligne seule s'en va, et la corbeille ferait craindre pour l'élément.
+    retire: bool,
+    // De même dans les Récents, sans le marque-page des pages.
+    oublie: bool,
+    // Supprimer, sur la page Jeux : le jeu se masque, et se remontre.
+    masque: bool,
+    // La ligne vise un dossier seul : « Ouvrir » y prend le picto du dossier ouvert.
+    vise-un-dossier: bool,
+    // Le sous-menu qu'elle ouvre à côté du menu ; il n'y a qu'une ligne par sous-menu.
+    sous-menu: SousMenuUi,
+    separateur: bool,
+    // Le choix par défaut, en gras : l'effet qu'aurait eu le dépôt au bouton gauche (R209).
+    defaut: bool,
+}
+
+// Le pictogramme de chaque action, pour les menus et la barre du bas (déclarés dans
+// `PICTOS_INTERFACE`, sauf app-window, star et audio-lines, pictos de famille ou de favori).
+export global Actions {
+    public pure function picto(ligne: LigneAction) -> image {
+        let a = ligne.action;
+        return ligne.masque ? @image-url("../icones/lucide/eye-off.svg")
+            : ligne.retire ? @image-url("../icones/lucide/bookmark-minus.svg")
+            : ligne.oublie ? @image-url("../icones/lucide/x.svg")
+            : a == ActionUi.remontrer || a == ActionUi.montrer-les-masques ? @image-url("../icones/lucide/eye.svg")
+            : a == ActionUi.trier-les-jeux ? @image-url("../icones/lucide/arrow-down-up.svg")
+            : a == ActionUi.lancer-le-jeu ? @image-url("../icones/lucide/play.svg")
+            : a == ActionUi.ajouter-un-jeu ? @image-url("../icones/lucide/plus.svg")
+            : a == ActionUi.choisir-le-programme ? @image-url("../icones/lucide/file-cog.svg")
+            : a == ActionUi.choisir-une-image ? @image-url("../icones/lucide/image-plus.svg")
+            : a == ActionUi.ouvrir-les-sauvegardes || a == ActionUi.choisir-les-sauvegardes ? @image-url("../icones/lucide/save.svg")
+            : a == ActionUi.ouvrir && ligne.vise-un-dossier ? @image-url("../icones/lucide/folder-open.svg")
+            : a == ActionUi.ouvrir ? @image-url("../icones/lucide/external-link.svg")
+            : a == ActionUi.ouvrir-nouvel-onglet ? @image-url("../icones/lucide/plus.svg")
+            : a == ActionUi.ouvrir-en-face ? @image-url("../icones/lucide/columns-2.svg")
+            : a == ActionUi.ouvrir-avec ? @image-url("../icones/lucide/app-window.svg")
+            : a == ActionUi.ouvrir-emplacement ? @image-url("../icones/lucide/folder-search.svg")
+            : a == ActionUi.couper ? @image-url("../icones/lucide/scissors.svg")
+            : a == ActionUi.copier ? @image-url("../icones/lucide/copy.svg")
+            : a == ActionUi.copier-en-face ? @image-url("../icones/lucide/arrow-right.svg")
+            : a == ActionUi.deplacer-en-face ? @image-url("../icones/lucide/arrow-right-to-line.svg")
+            : a == ActionUi.coller ? @image-url("../icones/lucide/clipboard-paste.svg")
+            : a == ActionUi.renommer ? @image-url("../icones/lucide/text-cursor-input.svg")
+            : a == ActionUi.supprimer ? @image-url("../icones/lucide/trash-2.svg")
+            : a == ActionUi.supprimer-definitivement || a == ActionUi.vider-la-corbeille ? @image-url("../icones/lucide/trash-2.svg")
+            : a == ActionUi.effacer-les-recents ? @image-url("../icones/lucide/eraser.svg")
+            : a == ActionUi.restaurer ? @image-url("../icones/lucide/archive-restore.svg")
+            : a == ActionUi.nouveau-dossier ? @image-url("../icones/lucide/folder-plus.svg")
+            : a == ActionUi.nouveau-fichier ? @image-url("../icones/lucide/file-plus.svg")
+            : a == ActionUi.annuler ? @image-url("../icones/lucide/undo-2.svg")
+            : a == ActionUi.copier-chemin ? @image-url("../icones/lucide/clipboard-copy.svg")
+            : a == ActionUi.ajouter-a-une-page ? @image-url("../icones/lucide/bookmark-plus.svg")
+            : a == ActionUi.epingler-aux-favoris ? @image-url("../icones/lucide/star.svg")
+            : a == ActionUi.retirer-des-favoris ? @image-url("../icones/lucide/x.svg")
+            : a == ActionUi.ajouter-a-la-soundboard ? @image-url("../icones/lucide/audio-lines.svg")
+            : a == ActionUi.claude-code ? @image-url("../icones/lucide/square-terminal.svg")
+            : a == ActionUi.codex ? @image-url("../icones/lucide/bot.svg")
+            : a == ActionUi.terminal ? @image-url("../icones/lucide/terminal.svg")
+            : a == ActionUi.docker || a == ActionUi.docker-nouvel-onglet ? @image-url("../icones/lucide/container.svg")
+            : a == ActionUi.journaux ? @image-url("../icones/lucide/file-text.svg")
+            : a == ActionUi.demarrer ? @image-url("../icones/lucide/play.svg")
+            : a == ActionUi.arreter ? @image-url("../icones/lucide/square.svg")
+            : a == ActionUi.redemarrer ? @image-url("../icones/lucide/rotate-cw.svg")
+            : a == ActionUi.vs-code ? @image-url("../icones/lucide/code.svg")
+            : a == ActionUi.plus-d-options ? @image-url("../icones/lucide/ellipsis.svg")
+            : a == ActionUi.renommer-en-lot ? @image-url("../icones/lucide/replace.svg")
+            : a == ActionUi.compresser ? @image-url("../icones/lucide/file-archive.svg")
+            : a == ActionUi.extraire-ici ? @image-url("../icones/lucide/package-open.svg")
+            : a == ActionUi.etiqueter ? @image-url("../icones/lucide/tag.svg")
+            : a == ActionUi.trouver-les-doublons ? @image-url("../icones/lucide/copy-check.svg")
+            : a == ActionUi.comparer-en-profondeur ? @image-url("../icones/lucide/folder-tree.svg")
+            : a == ActionUi.tout-lire ? @image-url("../icones/lucide/book-open.svg")
+            : a == ActionUi.deplacer-ici ? @image-url("../icones/lucide/scissors.svg")
+            : a == ActionUi.copier-ici ? @image-url("../icones/lucide/copy.svg")
+            : a == ActionUi.abandonner-depot ? @image-url("../icones/lucide/x.svg")
+            : a == ActionUi.ouvrir-la-page ? @image-url("../icones/lucide/external-link.svg")
+            : a == ActionUi.ouvrir-la-page-dans-un-onglet ? @image-url("../icones/lucide/plus.svg")
+            : a == ActionUi.modifier-la-page ? @image-url("../icones/lucide/pencil.svg")
+            : a == ActionUi.supprimer-la-page ? @image-url("../icones/lucide/trash-2.svg")
+            : a == ActionUi.monter ? @image-url("../icones/lucide/arrow-up.svg")
+            : a == ActionUi.descendre ? @image-url("../icones/lucide/arrow-down.svg")
+            : @image-url("../icones/lucide/info.svg");
+    }
+}
+
+// La place d'un menu sur un axe de la fenêtre, d'après sa vraie taille (`taille`, sa largeur
+// ou sa hauteur) et celle de la fenêtre (`fenetre`) : à 8 px au moins de ses bords (R194).
+export global PlaceDuMenu {
+    // Le coin du menu d'actions, de `place` : celui de « Plus » (`du-plus`), ou le pointeur, sans
+    // couvrir ce qui commence à `haut`.
+    public pure function x(du-plus: bool, place: Point, taille: length, fenetre: length) -> length {
+        du-plus ? PlaceDuMenu.au-dessus-x(place.x, taille, fenetre) : PlaceDuMenu.au-pointeur(place.x, taille, fenetre)
+    }
+    public pure function y(du-plus: bool, place: Point, haut: length, taille: length, fenetre: length) -> length {
+        du-plus ? PlaceDuMenu.au-dessus-y(place.y, taille) : PlaceDuMenu.sous-ou-dessus(place.y, haut, taille, fenetre)
+    }
+
+    // Ouvert au pointeur `p` : après lui (à droite, en dessous), retourné de l'autre côté s'il
+    // déborde (son bord droit, ou bas, au pointeur), puis ramené à 8 px du bord ; plus grand que
+    // la fenêtre, collé à 8 px du début.
+    public pure function au-pointeur(p: length, taille: length, fenetre: length) -> length {
+        PlaceDuMenu.sous-ou-dessus(p, p, taille, fenetre)
+    }
+
+    // L'ordonnée d'un menu ouvert sous `bas` et qui ne couvre pas ce qui va de `haut` à `bas` :
+    // la ligne d'un menu ouvert au clavier (R200), ou le seul pointeur (`haut` = `bas`). Dessous
+    // s'il tient ; sinon au-dessus, son bord bas sur `haut`, comme dans l'Explorateur ; puis
+    // ramené à 8 px du bord ; plus grand que la fenêtre, collé à 8 px du haut.
+    public pure function sous-ou-dessus(bas: length, haut: length, taille: length, fenetre: length) -> length {
+        max(8px, min(bas + taille + 8px > fenetre ? haut - taille : bas, fenetre - taille - 8px))
+    }
+
+    // L'abscisse d'un menu dont le bord droit est à `droite` ; trop large, collé à 8 px du bord.
+    public pure function cale-a-droite(droite: length, taille: length) -> length {
+        max(8px, droite - taille)
+    }
+
+    // L'abscisse d'un menu ouvert au-dessus de son bouton (bord gauche `bouton`) : calé sur ce
+    // bord ; trop à droite, il glisse jusqu'à 8 px du bord, sans passer de l'autre côté du
+    // bouton, qui resterait caché.
+    public pure function au-dessus-x(bouton: length, taille: length, fenetre: length) -> length {
+        max(8px, min(bouton, fenetre - taille - 8px))
+    }
+
+    // Son ordonnée (haut du bouton `bouton`) : 6 px au-dessus ; sans place, collé à 8 px du haut.
+    public pure function au-dessus-y(bouton: length, taille: length) -> length {
+        max(8px, bouton - 6px - taille)
+    }
+}
+
+// Sous un menu flottant, sur toute la fenêtre : un clic hors de lui, de n'importe quel bouton, le ferme.
+export component VoileDeMenu inherits TouchArea {
+    callback fermer();
+    clicked => {
+        root.fermer();
+    }
+    pointer-event(e) => {
+        if e.kind == PointerEventKind.down && e.button != PointerEventButton.left {
+            root.fermer();
+        }
+    }
+}
+
+// Le fond d'un menu : celui des menus, trait net, ombre. Un clic sur lui ne traverse pas jusqu'au
+// voile qui ferme le menu.
+export component FondDeMenu inherits Rectangle {
+    // Marge intérieure : celle de la maquette (6 px) et la bordure.
+    out property <length> marge: 7px;
+
+    background: Balise.menu;
+    border-width: 1px;
+    border-color: Balise.trait-net;
+    border-radius: Balise.rayon;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-blur: 32px;
+    drop-shadow-color: Balise.ombre-menu;
+
+    TouchArea { }
+
+    @children
+}
+
+// Le clavier d'un menu de `nombre` lignes, qu'il prend en s'ouvrant : ↑ ↓ Début Fin, Entrée sur la
+// ligne du curseur (-1 : aucune), et Espace s'il y coche une option, Échap.
+export component ClavierDeMenu inherits FocusScope {
+    in property <int> curseur: -1;
+    in property <int> nombre;
+    in property <bool> avec-espace;
+    // La ligne active suivante après `depart`, dans le sens `sens` (1 ou -1).
+    callback deplacer(depart: int, sens: int);
+    callback valider(int);
+    callback fermer();
+
+    // Une seule ligne s'allume : celle du clavier dès qu'il a servi, sinon celle que le pointeur survole.
+    public pure function allumee(i: int, survolee: bool) -> bool {
+        root.curseur < 0 ? survolee : i == root.curseur
+    }
+    // Le pointeur bouge sur la ligne active `i` : celle du clavier, s'il a servi, le suit.
+    public function suivre(i: int) {
+        if root.curseur >= 0 && root.curseur != i {
+            root.deplacer(i - 1, 1);
+        }
+    }
+
+    init => {
+        self.focus();
+    }
+    key-pressed(e) => {
+        if e.text == Key.Escape {
+            root.fermer();
+            return accept;
+        }
+        if e.text == Key.DownArrow {
+            root.deplacer(root.curseur, 1);
+            return accept;
+        }
+        if e.text == Key.UpArrow {
+            root.deplacer(root.curseur < 0 ? root.nombre : root.curseur, -1);
+            return accept;
+        }
+        if e.text == Key.Home {
+            root.deplacer(-1, 1);
+            return accept;
+        }
+        if e.text == Key.End {
+            root.deplacer(root.nombre, -1);
+            return accept;
+        }
+        if (e.text == Key.Return || (root.avec-espace && e.text == Key.Space)) && root.curseur >= 0 && root.curseur < root.nombre {
+            // Tenue, elle ne choisit qu'une fois.
+            if !e.repeat {
+                root.valider(root.curseur);
+            }
+            return accept;
+        }
+        reject
+    }
+}
+
+// Le menu d'actions : 30 px par ligne, 11 par séparateur. Large de
+// 240 px au moins, assez pour sa plus longue ligne, jamais plus que `largeur-max` : un nom cité
+// y raccourcit alors au milieu (R167, R194).
+export component MenuActions inherits FondDeMenu {
+    in property <[LigneAction]> lignes;
+    // La largeur que le menu ne dépasse pas : celle de la fenêtre, moins ses marges.
+    in property <length> largeur-max: 100000px;
+    // La ligne du curseur clavier (-1 : aucune), tenue par le Rust.
+    in property <int> curseur: -1;
+    callback choisir(ActionUi);
+    callback deplacer <=> clavier.deplacer;
+    callback fermer <=> clavier.fermer;
+
+    // Le sous-menu, à côté du menu, sa première ligne à la hauteur de celle qui l'ouvre.
+    in property <length> largeur-fenetre: 100000px;
+    in property <length> hauteur-fenetre: 100000px;
+    private property <SousMenuUi> sous-menu-ouvert;
+    // Celui que veut le pointeur : il est sur sa ligne, ou dedans.
+    private property <SousMenuUi> sous-menu-voulu;
+    // Change à chaque touche : la ligne du clavier revient en vue, même si la molette l'a cachée et que la touche ne
+    // la déplace pas.
+    private property <int> touches;
+    // La ligne qui ouvre chacun, et sa hauteur.
+    private property <length> haut-des-pages;
+    private property <int> rang-des-pages: -1;
+    private property <length> haut-des-etiquettes;
+    private property <int> rang-des-etiquettes: -1;
+    // Celles du sous-menu ouvert.
+    private property <bool> etiquettes-ouvertes: root.sous-menu-ouvert == SousMenuUi.etiquettes;
+    private property <length> haut-du-sous-menu: root.etiquettes-ouvertes ? root.haut-des-etiquettes : root.haut-des-pages;
+    private property <int> rang-du-sous-menu: root.etiquettes-ouvertes ? root.rang-des-etiquettes : root.rang-des-pages;
+
+    width: min(root.largeur-max, max(240px, colonne.preferred-width));
+    height: min(colonne.preferred-height + 2 * root.marge, root.hauteur-fenetre - 16px);
+
+    function ouvrir-le-sous-menu(lequel: SousMenuUi) {
+        root.sous-menu-ouvert = lequel;
+        root.sous-menu-voulu = lequel;
+    }
+    function fermer-le-sous-menu() {
+        root.sous-menu-ouvert = SousMenuUi.aucun;
+        root.sous-menu-voulu = SousMenuUi.aucun;
+        sous-menu.rendre-le-clavier();
+    }
+    // Le clavier quitte le sous-menu pour la ligne qui l'ouvre.
+    function revenir-du-sous-menu() {
+        let rang = root.rang-du-sous-menu;
+        root.fermer-le-sous-menu();
+        root.deplacer(rang - 1, 1);
+    }
+    // Le pointeur bouge sur la ligne `i`.
+    function pointer(i: int) {
+        root.sous-menu-voulu = root.lignes[i].active ? root.lignes[i].sous-menu : SousMenuUi.aucun;
+        if root.lignes[i].active {
+            clavier.suivre(i);
+        }
+        sous-menu.rendre-le-clavier();
+    }
+    function choisir-la-ligne(i: int) {
+        if !root.lignes[i].active || root.lignes[i].separateur {
+            return;
+        }
+        if root.lignes[i].sous-menu != SousMenuUi.aucun {
+            root.ouvrir-le-sous-menu(root.lignes[i].sous-menu);
+        } else {
+            root.choisir(root.lignes[i].action);
+        }
+    }
+    // Le temps d'aller en biais vers le sous-menu sans qu'une autre ligne le ferme.
+    Timer {
+        interval: 250ms;
+        running: root.sous-menu-ouvert != root.sous-menu-voulu;
+        triggered => {
+            if root.sous-menu-voulu != SousMenuUi.aucun {
+                root.ouvrir-le-sous-menu(root.sous-menu-voulu);
+            } else {
+                root.fermer-le-sous-menu();
+            }
+        }
+    }
+
+    clavier := ClavierDeMenu {
+        curseur: root.curseur;
+        nombre: root.lignes.length;
+        valider(i) => {
+            root.choisir-la-ligne(i);
+            if root.lignes[i].sous-menu != SousMenuUi.aucun && root.sous-menu-ouvert == root.lignes[i].sous-menu {
+                sous-menu.entrer();
+            }
+        }
+        // → entre dans le sous-menu, ← et Échap en sortent ; entre les deux, le menu attend.
+        capture-key-pressed(e) => {
+            root.touches += 1;
+            if root.sous-menu-ouvert != SousMenuUi.aucun && (e.text == Key.Escape || e.text == Key.LeftArrow) {
+                root.revenir-du-sous-menu();
+                return accept;
+            }
+            // Ouvert à la souris : le clavier part de là où elle est.
+            if root.sous-menu-ouvert != SousMenuUi.aucun && sous-menu.curseur < 0 {
+                if e.text == Key.RightArrow || (e.text == Key.Return && sous-menu.survolee >= 0) {
+                    sous-menu.entrer();
+                    return accept;
+                }
+                if e.text == Key.DownArrow || e.text == Key.UpArrow || e.text == Key.Home || e.text == Key.End {
+                    if sous-menu.survolee >= 0 {
+                        sous-menu.entrer();
+                    } else {
+                        // La touche se fait ensuite dans le menu, depuis la ligne qui ouvrait le sous-menu.
+                        root.revenir-du-sous-menu();
+                    }
+                }
+            }
+            if sous-menu.curseur >= 0 {
+                return sous-menu.touche(e.text, e.repeat) ? accept : reject;
+            }
+            if e.text == Key.RightArrow && root.curseur >= 0 && root.lignes[root.curseur].sous-menu != SousMenuUi.aucun && root.lignes[root.curseur].active {
+                root.ouvrir-le-sous-menu(root.lignes[root.curseur].sous-menu);
+                sous-menu.entrer();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // Plus haut que la fenêtre, il défile ; la ligne du clavier reste en vue.
+    defile := Flickable {
+        y: root.marge;
+        width: root.width;
+        height: root.height - 2 * root.marge;
+        content-width: self.width;
+        content-height: colonne.preferred-height;
+        interactive: self.content-height > self.height;
+
+        function montrer(haut: length, hauteur: length) {
+            self.content-y = max(self.height - haut - hauteur, min(-haut, self.content-y));
+        }
+
+        colonne := VerticalLayout {
+            width: defile.width;
+            padding-left: root.marge;
+            padding-right: root.marge;
+            for ligne[i] in root.lignes: Rectangle {
+                height: ligne.separateur ? 11px : 30px;
+                // Assez large pour le libellé et le raccourci : le menu s'élargit au-delà de 240 px
+                // (« Ouvrir dans Claude Code » et son F12). Borné, la ligne se resserre jusqu'à sa
+                // forme la plus courte.
+                min-width: ligne.separateur ? 0px : rangee.min-width;
+                preferred-width: ligne.separateur ? 0px : rangee.preferred-width;
+
+                property <length> place: self.y;
+                property <bool> visee: i == root.curseur;
+                property <int> touches: root.touches;
+                function se-montrer() {
+                    if self.visee {
+                        defile.montrer(self.y, self.height);
+                    }
+                }
+                changed visee => {
+                    self.se-montrer();
+                }
+                changed touches => {
+                    self.se-montrer();
+                }
+                function placer-le-sous-menu() {
+                    if ligne.sous-menu == SousMenuUi.pages {
+                        root.haut-des-pages = self.place;
+                        root.rang-des-pages = i;
+                    }
+                    if ligne.sous-menu == SousMenuUi.etiquettes {
+                        root.haut-des-etiquettes = self.place;
+                        root.rang-des-etiquettes = i;
+                    }
+                }
+                init => {
+                    self.placer-le-sous-menu();
+                }
+                changed place => {
+                    self.placer-le-sous-menu();
+                }
+
+                if ligne.separateur: Rectangle {
+                    x: 4px;
+                    y: 5px;
+                    width: parent.width - 8px;
+                    height: 1px;
+                    background: Balise.trait-net;
+                }
+
+                // Toujours là (sa largeur compte) ; caché pour un séparateur, et alors aussi pour
+                // l'accessibilité.
+                Rectangle {
+                    visible: !ligne.separateur;
+                    border-radius: Balise.rayon-petit;
+                    // Une ligne éteinte ne réagit plus ; le libellé reste `texte` à l'appui
+                    // (`texte-2` n'y ferait que Lc 74,3).
+                    background: !ligne.active ? transparent
+                        : souris.pressed ? (ligne.danger ? Balise.danger-fond : Balise.appui)
+                        : clavier.allumee(i, souris.has-hover) || (ligne.sous-menu != SousMenuUi.aucun && root.sous-menu-ouvert == ligne.sous-menu) ? (ligne.danger ? Balise.danger-fond : Balise.survol)
+                        : transparent;
+                    animate background { duration: Balise.duree-fond; }
+                    accessible-role: button;
+                    accessible-label: ligne.libelle;
+                    accessible-action-default => {
+                        root.choisir-la-ligne(i);
+                    }
+
+                    // Une ligne éteinte ne fait rien, mais le pointeur qui y passe quitte le sous-menu.
+                    souris := TouchArea {
+                        pointer-event(e) => {
+                            if e.kind == PointerEventKind.move {
+                                root.pointer(i);
+                            }
+                        }
+                        enabled: !ligne.separateur;
+                        clicked => {
+                            root.choisir-la-ligne(i);
+                        }
+                    }
+                    if ligne.pourquoi != "": Tooltip {
+                        Bulle {
+                            texte: ligne.pourquoi;
+                        }
+                    }
+
+                    rangee := HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            Icone {
+                                source: Actions.picto(ligne);
+                                colorize: !ligne.active ? Balise.icone-eteinte : ligne.danger ? Balise.c-rouge : Balise.icone;
+                            }
+                        }
+                        // Un nom cité s'abrège au milieu, sans infobulle : la ligne prend les
+                        // clics ; un autre libellé, trop long pour la place, se coupe à sa fin.
+                        if ligne.abreges.length > 0: TexteCite {
+                            abreges: ligne.abreges;
+                            principal: ligne.active;
+                            bulle: false;
+                            horizontal-stretch: 1;
+                        }
+                        if ligne.abreges.length == 0: Text {
+                            text: ligne.libelle;
+                            font-weight: ligne.defaut ? 700 : 500;
+                            color: ligne.active ? Balise.texte : Balise.texte-2;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+                        // Le raccourci, à 24 px du libellé, calé à droite.
+                        if ligne.raccourci != "": HorizontalLayout {
+                            padding-left: 14px;
+                            horizontal-stretch: 0;
+                            VerticalLayout {
+                                alignment: center;
+                                Touche {
+                                    texte: ligne.raccourci;
+                                    eteinte: !ligne.active;
+                                }
+                            }
+                        }
+                        if ligne.sous-menu != SousMenuUi.aucun: VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 0;
+                            Icone {
+                                width: 14px;
+                                height: 14px;
+                                source: @image-url("../icones/lucide/chevron-right.svg");
+                                colorize: ligne.active ? Balise.icone : Balise.icone-eteinte;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if defile.content-height > defile.height: BarreDeMenu {
+        x: root.width - 5px;
+        haut: root.marge;
+        vue: defile.height;
+        contenu: defile.content-height;
+        defile: defile.content-y;
+    }
+
+    // À droite du menu, ou à gauche s'il y déborderait ; sans place d'aucun côté, au bord de la fenêtre.
+    sous-menu := SousMenus {
+        genre: root.sous-menu-ouvert;
+        private property <length> a-droite: root.width - 4px;
+        private property <length> a-gauche: 4px - self.width;
+        visible: root.sous-menu-ouvert != SousMenuUi.aucun;
+        x: root.x + self.a-droite + self.width + 8px <= root.largeur-fenetre ? self.a-droite
+            : root.x + self.a-gauche >= 8px ? self.a-gauche
+            : root.largeur-fenetre - 8px - self.width - root.x;
+        y: max(8px - root.y, min(root.haut-du-sous-menu + defile.content-y, root.hauteur-fenetre - 8px - self.height - root.y));
+        hauteur-max: root.hauteur-fenetre - 16px;
+        survoler => {
+            root.sous-menu-voulu = root.sous-menu-ouvert;
+            clavier.suivre(root.rang-du-sous-menu);
+        }
+    }
+}

@@ -1,0 +1,12 @@
+# Un lien d'un serveur qui ne mène nulle part.
+# Rendu par `just rendu ailleurs-apercu-lien` (format : app/src/rendu/scenario.rs).
+largeur = 1920
+hauteur = 1030
+medias = [
+  { nom = "a.jpg", source = "medias/photo.jpg" }, { nom = "b.jpg", source = "medias/portrait.jpg" }, { nom = "c.png", source = "medias/affiche.png" },
+]
+hotes = [
+  { nom = "alpha", libre = 192415789056, fichiers = [
+    "srv/jeux/cartes/", "srv/jeux/joueur.py:18432@-86400", "srv/jeux/carte du monde.png:2411724@-900000" ], contenus = [["srv/jeux/affiche.png", "c.png"]], liens = [["srv/jeux/ancien.toml", "/srv/vieux/serveur.toml"]] },
+]
+gestes = [{ touche = "l", ctrl = true }, { saisie = "alpha:/srv/jeux" }, { touche = "Entree" }, { attendre = 300 }, { choisir = "ancien.toml" }, { clic = [1645.0, 541.0] }]

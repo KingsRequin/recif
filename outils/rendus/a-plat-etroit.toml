@@ -1,0 +1,21 @@
+# La vue à plat dans une fenêtre étroite : le sous-dossier cède avant le nom, et la barre d'état, sur deux
+# lignes, dit « à plat ».
+# Rendu par `just rendu a-plat-etroit` (format : app/src/rendu/scenario.rs).
+largeur = 640
+hauteur = 560
+apercu = false
+fichiers = [
+  "note.txt:2048", "plan.txt:5120", "Voyage/", "Voyage/billets.pdf:88000", "Voyage/note.txt:900",
+  "Voyage/Photos/port.jpg:1153434", "Voyage/Photos/plage au coucher du soleil.jpg:2453434",
+  "Voyage/Photos/À trier/port.jpg:950000", "Projets/site/index.html:4200",
+  "Projets/site/images/bannière.png:310000", "Projets/lisez-moi.md:1800",
+  "Projets/Archives 2024/Comptes rendus des réunions de préparation/compte rendu du premier trimestre avec les annexes.docx:64000",
+  "Musique/Un album sans titre/01 Ouverture.mp3:7340032", "Vide/",
+]
+gestes = [
+  { clic = [609.0, 531.0] },
+  { touche = "Fin" },
+  { touche = "Espace" },
+  { touche = "Echap" },
+  { choisir = 'Voyage\note.txt' },
+]

@@ -1,0 +1,17 @@
+name: Dépendances Rust
+description: Conserve les sources de Cargo sans réutiliser de programme compilé.
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      run: |
+        Get-PSDrive -PSProvider FileSystem
+        rustc -Vv
+        if ($LASTEXITCODE) { throw 'Rust manque' }
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          ~/.cargo/git/db
+        key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', '**/Cargo.toml', '.cargo/**') }}
