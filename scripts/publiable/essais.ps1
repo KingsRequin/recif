@@ -505,6 +505,32 @@ courriel | scripts/publiable/permis.txt | * | cette liste
         Assert "expertise du zip, contenu $contenu" ($vu.Code -eq [int]($contenu -ne 'ordinaire')) $vu.Dit
     }
     Remove-Item "$dist/archive.zip"
+    # LZMA2 brut de « test du flux de compression » répété, dans un bloc solide Inno.
+    # La règle témoin repère trois octets du flux. Elle reste bloquante hors compression.
+    $flux = [Convert]::FromHexString('e06fff005c5d003a194ace1cf6bd729b00865040913777dc295ab97e5aaffea00ea7380c822cf3e9599bd84bf1020ba72b00099404a500686035e64c6d00d673b2d5afdf9e01cbba0ac79b4cb52d12c4e363874916bba86c3102792d1dc24e3861fa0000')
+    Texte 'motifs.txt' "$motifs`nprojet regle \x3a\x19J`n" $listes
+    foreach ($cas in 'comprimé', 'avant', 'après', 'tronqué', 'brut', 'mixte') {
+        $marque = [byte[]](58,25,74)
+        $bloc = switch ($cas) {
+            'avant' { $marque + $flux }
+            'après' { $flux + $marque }
+            'tronqué' { $flux[0..30] }
+            'brut' { [byte[]](1,0,2) + $marque + 0 }
+            'mixte' { $flux[0..($flux.Length - 2)] + [byte[]](2,0,2) + $marque + 0 }
+            default { $flux }
+        }
+        $octets = [byte[]]($utf8.GetBytes("MZ`0Été à la mer 🌊`0zlb`u{1a}`u{10}") + $bloc + (Ascii "Inno Setup Setup Data (6.1.0)`0"))
+        Octets 'installation.exe' $octets $dist
+        $sha = Empreinte $octets
+        Texte 'regardes.txt' "$sha vu installation.exe  # installeur examiné" $listes
+        $vu = Garde @{ Dossier = $dist }
+        Assert "Inno sans expertise, $cas" ($vu.Code -eq 1 -and (Touche $vu 'installation.exe' 12)) $vu.Dit
+        $nombre = if ($cas -in 'avant','après','mixte') { 2 } else { 1 }
+        Texte 'expertise.txt' "$sha 12 $nombre installation.exe  # flux vérifié après décompression" $listes
+        $vu = Garde @{ Dossier = $dist; Expertise = $revue }
+        Assert "Inno avec expertise, $cas" ($vu.Code -eq [int]($cas -ne 'comprimé')) $vu.Dit
+    }
+    Remove-Item "$dist/installation.exe"
     Texte 'motifs.txt' $motifs $listes
     Texte 'regardes.txt' "# empreinte état chemin`n" $listes
 

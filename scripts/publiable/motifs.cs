@@ -183,6 +183,7 @@ public sealed class Motifs
     public int ARemplir { get; private set; }
     public string Genre(int rang) => genres[rang];
     internal bool EstRegle(int rang) => regles.Any(r => r.Rang == rang);
+    internal Regex Regle(int rang) => regles.Single(r => r.Rang == rang).Regle;
 
     /// Une ligne : genre, forme (texte, mot, regle), motif. Le rang d'un motif est le numéro de sa ligne.
     public static Motifs Lire(string fichier, string fichierPermis)
