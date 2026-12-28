@@ -1,0 +1,297 @@
+// Le code temporaire reste dans le champ masqué jusqu'à l'envoi. Le port de connexion
+// et celui de l'association sont différents, même pour le même téléphone.
+
+import { Balise } from "theme.slint";
+import { BoutonBoite } from "confirmation.slint";
+import { Icone } from "icone.slint";
+import { Champ } from "recherche.slint";
+import { Rect } from "zones.slint";
+
+export global AjoutTelephone {
+    in property <bool> installe;
+    in property <bool> occupe;
+    in property <string> message;
+    in property <bool> associe;
+    // Adresse avec port, code et vrai pour une connexion sans nouvelle association.
+    callback soumettre(string, string, bool);
+    callback installer();
+    callback verifier();
+}
+
+component ChampTelephone inherits Rectangle {
+    in property <string> nom;
+    in property <string> invite;
+    in property <bool> secret;
+    in-out property <string> texte;
+    callback pris();
+    callback change();
+    callback touche(KeyEvent) -> EventResult;
+
+    public function prendre() {
+        champ.focus();
+        champ.select-all();
+    }
+
+    Text {
+        y: 0px;
+        height: 20px;
+        text: root.nom;
+        color: Balise.texte;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        y: 24px;
+        height: 34px;
+        background: Balise.ecran;
+        border-width: champ.has-focus ? 2px : 1px;
+        border-color: champ.has-focus ? Balise.focus : Balise.trait-net;
+        border-radius: Balise.rayon-petit;
+        Rectangle {
+            x: 9px;
+            width: parent.width - 18px;
+            clip: true;
+            if root.texte == "": Text {
+                text: root.invite;
+                color: Balise.texte-2;
+                vertical-alignment: center;
+            }
+            champ := Champ {
+                width: 100%;
+                height: 100%;
+                enabled: !AjoutTelephone.occupe;
+                input-type: root.secret ? InputType.password : InputType.text;
+                text <=> root.texte;
+                accessible-label: root.nom;
+                accessible-placeholder-text: root.invite;
+                changed has-focus => {
+                    if self.has-focus {
+                        root.pris();
+                    }
+                }
+                edited => { root.change(); }
+                key-pressed(e) => { root.touche(e) }
+            }
+        }
+    }
+}
+
+export component BoiteTelephone inherits Rectangle {
+    in property <Rect> carte;
+    callback renoncer();
+
+    private property <length> largeur: min(548px, root.width - 16px);
+    private property <bool> installe: AjoutTelephone.installe;
+    private property <bool> occupe: AjoutTelephone.occupe;
+    private property <bool> associe: AjoutTelephone.associe;
+    private property <bool> connexion: root.associe;
+    private property <bool> corrige;
+    private property <bool> pret: !root.occupe && (!root.installe
+        || (adresse.texte != "" && (root.connexion || code.texte != "")));
+    // 0 adresse, 1 code, 2 autre mode ou vérification, 3 fermeture, 4 validation.
+    private property <int> zone;
+    private property <int> premiere: root.occupe ? 3 : root.installe ? 0 : 2;
+    private property <int> derniere: root.pret ? 4 : 3;
+
+    background: Balise.ombre-menu;
+
+    function aller(zone: int) {
+        root.zone = zone;
+        if zone == 0 {
+            adresse.prendre();
+        } else if zone == 1 {
+            code.prendre();
+        } else {
+            clavier.focus();
+        }
+    }
+    function basculer(connexion: bool) {
+        root.connexion = connexion;
+        adresse.texte = "";
+        code.texte = "";
+        root.aller(root.premiere);
+    }
+    function agir(zone: int) {
+        if zone == 3 {
+            root.renoncer();
+        } else if !root.occupe {
+            root.corrige = false;
+            if zone == 2 {
+                if root.installe {
+                    root.basculer(!root.connexion);
+                    root.corrige = true;
+                } else {
+                    AjoutTelephone.verifier();
+                }
+            } else if !root.installe {
+                AjoutTelephone.installer();
+            } else if adresse.texte == "" {
+                root.aller(0);
+            } else if !root.connexion && (zone == 0 || code.texte == "") {
+                root.aller(1);
+            } else {
+                AjoutTelephone.soumettre(adresse.texte, code.texte, root.connexion);
+                code.texte = "";
+            }
+        }
+    }
+    function touche-commune(e: KeyEvent) -> EventResult {
+        if e.text == Key.Escape {
+            root.renoncer();
+        } else if e.text == Key.Return || (e.text == " " && root.zone >= 2) {
+            if !e.repeat {
+                root.agir(root.zone);
+            }
+        } else if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) {
+            root.aller(root.zone <= root.premiere ? root.derniere
+                : root.connexion && root.zone == 2 ? 0 : root.zone - 1);
+        } else if e.text == Key.Tab {
+            root.aller(root.zone >= root.derniere ? root.premiere
+                : root.connexion && root.zone == 0 ? 2 : root.zone + 1);
+        } else {
+            return EventResult.reject;
+        }
+        return EventResult.accept;
+    }
+
+    init => { root.aller(root.installe ? root.premiere : root.derniere); }
+    changed installe => { root.aller(root.premiere); }
+    changed occupe => { root.aller(root.premiere); }
+    changed associe => {
+        if root.associe {
+            root.basculer(true);
+        }
+    }
+
+    TouchArea {
+        scroll-event(e) => { accept }
+    }
+    Rectangle {
+        x: max(8px, min(root.width - self.width - 8px, root.carte.x + (root.carte.largeur - self.width) / 2));
+        y: max(8px, min(root.height - self.height - 8px, root.carte.y + (root.carte.hauteur - self.height) / 2));
+        width: root.largeur;
+        height: colonne.preferred-height;
+        background: Balise.menu;
+        border-width: 1px;
+        border-color: Balise.trait-net;
+        border-radius: Balise.rayon;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-blur: 32px;
+        drop-shadow-color: Balise.ombre-menu;
+        accessible-role: groupbox;
+        accessible-label: titre.text;
+
+        colonne := VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
+            HorizontalLayout {
+                spacing: 8px;
+                Icone {
+                    width: 20px;
+                    height: 20px;
+                    source: @image-url("../icones/lucide/smartphone.svg");
+                    colorize: Balise.c-voix;
+                }
+                titre := Text {
+                    text: root.connexion ? "Connecter le téléphone" : "Ajouter un téléphone Android";
+                    color: Balise.texte;
+                    font-size: 15px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+            }
+            if !root.installe: Text {
+                width: root.largeur - 40px;
+                text: "Pour accéder aux fichiers du téléphone, Récif utilise les outils Android de Google (ADB). WinGet les installera sur ce PC pour ton compte Windows.";
+                color: Balise.texte;
+                wrap: word-wrap;
+            }
+            if root.installe: VerticalLayout {
+                spacing: 6px;
+                Text {
+                    width: root.largeur - 40px;
+                    text: "1. Connecte ce PC et ton téléphone au même réseau Wi-Fi.";
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+                Text {
+                    width: root.largeur - 40px;
+                    text: "2. Sur ton téléphone (Android 11 ou plus récent), ouvre les options pour les développeurs. Active « Débogage sans fil » et touche son nom.";
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+                Text {
+                    width: root.largeur - 40px;
+                    text: root.connexion
+                        ? "3. Recopie « Adresse IP et port » sur la page principale du débogage sans fil. Le port est différent de celui de l’association."
+                        : "3. Touche « Associer l’appareil avec un code ». Garde cette fenêtre ouverte et recopie ses deux valeurs ici.";
+                    color: Balise.texte;
+                    wrap: word-wrap;
+                }
+            }
+            Rectangle {
+                visible: root.installe;
+                height: root.installe ? 58px : 0px;
+                adresse := ChampTelephone {
+                    x: 0px;
+                    width: root.connexion ? parent.width : parent.width - 178px;
+                    nom: "Adresse IP et port";
+                    invite: "Ex. 192.0.2.10:37401";
+                    pris => { root.zone = 0; }
+                    change => { root.corrige = true; }
+                    touche(e) => { root.touche-commune(e) }
+                }
+                code := ChampTelephone {
+                    visible: !root.connexion;
+                    x: parent.width - self.width;
+                    width: 166px;
+                    nom: "Code à 6 chiffres";
+                    invite: "Code temporaire";
+                    secret: true;
+                    pris => { root.zone = 1; }
+                    change => { root.corrige = true; }
+                    touche(e) => { root.touche-commune(e) }
+                }
+            }
+            Text {
+                width: root.largeur - 40px;
+                text: !root.corrige && AjoutTelephone.message != "" ? AjoutTelephone.message
+                    : "L’association donne à ce PC un accès étendu à ton téléphone. Utilise uniquement un PC de confiance.";
+                color: !root.corrige && AjoutTelephone.message != "" ? Balise.texte : Balise.texte-2;
+                font-size: Balise.t-petit;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                BoutonBoite {
+                    libelle: !root.installe ? "Vérifier à nouveau"
+                        : root.connexion ? "Associer avec un code" : "Déjà associé à ce PC ?";
+                    cible: root.zone == 2;
+                    eteint: root.occupe;
+                    clic => { root.agir(2); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                BoutonBoite {
+                    libelle: "Fermer";
+                    cible: root.zone == 3;
+                    clic => { root.renoncer(); }
+                }
+                BoutonBoite {
+                    libelle: root.occupe ? "En cours…" : !root.installe ? "Installer ADB"
+                        : root.connexion ? "Connecter" : "Associer";
+                    cible: root.zone == 4;
+                    eteint: !root.pret;
+                    clic => { root.agir(4); }
+                }
+            }
+        }
+    }
+    clavier := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            root.touche-commune(e);
+            accept
+        }
+    }
+}

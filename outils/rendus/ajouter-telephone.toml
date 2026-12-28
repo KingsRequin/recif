@@ -1,0 +1,8 @@
+largeur = 1000
+hauteur = 800
+origine = true
+disques = 1
+sans_adb = true
+apercu = false
+fichiers = ["Documents/"]
+gestes = [{ attendre = 300 }, { clic = [28,512] }]

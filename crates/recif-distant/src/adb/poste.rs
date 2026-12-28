@@ -217,7 +217,7 @@ fn personne(e: &io::Error) -> bool {
 }
 
 /// Une prise neuve vers un serveur qui tourne.
-fn entrer(poste: &dyn Poste) -> Result<Prise, Panne> {
+pub(super) fn entrer(poste: &dyn Poste) -> Result<Prise, Panne> {
     // Il répondait à l'instant.
     let cable = poste.joindre()?.ok_or(Panne::Coupee)?;
     Prise::nouvelle(cable, poste.patience())
@@ -243,7 +243,7 @@ fn lire_un_texte(prise: &mut Prise, jeton: &Jeton) -> Result<Vec<u8>, Panne> {
 }
 
 /// Une question au serveur lui-même, et sa réponse.
-fn interroger(mut prise: Prise, service: &str, jeton: &Jeton) -> Result<String, Panne> {
+pub(super) fn interroger(mut prise: Prise, service: &str, jeton: &Jeton) -> Result<String, Panne> {
     appeler(&mut prise, service, jeton)?.map_err(|phrase| adb::refus(&phrase))?;
     let texte = lire_un_texte(&mut prise, jeton)?;
     Ok(String::from_utf8_lossy(&texte).into_owned())

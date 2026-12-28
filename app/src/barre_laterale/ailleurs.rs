@@ -1,4 +1,4 @@
-//! La section « Ailleurs » de la barre latérale : le téléphone, si ce PC a de quoi le joindre, puis un serveur par ligne, dans l'ordre de
+//! La section « Ailleurs » de la barre latérale : le téléphone ou son ajout, puis un serveur par ligne, dans l'ordre de
 //! `~/.ssh/config` (R2202), sauf ceux que les réglages cachent (R2814). Rien n'y dit si un hôte répond : personne n'est
 //! joint avant un clic.
 
@@ -168,7 +168,7 @@ impl HotesMontres {
         }
         reglages::avec(|r| {
             let caches = &r.hotes_caches;
-            let telephone = self.telephone && !caches.contains(LE_TELEPHONE);
+            let telephone = !caches.contains(LE_TELEPHONE);
             let telephone = telephone.then_some(Ligne::Telephone);
             let serveurs = self.serveurs.iter();
             let serveurs = serveurs.filter(|serveur| noms_caches(serveur, caches).is_empty());
@@ -180,7 +180,12 @@ impl HotesMontres {
     pub fn montrer(&self) {
         let vues = self.lignes().into_iter().map(|ligne| match ligne {
             Ligne::Telephone => HoteDeLaBarre {
-                nom: TELEPHONE.into(),
+                nom: if self.telephone {
+                    TELEPHONE
+                } else {
+                    "Ajouter un téléphone"
+                }
+                .into(),
                 signe: signe_de_l_hote(None),
                 ..HoteDeLaBarre::default()
             },

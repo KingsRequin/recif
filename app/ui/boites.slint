@@ -9,13 +9,14 @@ import { BoiteFavori } from "boite-favori.slint";
 import { BoiteLicences } from "boite-licences.slint";
 import { BoiteLot } from "boite-lot.slint";
 import { BoitePage } from "boite-page.slint";
+import { BoiteTelephone } from "boite-telephone.slint";
 import { BoiteConfirmation, SigneDeBoite } from "confirmation.slint";
 import { PageDeReglages } from "reglages.slint";
 import { Rect } from "zones.slint";
 
 // `page` : en créer une, ou la modifier (`EditionDePage`). Les suivantes sont celles des outils
 // (`liaison::boites::outil`).
-export enum GenreBoite { aucune, confirmation, page, favori, lot, extraction, doublons, conflit, details, licences, reglages }
+export enum GenreBoite { aucune, confirmation, page, favori, lot, extraction, doublons, conflit, details, licences, reglages, telephone }
 
 export global Boites {
     in property <GenreBoite> genre;
@@ -59,6 +60,10 @@ export component BoiteOuverte inherits Rectangle {
         renoncer => {
             Boites.renoncer();
         }
+    }
+    if Boites.genre == GenreBoite.telephone: BoiteTelephone {
+        carte: root.carte;
+        renoncer => { Boites.renoncer(); }
     }
     if Boites.genre == GenreBoite.page: BoitePage {
         carte: root.carte;

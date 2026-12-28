@@ -326,6 +326,19 @@ export component BarreLaterale inherits Rectangle {
             if SectionAilleurs.hotes.length > 0 && root.rail: TraitDuRail { }
             if SectionAilleurs.hotes.length > 0 && !root.rail: TitreSection {
                 titre: "Ailleurs";
+                BoutonIcone {
+                    x: parent.width - self.width - 4px;
+                    y: 3px;
+                    width: 26px;
+                    height: 26px;
+                    icone: @image-url("../icones/lucide/plus.svg");
+                    libelle: "Ajouter un téléphone";
+                    clic => { SectionAilleurs.ajouter-telephone(); }
+                    BulleAuDessus {
+                        texte: parent.libelle;
+                        survol: parent.survole;
+                    }
+                }
             }
             for hote[i] in SectionAilleurs.hotes: LigneHote {
                 hote: hote;

@@ -78,7 +78,11 @@ vrai. On crée ses propres pages, avec un nom, un pictogramme et une couleur.
 ## Serveurs, Docker, téléphone, réseau
 
 - **Serveurs** : les hôtes de `~/.ssh/config` se parcourent comme des dossiers, par le client OpenSSH de Windows.
-- **Téléphone Android** : sa mémoire partagée, par `adb`.
+- **Téléphone Android** — Dans « Ailleurs », choisissez « Ajouter un téléphone » ou le bouton +. Récif propose d’installer les outils Android de Google (ADB) avec WinGet si nécessaire. Pour le Wi-Fi, utilisez Android 11 ou plus récent et un PC de confiance sur le même réseau.
+  1. Sur le téléphone, dans les options pour les développeurs, activez « Débogage sans fil » et touchez son nom.
+  2. Choisissez l’association par code. Gardez cette fenêtre ouverte et recopiez dans Récif l’adresse IP avec son port et le code à six chiffres. Choisissez « Associer ».
+  3. La mémoire partagée s’ouvre automatiquement. Si le réseau empêche la détection, recopiez l’adresse et le **port de connexion** de l’écran principal du débogage sans fil. Pour un appareil déjà associé, choisissez « Déjà associé à ce PC ? ».
+  Le débogage donne au PC un accès étendu. Pour le retirer, oubliez le PC dans les appareils associés du téléphone. Le câble USB reste utilisable.
 - Chez l'un comme chez l'autre : copier dans les deux sens, créer, renommer, déplacer, comparer. **Supprimer y est définitif**, et la question le
   dit. Un fichier s'ouvre depuis une copie ; changé, il se renvoie sur un clic.
 - D'un serveur, l'aperçu attend qu'on clique « Voir », et il n'y a pas de miniatures : rien ne se lit sans un geste.

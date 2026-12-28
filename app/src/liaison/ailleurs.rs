@@ -80,6 +80,12 @@ impl Liaison {
     /// Le téléphone, un serveur ou ses conteneurs, dans la barre latérale : dans l'onglet, ou dans un nouvel onglet.
     pub(super) fn ouvrir_l_hote(&mut self, rang: usize, nouvel_onglet: bool) {
         if let Some(lieu) = self.barre.hotes().lieu(rang) {
+            if matches!(lieu, recif_core::distant::Ailleurs::QuelTelephone)
+                && !self.barre.hotes().telephone()
+            {
+                self.ajouter_telephone();
+                return;
+            }
             self.ouvrir_le_lieu(Lieu::ailleurs(lieu), nouvel_onglet);
         }
     }
@@ -113,6 +119,7 @@ impl Liaison {
 
     fn presser_ailleurs(&mut self, bouton: BoutonDAilleurs) {
         match bouton {
+            BoutonDAilleurs::AjouterTelephone => self.ajouter_telephone(),
             BoutonDAilleurs::Arreter => self.faire(|nav| nav.panneau_mut().arreter_ailleurs()),
             BoutonDAilleurs::SeConnecter | BoutonDAilleurs::Reessayer => {
                 if let Some(alias) = self.nav.panneau().docker() {

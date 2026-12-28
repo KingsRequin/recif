@@ -3,7 +3,7 @@
 mod configuration;
 #[cfg(any(test, feature = "garde-essais"))]
 mod essai;
-mod sdk;
+pub(crate) mod sdk;
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::{Arc, LazyLock, OnceLock};
@@ -52,7 +52,7 @@ fn ouvrir_un_serveur(alias: &Alias, jeton: &Jeton) -> Result<SessionSftp, Panne>
 }
 
 /// Le serveur adb de ce PC, à son port habituel.
-fn poste() -> adb::Local {
+pub(crate) fn poste() -> adb::Local {
     adb::Local {
         adresse: SocketAddr::from((Ipv4Addr::LOCALHOST, adb::PORT)),
         ailleurs: adb::est_regle_ailleurs(|nom| std::env::var(nom).ok()),

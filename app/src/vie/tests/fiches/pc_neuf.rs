@@ -2,7 +2,7 @@
 //! serveur, ni Everything. Rien n'y propose ce qui n'y ferait rien.
 
 use recif_lien::pose::Etat;
-use recif_ui::{AssistantsUi, ReglagesUi, SectionAilleurs};
+use recif_ui::{AjoutTelephone, AssistantsUi, GenreBoite, ReglagesUi, SectionAilleurs};
 use slint::Model;
 
 use super::*;
@@ -35,9 +35,91 @@ impl Essai {
 }
 
 #[test]
+fn un_retour_tardif_ne_choisit_pas_un_autre_telephone() {
+    use crate::exterieur::telephone::Suite;
+    use crate::liaison::essais::{noms_montres, retour_du_telephone};
+    use recif_core::distant::Hote;
+    use recif_distant::Appareil;
+
+    let e = Essai::sur_un_pc_neuf();
+    let section = e.ui.global::<SectionAilleurs>();
+    let boite = e.ui.global::<Boites>();
+    let ajout = e.ui.global::<AjoutTelephone>();
+    section.invoke_ajouter_telephone();
+    let ancien = retour_du_telephone(e.numero);
+    boite.invoke_renoncer();
+    section.invoke_ajouter_telephone();
+    ancien(Suite::Pret);
+    assert!(!ajout.get_installe());
+    let retour = retour_du_telephone(e.numero);
+    e.fictif.lieux.avec_adb(true);
+    retour(Suite::Pret);
+    assert!(ajout.get_installe());
+    retour(Suite::Associe);
+    assert!(ajout.get_associe());
+    let lieux = &e.fictif.lieux;
+    lieux.telephone("AUTRE", "Autre");
+    let hote = lieux.telephone("CHOISI", "Téléphone choisi");
+    lieux.dossier(&hote, "/sdcard/Photos");
+    let Hote::Telephone(serie) = hote else {
+        unreachable!()
+    };
+    let ouvrir = || {
+        Suite::Ouvrir(Appareil {
+            serie: serie.clone(),
+            nom: "Téléphone choisi".into(),
+            panne: None,
+        })
+    };
+    ancien(ouvrir());
+    assert_eq!(boite.get_genre(), GenreBoite::Telephone);
+    retour(ouvrir());
+    e.tourner();
+    assert_eq!(boite.get_genre(), GenreBoite::Aucune);
+    assert_eq!(noms_montres(e.numero), ["Photos"]);
+}
+
+#[test]
+fn ajout_android_sans_outils_puis_avec_outils() {
+    let e = Essai::sur_un_pc_neuf();
+    let section = e.ui.global::<SectionAilleurs>();
+    let boite = e.ui.global::<Boites>();
+    let ajout = e.ui.global::<AjoutTelephone>();
+    section.invoke_ouvrir(0, false);
+    e.tourner();
+    assert_eq!(boite.get_genre(), GenreBoite::Telephone);
+    assert!(!ajout.get_installe());
+    ajout.invoke_installer();
+    assert!(ajout.get_message().contains("essai"));
+    e.presser(Key::Escape);
+    assert_eq!(boite.get_genre(), GenreBoite::Aucune);
+    e.fictif.lieux.avec_adb(true);
+    e.ouvrir_les_reglages();
+    e.presser(Key::Escape);
+    section.invoke_ouvrir(0, false);
+    e.tourner();
+    let panneau = e.ui.global::<Panneaux>();
+    let bouton = panneau.get_liste_1().bouton;
+    assert_eq!(bouton, "Ajouter un téléphone");
+    panneau.invoke_agir_ailleurs(UN, bouton);
+    e.tourner();
+    assert_eq!(boite.get_genre(), GenreBoite::Telephone);
+    assert!(ajout.get_installe());
+    assert!(ajout.get_message().is_empty());
+    ajout.invoke_soumettre("exemple".into(), "000000".into(), false);
+    assert!(ajout.get_message().contains("essai"));
+    boite.invoke_renoncer();
+    section.invoke_ajouter_telephone();
+    assert_eq!(boite.get_genre(), GenreBoite::Telephone);
+    assert!(ajout.get_message().is_empty());
+}
+
+#[test]
 fn sans_rien_d_installe_aucune_ligne_morte() {
     let e = Essai::sur_un_pc_neuf();
-    assert_eq!(e.ui.global::<SectionAilleurs>().get_hotes().row_count(), 0);
+    let hotes = e.ui.global::<SectionAilleurs>().get_hotes();
+    assert_eq!(hotes.row_count(), 1);
+    assert_eq!(hotes.row_data(0).unwrap().nom, "Ajouter un téléphone");
     let ici = e.ui.global::<AssistantsUi>().get_ici();
     assert!(!ici.claude_code && !ici.codex);
     let serveur = e.ui.global::<AssistantsUi>().get_chez_un_serveur();
@@ -58,9 +140,9 @@ fn sans_rien_d_installe_aucune_ligne_morte() {
     assert!(!cles(&e).contains(&"sans-demande".to_owned()));
     e.aller_a_la_rubrique("Barre latérale");
     let barre = cles(&e);
-    assert!(
-        barre.iter().all(|cle| !cle.starts_with("hote.")),
-        "{barre:?}"
+    assert_eq!(
+        barre.iter().filter(|cle| cle.starts_with("hote.")).count(),
+        1
     );
     assert!(barre.contains(&"propos.telephone".to_owned()));
 }

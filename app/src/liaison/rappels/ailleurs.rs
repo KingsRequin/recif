@@ -7,6 +7,7 @@ use super::{agir_dans, rang};
 use crate::liaison::agir;
 
 pub(super) fn brancher(ui: &FenetrePrincipale, numero: u64) {
+    crate::liaison::boites::telephone::brancher(ui, numero);
     ui.global::<SectionAilleurs>().on_ouvrir(move |i, nouvel| {
         if let Some(i) = rang(i) {
             agir(numero, move |l| l.ouvrir_l_hote(i, nouvel));

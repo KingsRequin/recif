@@ -8,6 +8,7 @@ pub(super) mod licences;
 pub(super) mod outil;
 pub(super) mod page;
 mod suppression;
+pub(super) mod telephone;
 
 use recif_core::pages::IdPage;
 use recif_ui::{Boites, GenreBoite, SigneDeBoite};

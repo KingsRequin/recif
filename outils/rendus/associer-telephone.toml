@@ -1,0 +1,13 @@
+largeur = 1240
+hauteur = 800
+origine = true
+disques = 1
+sans_adb = false
+apercu = false
+fichiers = ["Documents/"]
+gestes = [
+  { attendre = 300 }, { touche = "b", ctrl = true }, { attendre = 300 }, { clic = [189,540] },
+  { saisie = "192.0.2.10:37401" }, { touche = "Tab" }, { saisie = "012345" },
+  { photo = "code-masque.png" }, { touche = "Entree" }, { photo = "code-efface.png" },
+  { clic = [531,552] }
+]

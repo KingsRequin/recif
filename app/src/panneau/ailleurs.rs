@@ -103,6 +103,7 @@ impl AilleursMontre {
 /// Ce que propose un lieu distant : sous sa phrase, ou à côté d'elle dans la barre d'état quand sa liste se montre.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BoutonDAilleurs {
+    AjouterTelephone,
     SeConnecter,
     Reessayer,
     Arreter,
@@ -114,6 +115,7 @@ impl BoutonDAilleurs {
     pub fn texte(self) -> &'static str {
         match self {
             Self::SeConnecter => "Se connecter",
+            Self::AjouterTelephone => "Ajouter un téléphone",
             Self::Reessayer => "Réessayer",
             Self::Arreter => "Arrêter",
             Self::OuvrirUnTerminal => "Ouvrir un terminal",
@@ -216,6 +218,9 @@ impl Panneau {
             (None, Some(Err(Panne::CleChangee) | Ok(_))) => None,
             (None, Some(Err(Panne::HoteInconnu))) if !montre.terminal_ouvert => {
                 Some(BoutonDAilleurs::OuvrirUnTerminal)
+            }
+            (None, Some(Err(Panne::AucunAppareil | Panne::SansSdk))) => {
+                Some(BoutonDAilleurs::AjouterTelephone)
             }
             (None, Some(Err(_))) => Some(BoutonDAilleurs::Reessayer),
             (None, None) => Some(BoutonDAilleurs::SeConnecter),

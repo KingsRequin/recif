@@ -29,6 +29,7 @@ mod place;
 mod programmes;
 mod recherche;
 mod relecture;
+pub mod telephone;
 mod temoins;
 
 use std::borrow::Cow;

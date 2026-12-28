@@ -12,6 +12,7 @@ use recif_ui::LigneUi;
 pub(crate) use super::actions::vers_ui;
 pub(crate) use super::attentes::rang_du_chemin as rang_de;
 use super::boites::outil::essai::{self, Notes};
+pub(crate) use super::boites::telephone::retour_du_telephone;
 use super::{FENETRES, Liaison, agir};
 use crate::actions::chantier::avec_chantier;
 
@@ -26,7 +27,7 @@ pub(super) fn lire<R>(numero: u64, f: impl FnOnce(&Liaison) -> R) -> R {
     f(&liaison)
 }
 
-fn changer<R>(numero: u64, f: impl FnOnce(&mut Liaison) -> R) -> R {
+pub(super) fn changer<R>(numero: u64, f: impl FnOnce(&mut Liaison) -> R) -> R {
     let partage = FENETRES.with(|r| r.borrow().trouver(numero)).unwrap();
     let mut liaison = partage.borrow_mut();
     f(&mut liaison)

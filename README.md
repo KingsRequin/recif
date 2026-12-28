@@ -97,7 +97,7 @@ Récif marche sans rien de tout cela ; la fonction manquante se cache ou le dit.
 | voir les photos HEIC, AVIF ou RAW | les extensions d'image du Microsoft Store |
 | ouvrir dans VS Code | VS Code |
 | parcourir un serveur | un hôte dans `~/.ssh/config`, joignable par clé avec le client OpenSSH de Windows, et déjà accepté une fois par `ssh` |
-| parcourir un téléphone Android | le débogage USB et `adb`, du SDK Android ou de WinGet |
+| parcourir un téléphone Android | débogage USB ou sans fil (Android 11 ou plus récent pour le Wi-Fi), outils Android installables depuis Récif |
 
 ## Ce que Récif demande au réseau
 

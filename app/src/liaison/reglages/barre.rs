@@ -202,10 +202,7 @@ fn des_hotes(liaison: &Liaison, lignes: &mut Vec<LigneDeReglage>) {
     reglages::avec(|r| {
         let montre = !r.hotes_caches.contains(LE_TELEPHONE);
         let telephone = signe_de_l_hote(None).picto;
-        // Sans rien pour le joindre, il ne se montre nulle part ; caché, il doit pouvoir se remontrer.
-        if hotes.telephone() || !montre {
-            lignes.push(hote(LE_TELEPHONE, &telephone, TELEPHONE, montre));
-        }
+        lignes.push(hote(LE_TELEPHONE, &telephone, TELEPHONE, montre));
         lignes.extend(connus.iter().map(|serveur| {
             let montre = noms_caches(serveur, &r.hotes_caches).is_empty();
             let alias = serveur.alias.texte();
@@ -229,7 +226,7 @@ fn des_hotes(liaison: &Liaison, lignes: &mut Vec<LigneDeReglage>) {
     if !hotes.telephone() {
         lignes.push(propos(
             "propos.telephone",
-            "Un téléphone Android se montre une fois Android Studio installé, ou par la commande « winget install Google.PlatformTools ».",
+            "Dans « Ailleurs », choisis « Ajouter un téléphone » pour installer les outils Android et associer ton téléphone par Wi-Fi.",
         ));
     }
     let phrase = match hotes.fichier() {

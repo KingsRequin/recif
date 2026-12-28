@@ -14,6 +14,7 @@ mod effacement;
 mod ensemble;
 pub(crate) mod garde;
 mod gestes;
+pub mod jumelage;
 mod liste;
 mod poste;
 mod prise;

@@ -13,6 +13,7 @@ mod dossier;
 mod effacement;
 mod ensemble;
 pub mod faux;
+pub mod installation;
 mod provisoire;
 mod sftp;
 mod ssh;
@@ -25,6 +26,7 @@ use recif_core::apercu::Jeton;
 use recif_core::distant::connus::Identite;
 use recif_core::distant::{Alias, CheminDistant, EntreeDistante, Etat, Hote, Place, Serie, Voulu};
 
+pub use adb::jumelage;
 pub use docker::Docker;
 pub use dossier::{Contenu, Suppression, effacer, recenser};
 pub use effacement::{Efface, Effaces, Juger};
