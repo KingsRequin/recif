@@ -219,7 +219,9 @@ impl Panneau {
             (None, Some(Err(Panne::HoteInconnu))) if !montre.terminal_ouvert => {
                 Some(BoutonDAilleurs::OuvrirUnTerminal)
             }
-            (None, Some(Err(Panne::AucunAppareil | Panne::SansSdk))) => {
+            (None, Some(Err(Panne::AucunAppareil | Panne::SansSdk)))
+                if matches!(self.ailleurs(), Some(Ailleurs::QuelTelephone)) =>
+            {
                 Some(BoutonDAilleurs::AjouterTelephone)
             }
             (None, Some(Err(_))) => Some(BoutonDAilleurs::Reessayer),
