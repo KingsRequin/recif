@@ -11,7 +11,7 @@ use crate::ouvriers::recherche::Sans;
 use crate::panneau::{Panneau, Resultats};
 
 /// Où se trouve Everything, pour qui ne l'a pas.
-const SITE_D_EVERYTHING: &str = "https://www.voidtools.com/fr-fr/";
+const SITE_D_EVERYTHING: &str = "https://www.voidtools.com/";
 
 /// Ce que la recherche du panneau dit d'Everything ; rien quand il répond.
 pub(super) fn note_de(panneau: &Panneau) -> NoteUi {

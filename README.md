@@ -91,7 +91,7 @@ Récif marche sans rien de tout cela ; la fonction manquante se cache ou le dit.
 
 | Pour | Il faut |
 |---|---|
-| chercher sur tous les disques, voir la taille des dossiers | [Everything](https://www.voidtools.com/fr-fr/) 1.4, ouvert ; sans lui, la recherche dans un dossier marche, plus lentement |
+| chercher sur tous les disques, voir la taille des dossiers | [Everything](https://www.voidtools.com/) 1.4, ouvert ; sans lui, la recherche dans un dossier marche, plus lentement |
 | ouvrir un terminal, Claude Code ou Codex dans un dossier | Windows Terminal, et l'assistant voulu ; d'origine, il demande ses permissions |
 | voir un document Office dans l'aperçu | Microsoft Office |
 | voir les photos HEIC, AVIF ou RAW | les extensions d'image du Microsoft Store |

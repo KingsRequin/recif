@@ -81,6 +81,6 @@ fn sans_everything_la_note_mene_a_son_site() {
         )
     );
     e.geste(|p| p.invoke_lancer_everything(en_face));
-    let site = Programme::Adresse("https://www.voidtools.com/fr-fr/".into());
+    let site = Programme::Adresse("https://www.voidtools.com/".into());
     assert_eq!(e.fictif.lances.take(), [site]);
 }
