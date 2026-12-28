@@ -124,6 +124,9 @@ pub(super) fn regler_le_fictif(lu: &Scenario, dossier: &Path) -> Result<(), Stri
     (fictif.retenir_les_relectures).set(lu.relectures_retenues);
     pages::changer(|pages| lu.remplir_les_pages(dossier, pages))
         .map_err(|_| "les pages ne sont pas lues")??;
+    fictif
+        .partages
+        .replace(lu.partages.iter().map(Into::into).collect());
     lu.poser_les_hotes(&fictif.lieux, dossier)?;
     let montre = lu.montre.clone();
     (fictif.montre).replace(montre.map(|invente| (dossier.to_path_buf(), invente)));

@@ -10,12 +10,13 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use recif_core::distant::docker::PanneDocker;
-use recif_core::distant::{Ailleurs, Alias, Hote};
+use recif_core::distant::{Ailleurs, Alias, Hote, Multimedia};
 use recif_core::pages::Couleur;
 use recif_distant::Serveur;
 use recif_ui::{FenetrePrincipale, HoteDeLaBarre, SectionAilleurs, SigneUi};
 use slint::{ComponentHandle, ModelRc, VecModel};
 
+use super::reseau::Reseau;
 use super::{File, Rapport};
 use crate::ailleurs::adresse::{DOCKER, TELEPHONE};
 use crate::ailleurs::est_sans_docker;
@@ -36,6 +37,7 @@ pub const PICTO_DE_DOCKER: &str = "container";
 pub fn signe_de_l_hote(hote: Option<&Hote>) -> SigneUi {
     let (picto, couleur) = match hote {
         Some(Hote::Serveur(_)) => ("server", Couleur::Systeme),
+        Some(Hote::Multimedia(_)) => ("hard-drive", Couleur::Ciel),
         Some(Hote::Telephone(_)) | None => ("smartphone", Couleur::Voix),
     };
     SigneUi {
@@ -86,6 +88,7 @@ pub struct HotesMontres {
     fichier: Option<PathBuf>,
     /// Vrai une fois la configuration lue : la section paraît entière.
     lus: bool,
+    pub(super) reseau: Reseau,
     lectures: File<()>,
     modele: Rc<VecModel<HoteDeLaBarre>>,
 }
@@ -99,6 +102,7 @@ impl HotesMontres {
             telephone: false,
             fichier: None,
             lus: false,
+            reseau: Reseau::default(),
             lectures: File::default(),
             modele,
         }
@@ -173,7 +177,12 @@ impl HotesMontres {
             let serveurs = self.serveurs.iter();
             let serveurs = serveurs.filter(|serveur| noms_caches(serveur, caches).is_empty());
             let serveurs = serveurs.flat_map(|s| [Ligne::Serveur(s), Ligne::Docker(s)]);
-            telephone.into_iter().chain(serveurs).collect()
+            let medias = self.reseau.multimedias.iter().map(Ligne::Multimedia);
+            telephone
+                .into_iter()
+                .chain(serveurs)
+                .chain(medias)
+                .collect()
         })
     }
 
@@ -191,8 +200,24 @@ impl HotesMontres {
             },
             Ligne::Serveur(serveur) => vue_serveur(serveur),
             Ligne::Docker(serveur) => vue_docker(serveur),
+            Ligne::Multimedia(appareil) => HoteDeLaBarre {
+                nom: recif_core::signes::sans_tromper(appareil.texte())
+                    .as_ref()
+                    .into(),
+                signe: signe_de_l_hote(Some(&Hote::Multimedia(appareil.clone()))),
+                infobulle: "Serveur multimédia · Lecture seule et copie vers le PC".into(),
+                ..HoteDeLaBarre::default()
+            },
         });
-        poser(&self.modele, vues.collect());
+        poser(&self.modele, vues.chain(self.reseau.vues()).collect());
+    }
+
+    pub(super) fn debut_reseau(&self) -> usize {
+        self.lignes().len()
+    }
+
+    pub fn rang_reseau(&self, dossier: &Path) -> Option<usize> {
+        self.reseau.rang(dossier).map(|i| self.debut_reseau() + i)
     }
 
     pub(super) fn occupes(&self) -> bool {
@@ -205,12 +230,19 @@ impl HotesMontres {
             Ligne::Telephone => Ailleurs::QuelTelephone,
             Ligne::Serveur(serveur) => Ailleurs::Depart(Hote::Serveur(serveur.alias.clone())),
             Ligne::Docker(serveur) => Ailleurs::Docker(serveur.alias.clone()),
+            Ligne::Multimedia(appareil) => Ailleurs::Depart(Hote::Multimedia((*appareil).clone())),
         })
     }
 
     /// La ligne où est un onglet : son hôte, ou les conteneurs de cet hôte ; `None` s'il est caché.
     pub fn rang(&self, ailleurs: &Ailleurs) -> Option<usize> {
         let alias = match ailleurs.hote() {
+            Some(Hote::Multimedia(nom)) => {
+                return self
+                    .lignes()
+                    .into_iter()
+                    .position(|ligne| matches!(ligne, Ligne::Multimedia(m) if m == &nom));
+            }
             Some(Hote::Serveur(alias)) => Some(alias),
             Some(Hote::Telephone(_)) | None => None,
         };
@@ -222,12 +254,14 @@ impl HotesMontres {
             Ligne::Telephone => alias.is_none(),
             Ligne::Serveur(serveur) => !docker && sien(serveur),
             Ligne::Docker(serveur) => docker && sien(serveur),
+            Ligne::Multimedia(_) => false,
         })
     }
 }
 
 /// Une ligne de la section.
 enum Ligne<'a> {
+    Multimedia(&'a Multimedia),
     Telephone,
     Serveur(&'a Serveur),
     Docker(&'a Serveur),
@@ -264,5 +298,6 @@ fn vue_docker(serveur: &Serveur) -> HoteDeLaBarre {
         },
         docker: true,
         eteinte: sans,
+        ..HoteDeLaBarre::default()
     }
 }

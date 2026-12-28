@@ -297,10 +297,17 @@ fn ajouter_a_une_page_dit_les_jeux_que_jeux_montre() {
     assert_eq!(pages.presences(&les_deux, &trois())[0], Presence::Aucun);
 }
 
+#[test]
+fn un_releve_ne_recree_pas_la_page_supprimee() {
+    let mut pages = Pages::default();
+    pages.supprimer(&IdPage::jeux()).unwrap();
+    assert!(pages.jeux(&trois()).is_empty());
+}
+
 /// Tout ce qui se règle d'un jeu, dans le fichier.
 fn reglee() -> Value {
     json!({
-        "version": 2,
+        "version": 3,
         "prochain": 1,
         "pages": [
             { "id": "projets", "nom": "Projets", "picto": "folder-kanban", "couleur": "mixage", "elements": [] },
@@ -319,7 +326,9 @@ fn reglee() -> Value {
 
 #[test]
 fn les_reglages_des_jeux_s_ecrivent_et_se_relisent() {
-    let (pages, constat) = lu(&reglee());
+    let mut ancienne = reglee();
+    ancienne["version"] = json!(2);
+    let (pages, constat) = lu(&ancienne);
     assert!(matches!(constat, Constat::Bon), "{constat:?}");
     assert_eq!(serde_json::to_value(&pages).unwrap(), reglee());
     assert_eq!(pages.ordre_des_jeux(), OrdreDesFiches::Choisi);
@@ -353,7 +362,7 @@ fn une_version_d_avant_se_relit_sans_perte_et_garde_son_ordre() {
     assert_eq!(projets.elements[0].nom.as_deref(), Some("Premier"));
     assert_eq!(montres(&pages, &Releve::default()), ["Zone", "Aube"]);
     let reecrit = serde_json::to_value(&pages).unwrap();
-    assert_eq!(reecrit["version"], json!(2));
+    assert_eq!(reecrit["version"], json!(3));
     assert_eq!(lu(&reecrit).0, pages);
     // Un seul jeu n'a pas d'ordre.
     let (seul, _) = lu(&ecrit(&[r"D:\Zone"]));

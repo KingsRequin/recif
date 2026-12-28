@@ -1,0 +1,13 @@
+# Serveur multimédia affiché par Windows sous Ce PC.
+largeur = 1440
+hauteur = 960
+apercu = false
+fichiers = ["Documents/"]
+hotes = [{nom = "Box du salon", multimedia = true, fichiers = ["Fichiers/", "Fichiers/Disque/", "Fichiers/Disque/Archives/", "Fichiers/Disque/Notes.txt:180"]}]
+gestes = [
+  { clic = [85.0, 709.0] },
+  { choisir = "Fichiers" },
+  { touche = "Entree" },
+  { choisir = "Disque" },
+  { touche = "Entree" },
+]

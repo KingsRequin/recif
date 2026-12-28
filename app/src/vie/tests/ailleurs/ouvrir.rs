@@ -416,6 +416,24 @@ fn ctrl_z_ne_touche_pas_la_copie() {
 }
 
 #[test]
+fn une_copie_multimedia_modifiee_se_montre_sans_proposer_de_renvoi() {
+    let c = Copie::nouvelle();
+    ouverts::tout_oublier();
+    let hote = c.e.fictif.lieux.multimedia("Maison");
+    c.e.fictif.lieux.fichier(&hote, "/Fichiers/notes.md", "abc");
+    aller(c.e.numero, Lieu::ailleurs(lieu(hote, "/Fichiers")));
+    c.tourner();
+    let copie = c.copie_de("notes.md");
+    fs::write(&copie, "ici").unwrap();
+    c.jusqu_a("la copie locale", |c| c.avis().geste == "Montrer la copie");
+    assert_eq!(c.avis().second, "");
+    assert!(!ouverts::reste_a_renvoyer());
+    c.renvoyer();
+    assert_eq!(chemins_choisis(c.e.numero), [copie]);
+    assert_eq!(c.ecritures(), 0);
+}
+
+#[test]
 fn montrer_la_copie_ouvre_son_dossier() {
     let c = Copie::avec("notes.md");
     let copie = c.copie_de("notes.md");

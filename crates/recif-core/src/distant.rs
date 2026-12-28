@@ -1,4 +1,4 @@
-//! Un lieu qui n'est pas sur ce PC : un serveur, joint par SSH, ou un téléphone, joint par adb.
+//! Un lieu distant par SSH ou adb, ou un serveur multimédia présenté par Windows.
 //!
 //! Il ne se déguise jamais en chemin de Windows (R2200) : ses types n'ont ni `AsRef<Path>`, ni `From` vers un
 //! `PathBuf`, et ne compilent donc pas là où un disque est attendu. Un nom y est une suite d'octets, dont la casse
@@ -97,11 +97,44 @@ impl fmt::Debug for Serie {
     }
 }
 
+/// Nom d'affichage d'un serveur multimédia de « Ce PC ». On le compare aux noms
+/// énumérés par Windows, jamais à une adresse ou à un programme à lancer.
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Multimedia(String);
+
+impl Multimedia {
+    pub fn new(texte: &str) -> Option<Self> {
+        let bon = !matches!(texte, "" | "." | "..")
+            && texte.trim() == texte
+            && texte.len() <= LONGUEUR_D_UN_HOTE
+            && !texte.contains(|c: char| c.is_control() || r#"\/:*?"<>|"#.contains(c))
+            && !trompeurs(texte).any(|(_, trompe)| trompe);
+        bon.then(|| Self(texte.to_owned()))
+    }
+
+    /// La coquille donne des noms Unicode. Une barre inverse changerait le
+    /// découpage du chemin dans l'adresse de « Ce PC ».
+    pub fn chemin_valide(octets: &[u8]) -> bool {
+        str::from_utf8(octets).is_ok_and(|s| !s.contains('\\') && !s.contains(char::is_control))
+    }
+
+    pub fn texte(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for Multimedia {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str("…")
+    }
+}
+
 /// À qui parler.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Hote {
     Serveur(Alias),
     Telephone(Serie),
+    Multimedia(Multimedia),
 }
 
 impl Hote {
@@ -110,11 +143,16 @@ impl Hote {
         match self {
             Self::Serveur(_) => "un serveur",
             Self::Telephone(_) => "un téléphone",
+            Self::Multimedia(_) => "un serveur multimédia",
         }
     }
 
     pub fn est_un_telephone(&self) -> bool {
         matches!(self, Self::Telephone(_))
+    }
+
+    pub fn est_multimedia(&self) -> bool {
+        matches!(self, Self::Multimedia(_))
     }
 }
 
@@ -159,10 +197,14 @@ impl LieuDistant {
     /// Un alias d'une lettre passerait pour un disque de Windows, et un alias à deux-points se lirait de deux façons :
     /// ceux-là se mettent entre crochets, comme pour `scp`.
     fn avec_l_hote(&self, chemin: &str) -> String {
-        let Hote::Serveur(alias) = &self.hote else {
-            return chemin.to_owned();
+        let alias = match &self.hote {
+            Hote::Serveur(alias) => alias.texte(),
+            Hote::Telephone(_) => return chemin.to_owned(),
+            Hote::Multimedia(nom) => {
+                let suite = chemin.trim_end_matches('/').replace('/', r"\");
+                return format!(r"Ce PC\{}{suite}", nom.texte());
+            }
         };
-        let alias = alias.texte();
         match alias.contains(':') || alias.len() == 1 {
             true => format!("[{alias}]:{chemin}"),
             false => format!("{alias}:{chemin}"),
@@ -215,7 +257,7 @@ impl From<LieuDistant> for Ailleurs {
     }
 }
 
-/// Un lieu tel qu'il s'écrit dans la session : `{ "serveur": …, "chemin": … }` ou `{ "telephone": …, "chemin": … }`. Un champ
+/// Un lieu tel qu'il s'écrit dans la session avec un seul nom d'hôte et le chemin. Un champ
 /// venu d'une version suivante s'ignore : refusé, il ferait perdre toute la session (R3118).
 #[derive(Serialize, Deserialize)]
 struct LieuEcrit {
@@ -223,6 +265,8 @@ struct LieuEcrit {
     serveur: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     telephone: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    multimedia: Option<String>,
     chemin: OctetsEcrits,
 }
 
@@ -250,13 +294,15 @@ impl OctetsEcrits {
 impl From<LieuDistant> for LieuEcrit {
     fn from(lieu: LieuDistant) -> Self {
         let chemin = OctetsEcrits::de(lieu.chemin.octets().to_vec());
-        let (serveur, telephone) = match lieu.hote {
-            Hote::Serveur(Alias(alias)) => (Some(alias), None),
-            Hote::Telephone(Serie(serie)) => (None, Some(serie)),
+        let (serveur, telephone, multimedia) = match lieu.hote {
+            Hote::Serveur(Alias(alias)) => (Some(alias), None, None),
+            Hote::Telephone(Serie(serie)) => (None, Some(serie), None),
+            Hote::Multimedia(Multimedia(nom)) => (None, None, Some(nom)),
         };
         Self {
             serveur,
             telephone,
+            multimedia,
             chemin,
         }
     }
@@ -267,12 +313,16 @@ impl TryFrom<LieuEcrit> for LieuDistant {
     type Error = &'static str;
 
     fn try_from(ecrit: LieuEcrit) -> Result<Self, Self::Error> {
-        let hote = match (ecrit.serveur, ecrit.telephone) {
-            (Some(alias), None) => Alias::new(&alias).map(Hote::Serveur),
-            (None, Some(serie)) => Serie::new(&serie).map(Hote::Telephone),
+        let hote = match (ecrit.serveur, ecrit.telephone, ecrit.multimedia) {
+            (Some(alias), None, None) => Alias::new(&alias).map(Hote::Serveur),
+            (None, Some(serie), None) => Serie::new(&serie).map(Hote::Telephone),
+            (None, None, Some(nom)) => Multimedia::new(&nom).map(Hote::Multimedia),
             _ => None,
         };
         let octets = ecrit.chemin.octets();
+        if matches!(hote, Some(Hote::Multimedia(_))) && !Multimedia::chemin_valide(&octets) {
+            return Err("un chemin multimédia impossible");
+        }
         Ok(Self {
             hote: hote.ok_or("un hôte impossible")?,
             chemin: CheminDistant::new(&octets).ok_or("un chemin distant impossible")?,

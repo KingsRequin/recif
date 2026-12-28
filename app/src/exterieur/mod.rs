@@ -118,6 +118,10 @@ impl Exterieur {
         }
     }
 
+    pub fn hotes_reels(&self) -> bool {
+        matches!(self, Self::Reel) && HOTES_D_ESSAI.with_borrow(Option::is_none)
+    }
+
     /// Les serveurs et les téléphones. Les joindre bloque : jamais sur le fil de l'interface.
     pub fn lieux(&self) -> Arc<dyn Annuaire> {
         match self {

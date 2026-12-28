@@ -2,6 +2,7 @@
 //! s'ouvrent pas.
 
 use recif_core::magasins::Cible;
+use recif_core::pages::{Couleur, Picto};
 use recif_sys::coquille::{AChoisir, Boite};
 
 use super::*;
@@ -28,6 +29,57 @@ impl Essai {
         let jeux = crate::jeux::avec(|releve| pages::avec(|p| p.jeux(releve))).unwrap();
         jeux.into_iter().find(|j| j.nom == nom).unwrap().reglages
     }
+}
+
+#[test]
+fn la_page_renommee_garde_les_jeux_trouves_et_accueille_les_ajouts() {
+    let e = Essai::aux_jeux(&["1"], &[]);
+    pages::changer(|p| {
+        assert!(p.modifier(&IdPage::jeux(), "Arcade", Picto::Livre, Couleur::Anis));
+    })
+    .unwrap();
+    e.installer(&["1", "2"]);
+    e.touche(Key::F5);
+    e.choisira(&[AJOUTE, r"b\autre\jeu.exe"]);
+    e.action(Action::AjouterUnJeu);
+    assert_eq!(e.montres(), ["autre", "Phare 1", "Phare 2"]);
+    assert_eq!(e.avis(), "1 élément ajouté à la page « Arcade ».");
+}
+
+#[test]
+fn la_page_supprimee_pendant_le_choix_du_dossier_ne_demande_plus_de_programme() {
+    let e = Essai::aux_jeux(&["1"], &[]);
+    e.choisira(&[AJOUTE]);
+    e.ui.invoke_choisir_action(ActionUi::AjouterUnJeu);
+    pages::changer(|p| p.supprimer(&IdPage::jeux()))
+        .unwrap()
+        .unwrap();
+    e.tourner();
+    assert_eq!(e.boites(), [(AChoisir::Dossier, None)]);
+    assert!(!e.sur_la_page());
+    assert!(e.dossier_du_jeu("1").is_dir());
+}
+
+#[test]
+fn un_releve_tardif_ne_remplit_pas_une_nouvelle_page_du_meme_nom() {
+    let e = Essai::aux_jeux(&["1"], &[]);
+    e.installer(&["1", "2"]);
+    e.fictif.jeux.retenir.set(true);
+    e.touche(Key::F5);
+    assert!(crate::jeux::cherche());
+    pages::changer(|p| {
+        p.supprimer(&IdPage::jeux()).unwrap();
+        p.creer("Jeux", Picto::Jeux, Couleur::Jeux).unwrap();
+    })
+    .unwrap();
+    e.tourner();
+    assert!(!e.sur_la_page());
+    e.choix_du_menu(PAGE_JEUX, ActionUi::OuvrirLaPage);
+    e.fictif.jeux.finir(true);
+    e.tourner();
+    assert!(!crate::jeux::cherche());
+    assert!(e.sur_la_page());
+    assert!(e.montres().is_empty());
 }
 
 #[test]

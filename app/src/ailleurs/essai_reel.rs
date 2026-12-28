@@ -148,6 +148,7 @@ impl DossierDEssai {
                 place.map(|place| place.libre)
             }
             Hote::Telephone(_) => vrai.place_du_telephone(&self.dossier.affiche()),
+            Hote::Multimedia(_) => None,
         };
         let libre = libre.expect("la place libre ne se sait pas : rien ne s'envoie");
         println!("place libre : {} Mo", libre / 1_000_000);

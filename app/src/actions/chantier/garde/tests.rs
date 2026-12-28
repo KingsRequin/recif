@@ -32,6 +32,23 @@ fn les_nouvelles_demandes_changent_le_vrai() {
     }
 }
 
+#[test]
+fn la_garde_arrete_une_ecriture_sur_un_serveur_multimedia() {
+    use recif_core::distant::{CheminDistant, Hote, LieuDistant, Multimedia, NomDistant};
+    let demande = Demande::Distante(DemandeDistante::Creer {
+        dans: LieuDistant {
+            hote: Hote::Multimedia(Multimedia::new("Maison").unwrap()),
+            chemin: CheminDistant::racine(),
+        },
+        nom: NomDistant::new("notes.md").unwrap(),
+        dossier: false,
+    });
+    assert_eq!(
+        retenir(Montre::Ailleurs, &demande),
+        Some(crate::actions::ailleurs::LECTURE_SEULE)
+    );
+}
+
 /// Rien de ce que demande un lieu distant ne touche les disques de ce PC ; et d'aucune autre liste rien ne part chez un hôte
 /// que pour y copier, ou en rapporter dans un dossier.
 #[test]

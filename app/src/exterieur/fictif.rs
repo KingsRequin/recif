@@ -252,6 +252,7 @@ pub struct Fictif {
     regards: RefCell<Vec<RelectureRetenue<Option<Projet>>>>,
     /// Les jeux de ce PC inventé.
     pub jeux: JeuxFictifs,
+    pub partages: RefCell<Vec<PathBuf>>,
     /// Les serveurs et les téléphones, inventés : aucun tant qu'un essai n'en pose pas.
     pub lieux: Faux,
     /// Le fichier où l'utilisateur les nomme.
@@ -385,6 +386,7 @@ impl Default for Fictif {
             regards: RefCell::default(),
             jeux: JeuxFictifs::default(),
             lieux,
+            partages: RefCell::default(),
             fichier_des_serveurs: RefCell::default(),
             montre: RefCell::default(),
             #[cfg(test)]

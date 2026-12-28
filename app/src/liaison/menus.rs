@@ -78,8 +78,8 @@ pub(super) enum GenreMenu {
         copier: bool,
         defaut: EffetsDepot,
     },
-    /// Le clic droit sur une page de la barre latérale (`MenuOuvert::page`) ; `reservee` : Projets ou Jeux.
-    Page { reservee: bool },
+    /// Le clic droit sur une page de la barre latérale (`MenuOuvert::page`).
+    Page,
     /// Le projet, ou le conteneur, choisi chez un serveur (`docker::menu`).
     Docker,
     /// Le clic droit sur un serveur de la barre latérale (`MenuOuvert::serveur`).
@@ -99,7 +99,7 @@ impl GenreMenu {
             GenreMenu::Plus => GenreMenuUi::Plus,
             GenreMenu::Clic { .. }
             | GenreMenu::Depot { .. }
-            | GenreMenu::Page { .. }
+            | GenreMenu::Page
             | GenreMenu::Docker
             | GenreMenu::Serveur
             | GenreMenu::Favori { .. } => GenreMenuUi::Actions,
@@ -118,7 +118,7 @@ impl GenreMenu {
                 copier,
                 defaut,
             } => vues_du_depot(deplacer, copier, defaut),
-            GenreMenu::Page { reservee } => pages::vues_d_une_page(reservee),
+            GenreMenu::Page => pages::vues_d_une_page(),
             GenreMenu::Docker => vues_de_docker(panneau),
             GenreMenu::Serveur => vues_du_serveur(),
             GenreMenu::Favori { premier, dernier } => favoris::vues_d_un_favori(premier, dernier),
@@ -176,8 +176,8 @@ impl Liaison {
             return actives;
         }
         let mut vues = genre.vues(c, panneau);
-        if let Some(page) = self.page_du_fond(genre) {
-            vues.extend(pages::vues_au_fond(&page));
+        if self.page_du_fond(genre).is_some() {
+            vues.extend(pages::vues_au_fond());
         }
         let actives = actives(&vues);
         poser(&self.modele_actions, vues);

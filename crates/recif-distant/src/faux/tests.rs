@@ -8,6 +8,41 @@ use super::*;
 
 mod severite;
 
+#[test]
+fn multimedia_permet_la_lecture_depuis_la_racine_seulement() {
+    let faux = Faux::default();
+    let hote = faux.multimedia("Musique du salon");
+    faux.fichier(&hote, "/Albums/Notes", "bonjour");
+    assert_eq!(
+        faux.multimedias(),
+        [Multimedia::new("Musique du salon").unwrap()]
+    );
+    assert!(faux.serveurs().is_empty());
+    assert!(matches!(
+        faux.telephones(false, &jeton()),
+        Err(Panne::AucunAppareil)
+    ));
+    let mut s = session(&faux, &hote);
+    assert_eq!(s.depart(&jeton()), Ok(chemin("/")));
+    assert_eq!(noms(&mut *s, "/").unwrap(), ["Albums"]);
+    assert_eq!(
+        ecrire(&mut *s, "/Albums", b"interdit"),
+        Err(Panne::DroitRefuse)
+    );
+    let notes = chemin("/Albums/Notes");
+    assert_eq!(
+        s.supprimer_fichier(&notes, &jeton()),
+        Err(Panne::DroitRefuse)
+    );
+    let mut lus = Vec::new();
+    s.lire(&notes, Some(3), &jeton(), &mut |bloc| {
+        lus.extend_from_slice(bloc);
+        ControlFlow::Continue(())
+    })
+    .unwrap();
+    assert_eq!(lus, b"bon");
+}
+
 /// Un jeton qui ne périme pas.
 fn jeton() -> Jeton {
     Jeton::new(Arc::default(), 0)

@@ -88,6 +88,26 @@ fn les_pages_se_retrouvent_au_lancement_suivant() {
 }
 
 #[test]
+fn les_pages_supprimees_ne_reviennent_pas_au_lancement_suivant() {
+    let b = Banc(tempfile::tempdir().unwrap());
+    b.charger(true);
+    for id in avec(|p| {
+        p.toutes()
+            .iter()
+            .map(|page| page.id.clone())
+            .collect::<Vec<_>>()
+    })
+    .unwrap()
+    {
+        changer(|p| p.supprimer(&id)).unwrap().unwrap();
+    }
+    lacher();
+    b.charger(true);
+    assert!(avec(|p| p.toutes().is_empty()).unwrap());
+    assert!(b.autres().is_empty());
+}
+
+#[test]
 fn un_fichier_abime_est_mis_de_cote_sans_toucher_aux_copies() {
     let b = Banc::sur("{ abîmé");
     let ancienne = b.0.path().join("pages.json.bak");
@@ -124,7 +144,7 @@ fn un_element_illisible_se_perd_seul_mais_reste_dans_la_copie() {
 
 #[test]
 fn un_fichier_plus_recent_se_montre_et_ne_se_reecrit_jamais() {
-    let contenu = avec_un_element().replace("\"version\":1", "\"version\":3");
+    let contenu = avec_un_element().replace("\"version\":1", "\"version\":4");
     let b = Banc::sur(&contenu);
     b.charger(true);
     assert_eq!(avec(projets).unwrap(), [Path::new(r"D:\un")]);
@@ -176,7 +196,7 @@ fn ce_qui_ne_sera_pas_retenu_se_dit_une_fois() {
     b.charger(true);
     assert_eq!(non_retenu(), None, "tout va bien");
     lacher();
-    let plus_recent = avec_un_element().replace("\"version\":1", "\"version\":3");
+    let plus_recent = avec_un_element().replace("\"version\":1", "\"version\":4");
     fs::write(b.fichier(), &plus_recent).unwrap();
     b.charger(true);
     assert_eq!(non_retenu(), Some(NON_RETENU));

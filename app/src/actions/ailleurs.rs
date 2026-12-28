@@ -17,6 +17,7 @@ pub const PAS_EN_PROFONDEUR: &str =
     "Tout lire à travers le réseau serait trop long : « Comparer » compare les deux listes";
 /// La liste n'est pas là : rien ne dit où cela irait.
 pub const PAS_LU: &str = "Ce lieu n'est pas encore lu";
+pub const LECTURE_SEULE: &str = "Ce serveur multimédia est en lecture seule";
 /// Pourquoi rien n'arrive en face : pas lu, ou le même des deux côtés.
 pub const PAS_LU_EN_FACE: &str = "Il faut en face un autre dossier, déjà lu";
 pub fn rien_ne_quitte_ce_pc() -> &'static str {
@@ -48,6 +49,9 @@ pub const PREMIER_NIVEAU_NE_SE_DEPLACE_PAS: &str =
 const PAS_ICI: &str = "Pas dans un lieu distant";
 
 pub fn sur_un_distant(action: Action, c: &Contexte) -> Reponse {
+    if c.lecture_seule && super::change_la_liste(action) {
+        return Reponse::Refusee(LECTURE_SEULE);
+    }
     Reponse::Refusee(match action {
         Action::NouveauDossier if c.a_la_racine => PAS_A_LA_RACINE,
         Action::Renommer if c.premier_niveau => PREMIER_NIVEAU_NE_SE_RENOMME_PAS,
@@ -108,6 +112,9 @@ pub fn sur_un_distant(action: Action, c: &Contexte) -> Reponse {
 /// Pourquoi rien ne va d'ici au panneau d'en face par `action`, F7 ou F8, si l'un des deux est un lieu distant. Une copie
 /// peut toujours venir sur ce PC ou en partir ; un déplacement en vient, ou reste chez son hôte.
 pub(super) fn refus_en_face(action: Action, c: &Contexte) -> Option<&'static str> {
+    if c.lecture_seule_en_face {
+        return Some(LECTURE_SEULE);
+    }
     let deplacer = action == Action::DeplacerEnFace;
     if deplacer && c.premier_niveau {
         return Some(PREMIER_NIVEAU_NE_SE_DEPLACE_PAS);
@@ -163,7 +170,8 @@ pub(super) fn menu(cible: CibleMenu, c: &Contexte) -> Vec<Option<Action>> {
         CibleMenu::Fond => {
             let creer = [Action::NouveauDossier, Action::NouveauFichier];
             // « Coller » s'y montre éteint, comme sur ce PC, tant qu'il n'y a rien à coller.
-            ([Some(Action::Coller)]
+            ((!c.lecture_seule)
+                .then_some(Some(Action::Coller))
                 .into_iter()
                 .chain(possible(Action::Annuler)))
             .chain([None])

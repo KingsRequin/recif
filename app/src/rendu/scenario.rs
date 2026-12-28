@@ -373,6 +373,9 @@ pub struct Scenario {
     /// Les serveurs et les téléphones.
     #[serde(default)]
     pub hotes: Vec<HoteDuRendu>,
+    /// Chemins UNC des partages fictifs de la section Ailleurs.
+    #[serde(default)]
+    pub partages: Vec<String>,
     /// Un élément du dossier d'essai, qui tient lieu du fichier où les serveurs se nomment ; sans lui, il n'existe pas.
     pub fichier_des_serveurs: Option<String>,
     /// Le chemin qui s'écrit à la place de celui du dossier d'essai.

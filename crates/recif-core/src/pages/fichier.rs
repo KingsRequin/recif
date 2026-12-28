@@ -16,9 +16,9 @@ use crate::magasins::{Magasin, ProgrammeChoisi};
 use crate::session::CheminRetenu;
 use crate::stockage::lire_octets;
 
-/// Tout champ de plus la change : un Récif plus ancien ne le garderait pas, et ne doit pas réécrire le fichier. La 2
-/// a les réglages des jeux et l'ordre de leur page.
-const VERSION: u64 = 2;
+/// La 2 conserve les réglages et l'ordre des jeux. La 3 permet de supprimer les pages
+/// d'origine. Un ancien Récif les recréerait, il ne doit donc pas réécrire le fichier.
+const VERSION: u64 = 3;
 
 /// Les pages lues, et ce qu'il faut savoir de leur fichier.
 #[derive(Debug)]
@@ -70,7 +70,8 @@ pub(super) fn analyser(octets: &[u8]) -> (Pages, Constat) {
         Value::Array(lues) => {
             let lues = lues.into_iter();
             let lues = lues.filter_map(|page| lire_une_page(page, fichier.version, &mut pertes));
-            let pages = rassembler(lues.collect(), fichier.prochain.as_u64().unwrap_or(1));
+            let prochain = fichier.prochain.as_u64().unwrap_or(1);
+            let pages = rassembler(lues.collect(), prochain, fichier.version);
             let constat = match pertes {
                 0 => Constat::Bon,
                 pertes => Constat::Pertes(pertes),
@@ -85,9 +86,8 @@ pub(super) fn analyser(octets: &[u8]) -> (Pages, Constat) {
     (pages, constat)
 }
 
-/// Une page sans identifiant, ou qui a celui d'une autre ou d'un lieu, en reçoit un neuf ; Projets et Jeux
-/// existent toujours.
-fn rassembler(lues: Vec<(Option<IdPage>, Page)>, prochain: u64) -> Pages {
+/// Une page sans identifiant, ou qui a celui d'une autre ou d'un lieu, en reçoit un neuf.
+fn rassembler(lues: Vec<(Option<IdPage>, Page)>, prochain: u64, version: u64) -> Pages {
     let numeros = lues.iter().filter_map(|(id, _)| id.as_ref()?.numero());
     let apres_eux = numeros.map(|numero| numero.saturating_add(1));
     let mut pages = Pages {
@@ -99,9 +99,11 @@ fn rassembler(lues: Vec<(Option<IdPage>, Page)>, prochain: u64) -> Pages {
         let id = id.unwrap_or_else(|| pages.id_neuf());
         pages.pages.push(Page { id, ..page });
     }
-    for (rang, page) in [Page::projets(), Page::jeux()].into_iter().enumerate() {
-        if pages.page(&page.id).is_none() {
-            pages.pages.insert(rang.min(pages.pages.len()), page);
+    if version < 3 {
+        for (rang, page) in [Page::projets(), Page::jeux()].into_iter().enumerate() {
+            if pages.page(&page.id).is_none() {
+                pages.pages.insert(rang.min(pages.pages.len()), page);
+            }
         }
     }
     pages

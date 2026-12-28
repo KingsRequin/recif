@@ -560,7 +560,7 @@ impl Liaison {
             Touche::Ecrire(c) => return self.ecrire(c),
             Touche::FermerRecherche => return self.fermer_la_recherche(),
             Touche::Actualiser => {
-                self.barre.relire();
+                self.barre.actualiser();
                 self.oublier_l_absence_de_docker();
             }
             _ => {}

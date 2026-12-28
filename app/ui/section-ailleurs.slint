@@ -13,6 +13,7 @@ export struct HoteDeLaBarre {
     infobulle: string,
     // Les conteneurs du serveur de la ligne au-dessus ; dans le rail, son menu les ouvre.
     docker: bool,
+    partage: bool,
     // Une lecture n'y a pas trouvé Docker.
     eteinte: bool,
 }
@@ -38,7 +39,7 @@ export component LigneHote inherits LigneAPicto {
 
     visible: !root.hote.docker || !root.rail;
     height: root.hote.docker ? (root.rail ? 0px : 28px) : root.rail ? 36px : 30px;
-    retrait: root.hote.docker ? 22px : 0px;
+    retrait: root.hote.docker || (root.hote.partage && !root.rail) ? 22px : 0px;
     couleur-du-nom: root.hote.eteinte && !root.ouvert ? Balise.texte-2 : Balise.texte;
     accessible-label: root.hote.docker ? root.hote.infobulle : root.hote.nom;
     picto: Pictos.de(root.hote.signe.picto);

@@ -80,8 +80,17 @@ impl Liaison {
                 return;
             }
             Message::Barre(rapport) => {
+                let reseau = matches!(rapport, Rapport::Reseau(_));
                 let des_serveurs = matches!(rapport, Rapport::Serveurs(_));
-                let apparus = self.barre.recevoir(rapport);
+                let apparus = self.barre.recevoir(rapport).unwrap_or_else(|message| {
+                    self.dire(message.to_owned());
+                    None
+                });
+                if (reseau || des_serveurs)
+                    && let Some(ui) = self.ui.upgrade()
+                {
+                    self.marquer_l_hote_ouvert(&ui);
+                }
                 if apparus.is_some() || des_serveurs {
                     // La page des réglages montre chaque disque et chaque serveur.
                     self.remontrer_les_reglages();

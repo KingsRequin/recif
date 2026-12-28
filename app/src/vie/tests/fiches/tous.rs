@@ -266,7 +266,7 @@ fn des_suites(mut revue: Revue) {
                 revue.faire(&Geste::Onglet(UN, 0));
                 revue.faire(&Geste::FinDeLaRecherche);
             }
-            if revue.e.fiches().is_empty() {
+            if revue.contenu().is_none_or(|(fiches, _)| fiches.is_empty()) {
                 revue.remettre();
             }
         }

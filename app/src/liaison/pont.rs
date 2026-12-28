@@ -8,7 +8,7 @@ use recif_sys::operations::Demande;
 use recif_ui::Panneaux;
 use slint::ComponentHandle;
 
-use super::actions::possibles::{a_la_racine, est_muette, montre_de};
+use super::actions::possibles::{a_la_racine, est_muette, lecture_seule, montre_de};
 use super::{Liaison, outils};
 use crate::actions::chantier::{Depot, agir_au_chantier};
 use crate::actions::{Action, Contexte, Montre, ligne};
@@ -43,6 +43,8 @@ impl Liaison {
                 montre: montre_de(self.nav.panneau()),
                 montre_en_face: en_face,
                 meme_hote: self.meme_hote_en_face(),
+                lecture_seule: lecture_seule(self.nav.panneau()),
+                lecture_seule_en_face: face.is_some_and(lecture_seule),
                 muette: est_muette(Some(self.nav.panneau())),
                 muette_en_face: est_muette(face),
                 ..Contexte::default()

@@ -3,6 +3,7 @@
 mod configuration;
 #[cfg(any(test, feature = "garde-essais"))]
 mod essai;
+mod multimedia;
 pub(crate) mod sdk;
 
 use std::net::{Ipv4Addr, SocketAddr};
@@ -23,7 +24,7 @@ use crate::{Annuaire, Appareil, Lointain, Serveur};
 #[cfg(any(test, feature = "garde-essais"))]
 pub use essai::HoteDEssai;
 
-/// Les serveurs et les téléphones de l'utilisateur.
+/// Les serveurs SSH, les téléphones et les serveurs multimédias de l'utilisateur.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Vrais;
 
@@ -128,6 +129,12 @@ impl Annuaire for Vrais {
                 let mut session = SessionAdb::ouvrir(Arc::new(poste()), serie, jeton)?;
                 session.noter_dans(suivi(hote));
                 Ok(Box::new(session))
+            }
+            Hote::Multimedia(nom) => {
+                if jeton.perime() {
+                    return Err(Panne::Arretee);
+                }
+                Ok(Box::new(multimedia::Session(nom.clone())))
             }
         }
     }

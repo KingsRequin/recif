@@ -34,7 +34,7 @@ impl PagesMontrees {
         }
     }
 
-    /// `pages` : `None` tant que leur fichier ne s'est pas laissé lire. Projets et Jeux, qui existent toujours,
+    /// `pages` : `None` tant que leur fichier ne s'est pas laissé lire. Les pages initiales
     /// se montrent alors en gris et sans nombre.
     pub fn montrer(&mut self, pages: Option<&Pages>) {
         let (ids, vues) = match pages {

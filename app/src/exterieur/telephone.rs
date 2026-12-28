@@ -5,8 +5,6 @@ use std::time::Duration;
 use recif_core::apercu::Jeton;
 use recif_distant::{Annuaire, Appareil, Vrais, installation, jumelage};
 
-use super::{Exterieur, HOTES_D_ESSAI};
-
 pub enum Demande {
     Installer,
     Verifier,
@@ -19,12 +17,6 @@ pub enum Suite {
     Associe,
     Ouvrir(Appareil),
     Echec(&'static str),
-}
-
-impl Exterieur {
-    pub fn ajout_reel(&self) -> bool {
-        matches!(self, Self::Reel) && HOTES_D_ESSAI.with_borrow(Option::is_none)
-    }
 }
 
 impl Demande {

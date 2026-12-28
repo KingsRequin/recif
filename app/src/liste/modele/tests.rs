@@ -1,6 +1,6 @@
 //! Les essais du modèle : ses cellules, et ce que sa mémoire garde.
 
-use recif_core::distant::{Alias, Hote};
+use recif_core::distant::{Alias, Hote, Multimedia};
 use recif_core::entree::{DateLocale, Entree, Ouverture};
 use std::ffi::OsStr;
 
@@ -506,7 +506,8 @@ fn chaque_picto_des_familles_est_connu_de_slint_et_inversement() {
     }
     let hote = |hote: Option<Hote>| signe_de_l_hote(hote.as_ref()).picto;
     let serveur = Hote::Serveur(Alias::new("alpha").unwrap());
-    let des_hotes = [hote(None), hote(Some(serveur))];
+    let multimedia = Hote::Multimedia(Multimedia::new("Box du salon").unwrap());
+    let des_hotes = [hote(None), hote(Some(serveur)), hote(Some(multimedia))];
     let des_lieux: Vec<String> = (lieux::pictos().map(str::to_owned))
         .chain(des_hotes.map(String::from))
         .chain([PICTO_DE_DOCKER.to_owned()])

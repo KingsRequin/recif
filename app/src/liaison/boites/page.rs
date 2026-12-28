@@ -205,15 +205,27 @@ impl Liaison {
 
     /// « Supprimer la page » : la boîte le demande, et dit que rien ne bouge sur le disque.
     pub(in crate::liaison) fn demander_la_suppression_de_la_page(&mut self, id: IdPage) {
-        if self.boite.is_some() || id.est_reservee() {
+        if self.boite.is_some() {
             return;
         }
-        let page = pages::avec(|p| p.page(&id).map(|p| (p.nom.clone(), p.elements.len())));
+        let page = pages::avec(|pages| {
+            let p = pages.page(&id)?;
+            let message = if id == IdPage::jeux() {
+                concat!(
+                    "La page et ses réglages seront supprimés. Les jeux resteront installés. ",
+                    "Ctrl+Z permet de rétablir la page."
+                )
+                .to_owned()
+            } else {
+                message_de_suppression(p.elements.len())
+            };
+            Some((p.nom.clone(), message))
+        });
         match page {
-            Ok(Some((nom, fiches))) => self.demander_confirmation(
+            Ok(Some((nom, message))) => self.demander_confirmation(
                 Boite::SuppressionDePage(id),
                 format!("Supprimer la page « {nom} » ?"),
-                message_de_suppression(fiches),
+                message,
                 SUPPRIMER,
             ),
             Ok(None) => self.dire(PAGE_PARTIE.to_owned()),

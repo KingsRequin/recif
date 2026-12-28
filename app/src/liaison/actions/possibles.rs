@@ -36,6 +36,14 @@ pub(in crate::liaison) fn a_la_racine(panneau: &Panneau) -> bool {
     (panneau.lieu_distant()).is_some_and(|lieu| lieu.chemin == CheminDistant::racine())
 }
 
+/// Un serveur multimédia reste en lecture seule, y compris pendant sa connexion.
+pub(in crate::liaison) fn lecture_seule(panneau: &Panneau) -> bool {
+    panneau
+        .ailleurs()
+        .and_then(|a| a.hote())
+        .is_some_and(|h| h.est_multimedia())
+}
+
 /// Vrai si ce panneau montre une liste d'avant le silence de son partage.
 pub(in crate::liaison) fn est_muette(panneau: Option<&Panneau>) -> bool {
     panneau.is_some_and(|panneau| panneau.gardee().is_some())
@@ -139,6 +147,8 @@ impl Liaison {
             montre: montre_de(self.nav.panneau()),
             montre_en_face: self.face_visible().map(montre_de).unwrap_or_default(),
             meme_hote: self.meme_hote_en_face(),
+            lecture_seule: lecture_seule(self.nav.panneau()),
+            lecture_seule_en_face: self.face_visible().is_some_and(lecture_seule),
             pas_lu: !self.nav.panneau().peut_recevoir_ailleurs(),
             a_la_racine: a_la_racine(self.nav.panneau()),
             racine_en_face: self.face_visible().is_some_and(a_la_racine),

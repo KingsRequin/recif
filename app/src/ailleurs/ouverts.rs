@@ -151,7 +151,10 @@ thread_local! {
 pub fn reste_a_renvoyer() -> bool {
     OUVERTS.with_borrow(|registre| {
         let mut copies = registre.copies.values();
-        copies.any(|ouverte| ouverte.part || ouverte.vue.a_proposer().is_some())
+        copies.any(|ouverte| {
+            !ouverte.fiche.lieu.hote.est_multimedia()
+                && (ouverte.part || ouverte.vue.a_proposer().is_some())
+        })
     })
 }
 
@@ -220,6 +223,16 @@ pub fn inscrire(numero: u64, mut fiche: Fiche) {
 
 pub fn fiche(numero: u64) -> Option<Fiche> {
     OUVERTS.with_borrow(|registre| Some(registre.copies.get(&numero)?.fiche.clone()))
+}
+
+/// Une modification de cette copie reste sur ce PC.
+pub fn locale_seulement(numero: u64) -> bool {
+    OUVERTS.with_borrow(|registre| {
+        registre
+            .copies
+            .get(&numero)
+            .is_some_and(|ouverte| ouverte.fiche.lieu.hote.est_multimedia())
+    })
 }
 
 /// Elle n'est pas arrivée : il n'en reste rien.
@@ -301,11 +314,14 @@ fn proposer(numero: u64) {
             }
             (None, _) => format!("{nom} a changé."),
         };
+        if ouverte.fiche.lieu.hote.est_multimedia() {
+            return Some(format!("{debut} {ou} est en lecture seule. La copie reste sur ce PC."));
+        }
         Some(format!("{debut} Renvoyer sur {ou} ?"))
     });
     match texte {
         // Sans fenêtre où le dire, elle ne part pas : elle se propose.
-        Some(_) if RENVOI && renvoyer_sans_clic(numero) => {}
+        Some(_) if RENVOI && !locale_seulement(numero) && renvoyer_sans_clic(numero) => {}
         Some(texte) => proposer_le_renvoi(numero, texte),
         None => retirer_le_renvoi(numero),
     }
@@ -350,6 +366,9 @@ pub fn commencer_un_renvoi(numero: u64) -> Option<(PathBuf, Fiche, bool)> {
     let copies = Copies::du_fil()?;
     let (fiche, recreer) = OUVERTS.with_borrow_mut(|registre| {
         let ouverte = registre.copies.get_mut(&numero).filter(|o| !o.part)?;
+        if ouverte.fiche.lieu.hote.est_multimedia() {
+            return None;
+        }
         ouverte.part = true;
         ouverte.envoyee = None;
         ouverte.raison = None;

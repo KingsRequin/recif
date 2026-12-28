@@ -77,6 +77,56 @@ fn du_tableau(action: Action, telephone: bool, un_dossier: bool) -> Dit {
 }
 
 #[test]
+fn un_serveur_multimedia_se_copie_vers_ce_pc_sans_pouvoir_etre_modifie() {
+    let c = Copie::nouvelle();
+    let lieux = &c.e.fictif.lieux;
+    let hote = lieux.multimedia("Maison");
+    lieux.fichier(&hote, "/Fichiers/été.md", "abc");
+    aller(c.e.numero, Lieu::ailleurs(lieu(hote.clone(), "/Fichiers")));
+    c.tourner();
+    c.e.choisir(0);
+    let ici = contexte(c.e.numero);
+    let avant = lieux.tout(&hote);
+    for action in [
+        Action::Couper,
+        Action::Coller,
+        Action::Renommer,
+        Action::Supprimer,
+        Action::SupprimerDefinitivement,
+        Action::NouveauDossier,
+        Action::NouveauFichier,
+        Action::DeplacerEnFace,
+        Action::Terminal,
+        Action::ClaudeCode,
+        Action::Codex,
+    ] {
+        assert!(!ligne(action, &ici).active, "{action:?}");
+        c.agir(action);
+    }
+    for cible in [CibleMenu::Lignes, CibleMenu::Fond] {
+        assert!(
+            lignes_du_menu(cible, &ici)
+                .into_iter()
+                .flatten()
+                .all(|l| l.active)
+        );
+    }
+    c.e.texte("x", true, false);
+    c.presser(Key::Delete);
+    assert!(c.question().is_none());
+    assert!(c.e.fictif.lances.borrow().is_empty());
+    assert!(ligne(Action::Copier, &ici).active);
+    assert!(ligne(Action::CopierChemin, &ici).active);
+    c.f7();
+    assert_eq!(c.arrives()["été.md"], "abc");
+    assert_eq!(lieux.tout(&hote), avant);
+    c.choisir_en_face(0);
+    let face = contexte(c.e.numero);
+    assert!(face.lecture_seule_en_face);
+    assert!(!ligne(Action::CopierEnFace, &face).active);
+}
+
+#[test]
 fn le_tableau_du_plan_est_vrai_chez_un_serveur() {
     le_tableau_du_plan_est_vrai(false);
 }

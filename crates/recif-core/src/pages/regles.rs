@@ -105,10 +105,12 @@ proptest! {
                         prop_assert!(donnes.insert(id), "un identifiant a resservi");
                     }
                 }
+                _ if pages.toutes().is_empty() => continue,
                 Geste::Supprimer(rang) => {
                     let (id, _) = vises(&pages, rang, &[]);
                     let supprimee = pages.supprimer(&id);
-                    prop_assert_eq!(supprimee.is_none(), id.est_reservee());
+                    prop_assert_eq!(supprimee.as_ref(), avant.page(&id));
+                    prop_assert!(pages.page(&id).is_none());
                 }
                 Geste::Ajouter(rang, elements) => {
                     let (id, _) = vises(&pages, rang, &[]);
@@ -128,7 +130,7 @@ proptest! {
                 Geste::Effacer(rang) => {
                     let (id, _) = vises(&pages, rang, &[]);
                     let suppression = pages.effacer(&id);
-                    prop_assert_eq!(suppression.is_none(), id.est_reservee());
+                    prop_assert!(suppression.is_some());
                     if let Some(suppression) = suppression {
                         let defait = pages.defaire(GesteDePage::Suppression(suppression));
                         prop_assert_eq!(defait, Defait::Fait);

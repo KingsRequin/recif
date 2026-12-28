@@ -74,14 +74,16 @@ fn le_menu_du_fond_modifie_et_supprime_la_page() {
             (action, libelle.to_owned(), pourquoi.map(str::to_owned))
         })
     };
-    // Celles d'origine ne se suppriment pas, même choisies.
     for page in ["Projets", "Jeux"] {
         e.taper_l_adresse(page);
-        let toujours = "Projets et Jeux restent toujours";
-        assert_eq!(e.fin_du_fond(), fond(Some(toujours)), "{page}");
+        assert_eq!(e.fin_du_fond(), fond(None), "{page}");
         e.ui.invoke_choisir_action(ActionUi::SupprimerLaPage);
         e.tourner();
-        assert_eq!(e.ui.global::<Boites>().get_genre(), GenreBoite::Aucune);
+        assert_eq!(
+            e.ui.global::<Boites>().get_genre(),
+            GenreBoite::Confirmation
+        );
+        e.renoncer();
     }
     e.taper_l_adresse("a trier");
     assert_eq!(e.fin_du_fond(), fond(None));

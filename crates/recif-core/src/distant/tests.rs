@@ -24,6 +24,48 @@ fn telephone(serie: &str, ou: &str) -> LieuDistant {
 }
 
 #[test]
+fn multimedia_se_retrouve_sans_citer_le_serveur_dans_le_journal() {
+    let hote = Hote::Multimedia(Multimedia::new("Médiathèque maison").unwrap());
+    assert!(hote.est_multimedia());
+    let ici = LieuDistant {
+        hote,
+        chemin: chemin("/Données/Photos"),
+    };
+    assert_eq!(ici.affiche(), r"Ce PC\Médiathèque maison\Données\Photos");
+    assert_eq!(ici.a_copier(), Some(ici.affiche()));
+    assert_eq!(ici.avec(chemin("/")).affiche(), r"Ce PC\Médiathèque maison");
+    assert!(!format!("{ici:?}").contains("maison"));
+    let texte = serde_json::to_string(&ici).unwrap();
+    assert_eq!(serde_json::from_str::<LieuDistant>(&texte).unwrap(), ici);
+}
+
+#[test]
+fn multimedia_ne_prend_ni_adresse_ni_chemin_ambigu() {
+    for nom in [
+        "",
+        " ",
+        ".",
+        "..",
+        r"\\nom",
+        "a/b",
+        "http://ici",
+        "a\nb",
+        "a\u{202e}b",
+        "a ",
+    ] {
+        assert!(Multimedia::new(nom).is_none());
+    }
+    for texte in [
+        r#"{"serveur":"alpha","multimedia":"beta","chemin":"/"}"#,
+        r#"{"multimedia":"https://nom","chemin":"/"}"#,
+        r#"{"multimedia":"beta","chemin":"/a\\b"}"#,
+        r#"{"multimedia":"beta","chemin":[47,255]}"#,
+    ] {
+        assert!(serde_json::from_str::<LieuDistant>(texte).is_err());
+    }
+}
+
+#[test]
 fn un_chemin_se_nettoie_se_joint_et_remonte() {
     let jeux = chemin("//srv///jeux/");
     assert_eq!(jeux.octets(), b"/srv/jeux");

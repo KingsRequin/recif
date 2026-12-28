@@ -185,13 +185,18 @@ fn modifier_part_de_ce_que_la_page_est() {
     // Son propre nom lui reste permis ; sans rien changer, rien ne se note.
     e.valider();
     assert_eq!(e.toutes(), avant);
-    e.choix_du_menu(JEUX, ActionUi::ModifierLaPage);
-    e.remplir("À jouer", Picto::Etoile, Couleur::Sons);
-    e.valider();
-    assert_eq!(e.toutes()[1].0, "À jouer");
-    assert_eq!(e.toutes()[1].1, Picto::Etoile);
-    e.texte("z", true, false);
-    assert_eq!(e.toutes(), avant);
+    for (rang, nom) in [(JEUX, "À jouer"), (PROJETS, "Atelier")] {
+        e.choix_du_menu(rang, ActionUi::ModifierLaPage);
+        e.remplir(nom, Picto::Etoile, Couleur::Sons);
+        e.valider();
+        let pages = e.toutes();
+        let page = &pages[rang as usize];
+        assert_eq!(page.0, nom);
+        assert_eq!(page.1, Picto::Etoile);
+        assert_eq!(page.2, Couleur::Sons);
+        e.texte("z", true, false);
+        assert_eq!(e.toutes(), avant);
+    }
 }
 
 #[test]
@@ -221,27 +226,28 @@ fn supprimer_se_confirme_et_rien_ne_bouge_sur_le_disque() {
 }
 
 #[test]
-fn projets_et_jeux_ne_se_suppriment_pas() {
+fn les_deux_pages_initiales_se_suppriment_et_se_retablissent() {
     let e = Essai::neuf();
-    e.creee("Une");
-    let ligne = |rang| {
-        e.menu_de_la_page(rang);
-        let lignes = e.ui.get_menu_actions();
-        let actions: Vec<_> = lignes.iter().filter(|l| !l.separateur).collect();
-        assert_eq!(actions.len(), 4);
-        assert!(actions[..3].iter().all(|l| l.active));
-        let supprimer = actions[3].clone();
-        assert_eq!(supprimer.action, ActionUi::SupprimerLaPage);
-        (supprimer.active, supprimer.pourquoi.to_string())
-    };
-    let raison = "Projets et Jeux restent toujours".to_owned();
-    assert_eq!(ligne(PROJETS), (false, raison.clone()));
-    assert_eq!(ligne(JEUX), (false, raison));
-    assert_eq!(ligne(2), (true, String::new()));
-    // Même choisie, la ligne éteinte ne fait rien.
-    e.choix_du_menu(JEUX, ActionUi::SupprimerLaPage);
-    assert_eq!(e.boite(), GenreBoite::Aucune);
-    assert_eq!(e.noms_des_pages().len(), 3);
+    let avant = e.toutes();
+    let disque = e.disque();
+    for rang in [JEUX, PROJETS] {
+        e.choix_du_menu(rang, ActionUi::SupprimerLaPage);
+        assert_eq!(e.boite(), GenreBoite::Confirmation);
+        if rang == JEUX {
+            assert!(
+                e.ui.global::<Boites>()
+                    .get_message()
+                    .contains("resteront installés")
+            );
+        }
+        e.confirmer();
+    }
+    assert!(e.toutes().is_empty());
+    assert_eq!(e.disque(), disque);
+    e.texte("z", true, false);
+    assert_eq!(e.noms_des_pages(), ["Projets"]);
+    e.texte("z", true, false);
+    assert_eq!(e.toutes(), avant);
 }
 
 #[test]

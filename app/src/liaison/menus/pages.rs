@@ -20,7 +20,6 @@ fn presence_ui(presence: Presence) -> PresenceUi {
     }
 }
 
-const TOUJOURS_LA: &str = "Projets et Jeux restent toujours";
 const PAS_LUES: &str = "Le fichier des pages ne se lit pas encore";
 
 /// Ce que propose le menu d'une page.
@@ -53,11 +52,9 @@ fn ligne(action: ActionUi, libelle: &str, refus: Option<&str>) -> LigneAction {
     }
 }
 
-/// Un séparateur, puis ce qui change une page ; `modifier` : ce que dit la première ligne. Projets et Jeux ne se
-/// suppriment pas (R1213), et rien ne change tant que les pages ne se sont pas laissé lire.
-fn changer_une_page(modifier: &str, reservee: bool) -> [LigneAction; 3] {
+/// Un séparateur, puis ce qui change une page ; `modifier` : ce que dit la première ligne.
+fn changer_une_page(modifier: &str) -> [LigneAction; 3] {
     let pas_lues = pages::avec(|_| ()).err().map(|_| PAS_LUES);
-    let gardee = reservee.then_some(TOUJOURS_LA).or(pas_lues);
     [
         LigneAction {
             separateur: true,
@@ -66,25 +63,25 @@ fn changer_une_page(modifier: &str, reservee: bool) -> [LigneAction; 3] {
         ligne(ActionUi::ModifierLaPage, modifier, pas_lues),
         LigneAction {
             danger: true,
-            ..ligne(ActionUi::SupprimerLaPage, "Supprimer la page", gardee)
+            ..ligne(ActionUi::SupprimerLaPage, "Supprimer la page", pas_lues)
         },
     ]
 }
 
 /// Les lignes du menu d'une page de la barre latérale.
-pub(super) fn vues_d_une_page(reservee: bool) -> Vec<LigneAction> {
+pub(super) fn vues_d_une_page() -> Vec<LigneAction> {
     let dans_un_onglet = ActionUi::OuvrirLaPageDansUnOnglet;
     let mut vues = vec![
         ligne(ActionUi::OuvrirLaPage, "Ouvrir", None),
         ligne(dans_un_onglet, "Ouvrir dans un nouvel onglet", None),
     ];
-    vues.extend(changer_une_page("Modifier…", reservee));
+    vues.extend(changer_une_page("Modifier…"));
     vues
 }
 
-/// Ce que le menu du fond de `page` a de plus que celui d'un dossier.
-pub(super) fn vues_au_fond(page: &IdPage) -> [LigneAction; 3] {
-    changer_une_page("Modifier la page…", page.est_reservee())
+/// Ce que le menu du fond de la page a de plus que celui d'un dossier.
+pub(super) fn vues_au_fond() -> [LigneAction; 3] {
+    changer_une_page("Modifier la page…")
 }
 
 impl Liaison {
@@ -107,8 +104,7 @@ impl Liaison {
         if self.boite.is_some() || !self.quitter_le_renommage() {
             return;
         }
-        let reservee = id.est_reservee();
-        self.ouvrir_menu(GenreMenu::Page { reservee }, (x, y), y, None);
+        self.ouvrir_menu(GenreMenu::Page, (x, y), y, None);
         if let Some(menu) = &mut self.menu_actions {
             menu.page = Some(id);
         }

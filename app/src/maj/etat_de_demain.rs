@@ -92,21 +92,19 @@ fn les_reglages() {
 
 #[test]
 fn les_pages() {
-    let exemple = json!({ "version": 2, "prochain": 4, "pages": [
-        { "id": "projets", "nom": "Projets", "picto": "folder-kanban", "couleur": "mixage",
-            "elements": [{ "chemin": "C:\\p", "est_dossier": true, "nom": "Le mien" }] },
-        { "id": "jeux", "nom": "Jeux", "picto": "gamepad-2", "couleur": "jeux", "ordre": "nom",
+    let exemple = json!({ "version": 3, "prochain": 4, "pages": [
+        { "id": "jeux", "nom": "Arcade", "picto": "book-open", "couleur": "anis", "ordre": "nom",
             "elements": [{ "chemin": "C:\\j", "est_dossier": true, "jeu": { "masque": true } }] },
+        { "id": "page-3", "nom": "Notes", "picto": "folder-kanban", "couleur": "mixage",
+            "elements": [{ "chemin": "C:\\p", "est_dossier": true, "nom": "Le mien" }] },
     ] });
     let relu = se_relit(&exemple, pages::lire);
     assert!(matches!(relu.constat, Constat::Bon), "{:?}", relu.constat);
-    let elements = relu
-        .pages
-        .page(&pages::IdPage::jeux())
-        .unwrap()
-        .elements
-        .len();
-    assert_eq!(elements, 1);
+    assert!(relu.pages.page(&pages::IdPage::projets()).is_none());
+    let jeux = relu.pages.page(&pages::IdPage::jeux()).unwrap();
+    assert_eq!(jeux.nom, "Arcade");
+    assert_eq!(jeux.elements.len(), 1);
+    est_ce_qui_s_ecrit(&exemple, &relu.pages);
 }
 
 #[test]

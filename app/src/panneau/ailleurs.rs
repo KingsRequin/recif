@@ -96,6 +96,7 @@ impl AilleursMontre {
             (Hote::Serveur(alias), true) => format!("Lecture chez {}…", alias.texte()),
             (Hote::Telephone(_), false) => "Connexion au téléphone…".to_owned(),
             (Hote::Telephone(_), true) => "Lecture du téléphone…".to_owned(),
+            (Hote::Multimedia(nom), _) => format!("Lecture de {}…", nom.texte()),
         }
     }
 }

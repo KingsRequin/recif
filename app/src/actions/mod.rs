@@ -175,6 +175,9 @@ pub struct Contexte {
     pub montre_en_face: Montre,
     /// Les deux panneaux sont chez le même hôte distant.
     pub meme_hote: bool,
+    /// Les serveurs multimédias de Ce PC se parcourent en lecture seule.
+    pub lecture_seule: bool,
+    pub lecture_seule_en_face: bool,
     /// Le lieu distant montré n'est pas lu : rien ne s'y crée.
     pub pas_lu: bool,
     /// La liste montre la racine d'un lieu distant : aucun dossier n'y naît (R2357).

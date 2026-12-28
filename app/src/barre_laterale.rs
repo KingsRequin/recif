@@ -10,6 +10,7 @@ pub mod ailleurs;
 pub mod favoris;
 pub mod lieux;
 pub mod pages;
+mod reseau;
 mod suivi_espace;
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -53,6 +54,7 @@ pub enum Rapport {
     Espace(char, Option<(u64, u64)>),
     /// Les serveurs que ce PC sait joindre.
     Serveurs(ServeursLus),
+    Reseau(reseau::Lecture),
 }
 
 /// La barre latérale d'une fenêtre.
@@ -99,6 +101,20 @@ impl BarreLaterale {
     pub fn relire(&mut self) {
         self.relire_disques();
         self.relire_les_hotes();
+        self.hotes.reseau.relire(&self.retour);
+        self.hotes.montrer();
+    }
+
+    pub fn actualiser(&mut self) {
+        self.hotes.reseau.actualiser_disques(&self.retour);
+        self.relire();
+    }
+
+    pub fn ouvrir_reseau(&mut self, rang: usize) -> Option<std::path::PathBuf> {
+        let i = rang.checked_sub(self.hotes.debut_reseau())?;
+        let dossier = self.hotes.reseau.ouvrir(i, &self.retour);
+        self.hotes.montrer();
+        dossier
     }
 
     pub fn relire_les_hotes(&mut self) {
@@ -212,8 +228,8 @@ impl BarreLaterale {
     /// puis la lecture suivante part si une demande est venue pendant elle. Pour la liste des
     /// disques, rend les lettres apparues depuis la précédente (des onglets ont pu perdre leur
     /// disque, voir [`Self::a_le_disque`], ou le retrouver).
-    pub fn recevoir(&mut self, rapport: Rapport) -> Option<Vec<char>> {
-        match rapport {
+    pub fn recevoir(&mut self, rapport: Rapport) -> Result<Option<Vec<char>>, &'static str> {
+        Ok(match rapport {
             Rapport::Disques(disques) => {
                 let apparus = self.disques.apparus(&disques);
                 let relancer = self.disques.recue(disques);
@@ -230,11 +246,19 @@ impl BarreLaterale {
                 }
                 None
             }
+            Rapport::Reseau(lu) => {
+                let erreur = self.hotes.reseau.recevoir(lu);
+                self.hotes.montrer();
+                if let Some(message) = erreur {
+                    return Err(message);
+                }
+                None
+            }
             Rapport::Serveurs(lus) => {
                 self.hotes.recevoir(lus, &self.retour);
                 None
             }
-        }
+        })
     }
 
     /// Ce que la barre attend encore de ses ouvriers (disques, espace) ; vide au repos.

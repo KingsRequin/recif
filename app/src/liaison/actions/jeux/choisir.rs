@@ -14,6 +14,7 @@ use crate::incidents::sur_la_boucle;
 use crate::liaison::actions::ajout::ajouter;
 use crate::liaison::actions::page::Change;
 use crate::liaison::avis::dire_a;
+use crate::liaison::boites::page::PAGE_PARTIE;
 use crate::liaison::{Liaison, agir};
 use crate::{exterieur, jeux, pages, vie};
 
@@ -25,9 +26,13 @@ fn nom_de(chemin: &Path) -> String {
 }
 
 /// Les jeux de la page, masqués compris, d'après le dernier relevé.
-fn connu(chemin: &Path) -> bool {
-    let jeux = jeux::avec(|releve| pages::avec(|pages| pages.jeux(releve)));
-    jeux.is_ok_and(|jeux| jeux.iter().any(|jeu| meme_chemin(&jeu.chemin, chemin)))
+fn connu(chemin: &Path) -> Result<bool, &'static str> {
+    pages::avec(|pages| {
+        pages.page(&IdPage::jeux()).ok_or(PAGE_PARTIE)?;
+        let jeux = jeux::avec(|releve| pages.jeux(releve));
+        Ok(jeux.iter().any(|jeu| meme_chemin(&jeu.chemin, chemin)))
+    })
+    .unwrap_or(Err(pages::PAS_ENCORE_LUES))
 }
 
 impl Liaison {
@@ -84,8 +89,10 @@ impl Liaison {
         };
         self.choisir_dans(boite, |liaison, dossier| {
             let mut element = Element::nouveau(dossier.clone(), true);
-            if connu(&dossier) {
-                return poser(liaison, element);
+            match connu(&dossier) {
+                Err(avis) => return liaison.dire(avis.into()),
+                Ok(true) => return poser(liaison, element),
+                Ok(false) => {}
             }
             let titre = format!("Choisir le programme de {}", nom_de(&dossier));
             liaison.choisir_un_programme(titre, dossier, |liaison, programme| {
@@ -96,8 +103,10 @@ impl Liaison {
     }
 
     fn regler_le_jeu(&mut self, chemin: &Path, nom: &str, quoi: &str, reglage: Reglage) {
-        if !connu(chemin) {
-            return self.dire(JEU_PARTI.into());
+        match connu(chemin) {
+            Err(avis) => return self.dire(avis.into()),
+            Ok(false) => return self.dire(JEU_PARTI.into()),
+            Ok(true) => {}
         }
         self.changer_la_page(|pages| {
             let geste = jeux::avec(|releve| pages.regler_un_jeu(releve, chemin, reglage));

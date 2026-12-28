@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Genre, LieuDistant, NomDistant, OctetsEcrits};
+use super::{Genre, LieuDistant, Multimedia, NomDistant, OctetsEcrits};
 
 /// Celle de ce qui s'écrit ici. Une autre ne se lit pas : ce qu'elle voudrait dire n'est pas connu.
 const VERSION: u32 = 1;
@@ -72,8 +72,15 @@ impl Poses {
         if ecrits.version != VERSION || combien == 0 || combien > AU_PLUS {
             return None;
         }
+        let multimedia = ecrits.de.hote.est_multimedia();
+        if multimedia && ecrits.coupes {
+            return None;
+        }
         let elements = ecrits.elements.into_iter().map(|(nom, genre)| {
             let nom = NomDistant::new(nom.octets())?;
+            if multimedia && !Multimedia::chemin_valide(nom.octets()) {
+                return None;
+            }
             Some((nom, *GENRES.get(usize::from(genre))?))
         });
         let elements = elements.collect::<Option<Vec<_>>>()?;
@@ -120,6 +127,16 @@ mod tests {
             octets.extend([0; 13]);
             assert!(Poses::lire(&octets) == Some(poses));
         }
+    }
+
+    #[test]
+    fn sur_un_serveur_multimedia_seule_la_copie_de_noms_windows_se_relit() {
+        let mut p = poses(Hote::Multimedia(Multimedia::new("Maison").unwrap()));
+        assert!(Poses::lire(&p.ecrire().unwrap()).is_none());
+        p.elements.truncate(2);
+        assert_eq!(Poses::lire(&p.ecrire().unwrap()).as_ref(), Some(&p));
+        p.coupes = true;
+        assert!(Poses::lire(&p.ecrire().unwrap()).is_none());
     }
 
     /// N'importe quel programme peut écrire ce format.

@@ -17,8 +17,8 @@ photos et leurs détails, les jeux et les serveurs des images de cette page sont
 - **Recherche** dans le dossier ou sur tous les disques, filtre en tapant.
 - **Actions** : copier, déplacer, supprimer par le moteur de Windows, avec la corbeille et Ctrl+Z ; renommer plusieurs éléments,
   compresser, extraire, trouver les doublons, étiqueter en couleur.
-- **Pages** : des dossiers réunis sans les déplacer. Projets et Jeux existent déjà ; on en crée d'autres.
-- **Ailleurs** : les serveurs de `~/.ssh/config`, leurs conteneurs Docker, un téléphone Android, les partages réseau.
+- **Pages** : des dossiers réunis sans les déplacer. Créez vos pages, personnalisez ou supprimez celles fournies au départ, Projets et Jeux.
+- **Ailleurs** : les serveurs de `~/.ssh/config`, leurs conteneurs Docker, un téléphone Android, les serveurs multimédias de « Ce PC » et les partages Windows.
 - **Thème** clair ou sombre, raccourcis à changer, réglages dans un fichier texte.
 
 Le détail est dans [docs/fonctions.md](docs/fonctions.md).

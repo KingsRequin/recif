@@ -157,7 +157,11 @@ impl Liaison {
     /// Le premier bouton de l'avis gardé de ce `rang`.
     pub(in crate::liaison) fn agir_sur_l_avis_garde(&mut self, rang: i32) {
         if let Some(numero) = copie(rang) {
-            self.renvoyer_la_copie(numero);
+            if ouverts::locale_seulement(numero) {
+                self.montrer_la_copie(numero);
+            } else {
+                self.renvoyer_la_copie(numero);
+            }
         } else if let Some(dossier) = dossier(rang) {
             self.ouvrir_le_lieu(Lieu::sur(dossier), true);
         } else {
@@ -172,16 +176,19 @@ impl Liaison {
         };
         let montre = GARDES.with_borrow(|gardes| {
             let (rang, avis) = gardes.avis.last()?;
+            let locale = avis.copie.is_some_and(ouverts::locale_seulement);
             Some(AvisGardeUi {
                 rang: *rang,
                 avis: barre_bas::citation(&avis.dit()),
                 second: match avis.copie {
+                    Some(_) if locale => "",
                     Some(_) => "Montrer la copie",
                     None if avis.manquants.is_empty() => "",
                     None => "Détails",
                 }
                 .into(),
                 geste: match (avis.copie, avis.originaux()) {
+                    (Some(_), _) if locale => "Montrer la copie".to_owned(),
                     (Some(_), _) => "Renvoyer".to_owned(),
                     (None, None) if avis.dossier.is_some() => "Montrer".to_owned(),
                     (None, None) => String::new(),

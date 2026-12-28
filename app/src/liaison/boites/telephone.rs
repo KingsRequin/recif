@@ -52,7 +52,7 @@ impl Liaison {
                 return true;
             }
             let ajout = ui.global::<AjoutTelephone>();
-            if !exterieur::avec(Exterieur::ajout_reel) {
+            if !exterieur::avec(Exterieur::hotes_reels) {
                 ajout.set_message("Aucune connexion dans la fenêtre d’essai.".into());
                 return true;
             }

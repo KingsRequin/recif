@@ -1,5 +1,5 @@
 # La section Pages de la barre latérale avec plusieurs pages créées, la troisième ouverte, et « Nouvelle page »
-# survolée dessous ; puis le menu de Jeux, qui ne se supprime pas ; puis le rail et l'infobulle.
+# survolée dessous ; puis le menu de Jeux ; puis le rail et l'infobulle.
 # Rendu par `just rendu barre-pages` (format : app/src/rendu/scenario.rs).
 largeur = 1440
 hauteur = 800

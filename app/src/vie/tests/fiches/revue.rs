@@ -211,10 +211,21 @@ impl Revue {
         self.e.tenue == IdPage::jeux()
     }
 
-    /// Les pages, sans celle de l'essai : Projets puis Jeux viennent toujours en tête.
+    /// La page de l'essai peut avoir disparu jusqu'à l'annulation.
+    pub(super) fn contenu(&self) -> Option<(Vec<String>, Vec<String>)> {
+        pages::avec(|p| p.page(&self.e.tenue).is_some())
+            .unwrap()
+            .then(|| (self.e.fiches(), self.e.noms()))
+    }
+
+    /// Les autres pages gardent leur identité même si leur rang change.
     fn autres_pages(&self) -> Vec<(String, Picto, Couleur, usize)> {
         let mut toutes = self.e.toutes();
-        toutes.remove(usize::from(self.aux_jeux()));
+        let rang =
+            pages::avec(|p| p.toutes().iter().position(|page| page.id == self.e.tenue)).unwrap();
+        if let Some(rang) = rang {
+            toutes.remove(rang);
+        }
         toutes
     }
 
@@ -227,7 +238,7 @@ impl Revue {
         let confirmation_avant = e.boite_ouverte();
         let coupes = |f: &Option<Fichiers>| f.clone().filter(|f| f.coupes);
         let coupes_avant = coupes(&e.fictif.presse_papiers.borrow());
-        let (fiches, noms) = (e.fiches(), e.noms());
+        let avant = self.contenu();
         let autres_pages = self.autres_pages();
         e.oublier();
         self.recit.push(format!("{geste:?} ({liste:?})"));
@@ -259,8 +270,14 @@ impl Revue {
             assert!(apres.is_none() || apres == coupes_avant, "{}", recit());
         }
         // Le champ ouvert sur un vrai élément ne nomme pas sa fiche.
+        let apres = self.contenu();
         if partout && matches!(geste, Geste::Nommer(_)) {
-            assert_eq!(e.noms(), noms, "{}", recit());
+            assert_eq!(
+                apres.as_ref().map(|c| &c.1),
+                avant.as_ref().map(|c| &c.1),
+                "{}",
+                recit()
+            );
         }
         let jeux_lances = (e.fictif.lances.borrow().iter())
             .filter(|quoi| matches!(quoi, Programme::Jeu(_)))
@@ -281,17 +298,19 @@ impl Revue {
         c.jeux_lances += jeux_lances;
         c.partout += usize::from(partout);
         c.ailleurs += usize::from(!sur_la_page && !partout);
-        c.retraits += usize::from(e.fiches().len() < fiches.len());
         // Un vrai élément renommé garde sa place : sa fiche le suit.
         let tries = |mut fiches: Vec<String>| {
             fiches.sort();
             fiches
         };
         // Rangé par nom, un jeu nommé change de place.
-        if tries(e.fiches()) == tries(fiches.clone()) {
-            let nomme = e.noms() != noms;
-            c.noms += usize::from(nomme);
-            c.ordres += usize::from(!nomme && e.fiches() != fiches);
+        if let (Some((fiches, noms)), Some((suite, nouveaux))) = (avant, apres) {
+            c.retraits += usize::from(suite.len() < fiches.len());
+            if tries(suite.clone()) == tries(fiches.clone()) {
+                let nomme = nouveaux != noms;
+                c.noms += usize::from(nomme);
+                c.ordres += usize::from(!nomme && suite != fiches);
+            }
         }
         c.copies += (demandes.iter())
             .filter(|d| matches!(d, Demande::Copier { .. }))

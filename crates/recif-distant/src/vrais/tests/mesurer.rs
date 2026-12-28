@@ -53,6 +53,7 @@ fn mesurer(essai: &HoteDEssai, ou: &str, gros: usize, temoin: &dyn Fn(&Path, &st
     let libre = match essai.hote() {
         Hote::Serveur(_) => s.place(&chantier.dossier, &j).unwrap().map(|p| p.libre),
         Hote::Telephone(_) => essai.place_du_telephone(ou),
+        Hote::Multimedia(_) => None,
     };
     // Les envois du témoin restent jusqu'à la fin.
     assert!(

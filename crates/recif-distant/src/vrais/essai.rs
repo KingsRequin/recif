@@ -144,6 +144,7 @@ impl Annuaire for HoteDEssai {
                 session.noter_dans(suivi);
                 Ok(Box::new(session))
             }
+            Hote::Multimedia(_) => Err(Panne::NonPrisEnCharge),
         }
     }
 

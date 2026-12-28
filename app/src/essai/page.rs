@@ -176,12 +176,14 @@ impl Essai {
     fn ouvrir_a_froid(self: Rc<Self>) {
         // Les vrais jeux se comptent d'abord ; des projets, l'utilisateur n'en a peut-être rangé aucun.
         let est_jeux = self.demande.page == IdPage::jeux();
-        let rangees = pages::avec(|pages| {
-            let page = pages.page(&self.demande.page);
-            page.map_or(0, |page| page.elements.len())
-        });
-        let Ok(rangees) = rangees else {
-            return echouer(PAGES_ILLISIBLES);
+        let rangees = match pages::avec(|pages| {
+            pages
+                .page(&self.demande.page)
+                .map(|page| page.elements.len())
+        }) {
+            Ok(Some(nombre)) => nombre,
+            Ok(None) => return echouer("la page à mesurer a été supprimée"),
+            Err(_) => return echouer(PAGES_ILLISIBLES),
         };
         let ajoutees = if est_jeux {
             Some(0)

@@ -53,14 +53,29 @@ fn lu(texte: &str) -> (Pages, Constat) {
 }
 
 #[test]
-fn projets_et_jeux_existent_toujours_et_restent() {
+fn projets_et_jeux_sont_proposees_au_depart_et_ne_reviennent_pas_apres_suppression() {
     let mut pages = Pages::default();
     let noms: Vec<&str> = pages.toutes().iter().map(|p| p.nom.as_str()).collect();
     assert_eq!(noms, ["Projets", "Jeux"]);
     for id in [IdPage::projets(), IdPage::jeux()] {
+        assert!(pages.supprimer(&id).is_some());
         assert_eq!(pages.supprimer(&id), None);
+        let texte = serde_json::to_string(&pages).unwrap();
+        let (relues, constat) = lu(&texte);
+        assert!(matches!(constat, Constat::Bon));
+        assert_eq!(relues, pages);
     }
-    assert_eq!(pages, Pages::default());
+    assert!(pages.toutes().is_empty());
+}
+
+#[test]
+fn les_anciens_fichiers_retrouvent_les_pages_d_origine_manquantes() {
+    for version in [1, 2] {
+        let texte = json!({"version": version, "pages": []}).to_string();
+        let (pages, constat) = lu(&texte);
+        assert!(matches!(constat, Constat::Bon));
+        assert_eq!(pages, Pages::default());
+    }
 }
 
 #[test]
@@ -297,7 +312,7 @@ fn le_fichier_a_cette_forme() {
     };
     pages.ajouter(&IdPage::jeux(), [element]);
     let attendu = json!({
-        "version": 2,
+        "version": 3,
         "prochain": 2,
         "pages": [
             { "id": "projets", "nom": "Projets", "picto": "folder-kanban", "couleur": "mixage",
@@ -372,7 +387,7 @@ fn ce_qui_ne_se_lit_pas_se_perd_seul_et_se_compte() {
         assert!(matches!(constat, Constat::Pertes(1)), "{constat:?}");
     }
     let (pages, constat) = lu(&fichier(|v| v["pages"][0] = json!("rien")));
-    assert_eq!(pages, Pages::default());
+    assert_eq!(pages.toutes(), [Page::jeux()]);
     assert!(matches!(constat, Constat::Pertes(1)), "{constat:?}");
     let (pages, constat) = lu(&fichier(|v| v["pages"][0]["elements"] = json!({})));
     assert_eq!(pages, Pages::default());
@@ -392,7 +407,7 @@ fn la_corbeille_et_les_recents_ne_sont_pas_des_pages() {
     assert_eq!(IdPage::corbeille().lieu(), Some(LieuSansPage::Corbeille));
     assert_eq!(IdPage::recents().lieu(), Some(LieuSansPage::Recents));
     for lieu in [IdPage::corbeille(), IdPage::recents()] {
-        assert!(lieu.est_un_lieu() && lieu.est_reservee());
+        assert!(lieu.est_un_lieu());
         assert!(pages.page(&lieu).is_none());
     }
     // Ce qui avait pris leur identifiant n'est pas perdu.
@@ -400,7 +415,7 @@ fn la_corbeille_et_les_recents_ne_sont_pas_des_pages() {
     let lues = pages.toutes().len();
     assert_eq!(lues, Pages::default().toutes().len() + 2);
     let creee = pages.id_neuf();
-    assert!(!creee.est_reservee());
+    assert!(!creee.est_un_lieu());
     assert!(!IdPage::projets().est_un_lieu() && !IdPage::jeux().est_un_lieu());
 }
 
@@ -413,7 +428,7 @@ fn deux_pages_du_meme_identifiant_se_gardent_toutes_les_deux() {
     }));
     assert!(matches!(constat, Constat::Bon));
     let ids: Vec<&str> = pages.toutes().iter().map(|p| p.id.0.as_str()).collect();
-    assert_eq!(ids, ["projets", "jeux", "page-7", "page-8"]);
+    assert_eq!(ids, ["projets", "page-7", "page-8"]);
     let copie = IdPage::creee(8);
     assert_eq!(chemins_de(&pages, &copie), [r"D:\un", r"D:\deux"]);
 }
@@ -428,17 +443,17 @@ fn un_numero_demesure_ne_bloque_pas_la_creation() {
         .map(|_| pages.creer("Une", Picto::Photo, Couleur::Ciel).unwrap())
         .collect();
     assert_eq!(neuves.len(), 3);
-    assert_eq!(pages.toutes().len(), 6);
+    assert_eq!(pages.toutes().len(), 5);
 }
 
 #[test]
 fn un_fichier_plus_recent_se_dit_et_montre_ce_qui_se_lit() {
     let (pages, constat) = lu(&fichier(|v| {
-        v["version"] = json!(3);
+        v["version"] = json!(4);
         v["pages"][0]["elements"][0] = json!({ "autre": "forme" });
     }));
     assert_eq!(des_projets(&pages), [r"D:\deux"]);
-    assert!(matches!(constat, Constat::PlusRecent(3)), "{constat:?}");
+    assert!(matches!(constat, Constat::PlusRecent(4)), "{constat:?}");
     let (pages, constat) = lu(r#"{ "version": 9 }"#);
     assert_eq!(pages, Pages::default());
     assert!(matches!(constat, Constat::PlusRecent(9)), "{constat:?}");

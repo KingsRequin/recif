@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 
 use recif_core::distant::noms::{a_saisir, depuis_la_saisie, en_liste};
-use recif_core::distant::{Ailleurs, Alias, CheminDistant, Hote, LieuDistant, Serie};
+use recif_core::distant::{Ailleurs, Alias, CheminDistant, Hote, LieuDistant, Multimedia, Serie};
 use recif_core::historique::Lieu;
 
 use crate::sous_dossiers::Destination;
@@ -22,6 +22,7 @@ pub fn nom_de_l_hote(hote: &Hote) -> &str {
     match hote {
         Hote::Serveur(alias) => alias.texte(),
         Hote::Telephone(_) => TELEPHONE,
+        Hote::Multimedia(nom) => nom.texte(),
     }
 }
 
@@ -86,6 +87,9 @@ pub fn segments_de_docker(alias: &Alias) -> Vec<Destination> {
 
 /// Le texte où l'adresse de `lieu` se change : [`lire`] en rend le lieu exact tant qu'il n'est pas touché.
 pub fn a_changer(lieu: &LieuDistant) -> String {
+    if lieu.hote.est_multimedia() {
+        return lieu.affiche();
+    }
     let noms = lieu.chemin.segments().map(|nom| a_saisir(&en_liste(&nom)));
     let racine = lieu.avec(CheminDistant::racine()).affiche();
     racine + &noms.collect::<Vec<_>>().join("/")
@@ -99,6 +103,11 @@ pub fn lire(texte: &str, ici: Option<&Ailleurs>) -> Option<Ailleurs> {
         return ici.cloned();
     }
     let texte = texte.trim();
+    if let Some(reste) = sans_le_debut(texte, r"Ce PC\") {
+        let (nom, chemin) = reste.split_once('\\').unwrap_or((reste, ""));
+        let hote = Hote::Multimedia(Multimedia::new(nom)?);
+        return dossier(hote, &chemin.replace('\\', "/"));
+    }
     if let Some(reste) = sans_le_debut(texte, SFTP) {
         let (hote, chemin) = reste.split_at(reste.find('/').unwrap_or(reste.len()));
         let hote = serveur(entre_crochets(hote).unwrap_or(hote))?;
@@ -147,6 +156,9 @@ fn dossier(hote: Hote, chemin: &str) -> Option<Ailleurs> {
         };
     }
     let chemin = dossier;
+    if hote.est_multimedia() && !Multimedia::chemin_valide(chemin.octets()) {
+        return None;
+    }
     Some(LieuDistant { hote, chemin }.into())
 }
 
@@ -175,6 +187,19 @@ mod tests {
         retenir_les_telephones(deux.into_iter());
         assert_eq!([cite(&a), cite(&b)], ["Essai A", TELEPHONE]);
         assert_eq!(hote_cite(&serveur("alpha").unwrap()), "alpha");
+    }
+
+    #[test]
+    fn les_adresses_de_ce_pc_se_collent_depuis_un_disque_local() {
+        for texte in [r"Ce PC\Maison", r"Ce PC\Maison\Fichiers\Disque partagé\Été"] {
+            let lu = lire(texte, None).unwrap();
+            let lieu = lu.dossier().unwrap();
+            assert!(lieu.hote.est_multimedia());
+            assert_eq!(a_changer(lieu), texte);
+            assert_eq!(lieu.a_copier().as_deref(), Some(texte));
+        }
+        assert!(lire(r"Ce PC\\Partage\Photos", None).is_none());
+        assert!(lire("Ce PC\\Maison\\nom\ninvalide", None).is_none());
     }
 
     #[test]

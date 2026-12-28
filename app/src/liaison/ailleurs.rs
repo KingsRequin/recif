@@ -87,13 +87,24 @@ impl Liaison {
                 return;
             }
             self.ouvrir_le_lieu(Lieu::ailleurs(lieu), nouvel_onglet);
+        } else if let Some(dossier) = self.barre.ouvrir_reseau(rang) {
+            self.ouvrir_le_lieu(Lieu::sur(dossier), nouvel_onglet);
+        } else if let Some(ui) = self.ui.upgrade() {
+            self.marquer_l_hote_ouvert(&ui);
         }
     }
 
     /// La barre latérale marque l'hôte où est l'actif.
     pub(super) fn marquer_l_hote_ouvert(&self, ui: &FenetrePrincipale) {
         let ailleurs = self.nav.panneau().ailleurs();
-        let rang = ailleurs.and_then(|ailleurs| self.barre.hotes().rang(ailleurs));
+        let rang = ailleurs
+            .and_then(|ailleurs| self.barre.hotes().rang(ailleurs))
+            .or_else(|| {
+                self.nav
+                    .panneau()
+                    .dossier()
+                    .and_then(|d| self.barre.hotes().rang_reseau(d))
+            });
         let rang = rang.and_then(|rang| i32::try_from(rang).ok());
         ui.global::<SectionAilleurs>()
             .set_ouvert(rang.unwrap_or(-1));

@@ -99,9 +99,26 @@ fn une_page_supprimee_revient_a_son_rang_avec_tout_ce_qu_elle_avait() {
     }
     assert_eq!(autres.defaire(geste), Defait::Fait);
     assert_eq!(noms(&autres), ["Projets", "Jeux", "Deux"]);
-    for id in [IdPage::projets(), IdPage::jeux()] {
-        assert_eq!(pages.effacer(&id), None, "Projets et Jeux restent");
+}
+
+#[test]
+fn les_pages_d_origine_retrouvent_leurs_fiches_et_leur_apparence_apres_annulation() {
+    let mut pages = projets(&[r"D:\a"]);
+    pages.ajouter(&IdPage::jeux(), [dossier(r"D:\b")]);
+    pages
+        .retoucher(&IdPage::jeux(), &apparence("Loisirs"))
+        .unwrap();
+    let avant = pages.clone();
+    let jeux = pages.effacer(&IdPage::jeux()).unwrap();
+    let projets = pages.effacer(&IdPage::projets()).unwrap();
+    assert!(pages.toutes().is_empty());
+    for suppression in [projets, jeux] {
+        assert_eq!(
+            pages.defaire(GesteDePage::Suppression(suppression)),
+            Defait::Fait
+        );
     }
+    assert_eq!(pages, avant);
 }
 
 #[test]

@@ -69,7 +69,8 @@ Les touches citées sont celles d'origine ; presque toutes se changent dans les 
 ## Les pages
 
 Une page réunit des dossiers et des fichiers sans les déplacer. On y ajoute par le clic droit ou en glissant ; en retirer un ne touche pas au
-vrai. On crée ses propres pages, avec un nom, un pictogramme et une couleur.
+vrai. Un clic droit sur une page, y compris Projets ou Jeux, permet de modifier son nom, son pictogramme et sa couleur
+ou de la supprimer. Ctrl+Z restaure la page avec ses fiches. Vous pouvez aussi créer vos propres pages.
 
 - **Projets** : une fiche par dossier ajouté, avec sa sorte (Rust, Python, Godot…) et sa branche git.
 - **Jeux** : les jeux installés par Steam, Epic, Xbox, GOG, EA et Ubisoft se trouvent seuls ; on ajoute les autres. Une fiche porte la jaquette
@@ -90,7 +91,11 @@ vrai. On crée ses propres pages, avec un nom, un pictogramme et une couleur.
 - **Docker** : les conteneurs d'un serveur, par projet, avec leur état. Les démarrer, les arrêter, les redémarrer, lire leurs journaux, y ouvrir
   un terminal. Récif n'a pas de commande pour en supprimer ; un conteneur lancé avec `--rm`, que Docker efface à l'arrêt, le dit
   avant.
-- **Partages réseau** : `\\machine\partage` et lecteurs réseau. Un partage qui se tait plus de dix secondes le dit, sans bloquer la fenêtre.
+- **Freebox et serveurs multimédias** — Dans « Ailleurs », cliquez sur **Freebox Server** (icône de disque), puis ouvrez **Fichiers** et le disque de votre choix.
+  Cette vue reprend les dossiers de « Ce PC ». Vous pouvez les parcourir et copier les fichiers vers votre PC. Le serveur multimédia est en lecture seule.
+- **Partages Windows** — « Ailleurs » affiche aussi les ordinateurs et les box du réseau ainsi que les raccourcis vers des dossiers partagés.
+  Cliquez sur le nom d’une machine pour déplier ses partages, puis sur un disque pour l’ouvrir. Le clic du milieu ouvre un nouvel onglet.
+  F5 relance la détection. Vous pouvez aussi saisir `\\machine\partage` dans la barre d’adresse ou ouvrir un lecteur réseau.
 
 ## Avec Windows
 

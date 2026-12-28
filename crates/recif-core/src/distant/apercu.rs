@@ -61,7 +61,7 @@ pub fn a_lire(
     lecteur: Lecteur,
 ) -> ALire {
     let seul = match hote {
-        Hote::Serveur(_) => LIT_SEUL.serveur,
+        Hote::Serveur(_) | Hote::Multimedia(_) => LIT_SEUL.serveur,
         Hote::Telephone(_) => LIT_SEUL.telephone,
     };
     let etat = match (element.etat.genre, suivi) {

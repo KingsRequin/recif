@@ -549,7 +549,8 @@ impl Lointain for SessionFausse {
 
     fn est_protege(&mut self, dossier: &CheminDistant, jeton: &Jeton) -> Result<bool, Panne> {
         self.faire(Geste::EstProtege, jeton, |s| {
-            Ok(s.chez(|maison| maison.proteger(dossier, Genre::Dossier).is_err()))
+            Ok(s.hote.est_multimedia()
+                || s.chez(|maison| maison.proteger(dossier, Genre::Dossier).is_err()))
         })
     }
 }

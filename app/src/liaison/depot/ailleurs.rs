@@ -89,6 +89,9 @@ impl Liaison {
         p: Pointeur,
         sources: &[PathBuf],
     ) -> Option<&'static str> {
+        if vers.hote.est_multimedia() {
+            return Some(crate::actions::ailleurs::LECTURE_SEULE);
+        }
         if let Some(distants) = ordre::distants() {
             let en_face = self.face_visible().and_then(Panneau::lieu_distant);
             return Some(match vers.hote == distants.de.hote {

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use recif_core::distant::docker::PanneDocker;
-use recif_core::distant::{Alias, Hote, Panne, Place, Serie};
+use recif_core::distant::{Alias, Hote, Multimedia, Panne, Place, Serie};
 use recif_distant::Faux;
 use serde::Deserialize;
 
@@ -22,6 +22,8 @@ pub struct HoteDuRendu {
     /// L'alias d'un serveur, ou le nom montré d'un téléphone.
     nom: String,
     serie: Option<String>,
+    #[serde(default)]
+    multimedia: bool,
     /// Les autres alias d'un serveur.
     #[serde(default)]
     aussi: Vec<String>,
@@ -94,6 +96,9 @@ fn panne_de_docker(nom: Option<&String>) -> Result<Option<PanneDocker>, String> 
 
 impl HoteDuRendu {
     fn hote(&self) -> Option<Hote> {
+        if self.multimedia {
+            return Multimedia::new(&self.nom).map(Hote::Multimedia);
+        }
         match &self.serie {
             Some(serie) => Serie::new(serie).map(Hote::Telephone),
             None => Alias::new(&self.nom).map(Hote::Serveur),
@@ -115,6 +120,7 @@ impl HoteDuRendu {
 
     fn poser(&self, faux: &Faux, dossier: &Path) -> Result<(), String> {
         let hote = match &self.serie {
+            _ if self.multimedia => faux.multimedia(&self.nom),
             Some(serie) => faux.telephone(serie, &self.nom),
             None => faux.serveur(&self.nom),
         };
@@ -195,11 +201,11 @@ impl Scenario {
     pub(super) fn verifier_les_hotes(&self) -> Result<(), String> {
         for hote in &self.hotes {
             let alias = |a: &String| Alias::new(a).is_some();
-            if hote.hote().is_none() || !hote.aussi.iter().all(alias) {
-                return Err(format!(
-                    "hotes : « {} » : ni un alias, ni un téléphone",
-                    hote.nom
-                ));
+            if hote.hote().is_none()
+                || !hote.aussi.iter().all(alias)
+                || (hote.multimedia && (hote.serie.is_some() || !hote.aussi.is_empty()))
+            {
+                return Err(format!("hotes : « {} » : hôte invalide", hote.nom));
             }
             hote.panne()?;
             panne_de_docker(hote.docker_panne.as_ref())?;

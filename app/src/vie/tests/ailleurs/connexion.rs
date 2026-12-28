@@ -62,6 +62,47 @@ impl Essai {
     }
 }
 
+#[test]
+fn ailleurs_affiche_le_serveur_multimedia_et_ouvre_ses_dossiers() {
+    let e = Essai::sur_ce_pc();
+    let hote = e.fictif.lieux.multimedia("Box du salon");
+    e.fictif.lieux.dossier(&hote, "/Fichiers/Disque");
+    e.texte(&char::from(Key::F5).to_string(), false, false);
+    let section = e.ui.global::<SectionAilleurs>();
+    let rang = section
+        .get_hotes()
+        .iter()
+        .position(|h| h.nom == "Box du salon")
+        .unwrap() as i32;
+    assert!(e.fictif.lieux.gestes().is_empty());
+    let avant = e.titres().len();
+    e.hote(rang, true);
+    assert_eq!(e.titres().len(), avant + 1);
+    assert_eq!(section.get_ouvert(), rang);
+    assert_eq!(e.noms(Cote::Premier), ["Fichiers"]);
+    e.geste(|p| p.invoke_ouvrir_ligne(UN, 0));
+    assert_eq!(e.noms(Cote::Premier), ["Disque"]);
+    assert_eq!(section.get_ouvert(), rang);
+}
+
+#[test]
+fn depuis_ce_pc_un_serveur_multimedia_se_parcourt_comme_dans_windows() {
+    let e = Essai::sur_ce_pc();
+    let hote = e.fictif.lieux.multimedia("Maison");
+    e.fictif
+        .lieux
+        .fichier(&hote, "/Fichiers/Photos/Été/notes.md", "abc");
+    e.taper_l_adresse(r"Ce PC\Maison\Fichiers\Photos");
+    assert_eq!(e.noms(Cote::Premier), ["Été"]);
+    e.geste(|p| p.invoke_ouvrir_ligne(UN, 0));
+    assert_eq!(e.noms(Cote::Premier), ["notes.md"]);
+    let segments = e.ui.global::<Panneaux>().get_adresse_1().segments;
+    let noms: Vec<_> = segments.iter().map(|s| s.nom.to_string()).collect();
+    assert_eq!(noms, ["Maison", "Fichiers", "Photos", "Été"]);
+    e.geste(|p| p.invoke_precedent(UN));
+    assert_eq!(e.noms(Cote::Premier), ["Été"]);
+}
+
 /// Ni l'ouverture, ni le temps qui passe, ni les onglets et le second panneau qu'on regarde. Un geste en joint un, et un seul.
 #[test]
 fn ouvrir_recif_ne_connecte_rien() {

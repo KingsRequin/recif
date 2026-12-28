@@ -1,5 +1,5 @@
 //! Les pages (conception, 9) : chacune réunit des dossiers et des fichiers rangés n'importe où, sans les
-//! déplacer. Projets et Jeux existent toujours ; l'utilisateur en crée d'autres. Rien ici ne regarde si un
+//! déplacer. Projets et Jeux sont les deux pages de départ. Rien ici ne regarde si un
 //! élément existe : introuvable, il reste (R1214). Leur fichier, `pages.json`, est lu par [`lire`].
 
 use std::collections::hash_map::Entry;
@@ -81,11 +81,6 @@ impl IdPage {
     /// Un lieu, qui n'est dans aucun fichier des pages : [`Pages::page`] ne le connaît pas.
     pub fn est_un_lieu(&self) -> bool {
         self.lieu().is_some()
-    }
-
-    /// Projets et Jeux, que rien ne supprime (R1213), et les lieux.
-    pub fn est_reservee(&self) -> bool {
-        [PROJETS, JEUX].contains(&self.0.as_str()) || self.est_un_lieu()
     }
 }
 
@@ -354,15 +349,6 @@ impl Pages {
         page.picto = picto;
         page.couleur = couleur;
         true
-    }
-
-    /// Retire et rend la page `id` ; `None` pour Projets et Jeux, qui restent (R1213).
-    pub fn supprimer(&mut self, id: &IdPage) -> Option<Page> {
-        if id.est_reservee() {
-            return None;
-        }
-        let rang = self.pages.iter().position(|page| page.id == *id)?;
-        Some(self.pages.remove(rang))
     }
 
     /// Récif a renommé ou déplacé des éléments, d'un bloc, eux ou un dossier qui les contient : chacun prend son

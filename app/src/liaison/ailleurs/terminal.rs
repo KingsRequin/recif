@@ -33,6 +33,7 @@ pub(in crate::liaison) fn refus_du_terminal(panneau: &Panneau) -> &'static str {
         }
         Some(ailleurs) => match (ailleurs.hote(), ailleurs.dossier()) {
             (Some(Hote::Telephone(_)), _) => PAS_SUR_UN_TELEPHONE,
+            (Some(Hote::Multimedia(_)), _) => "Pas de terminal sur un serveur multimédia",
             (_, None) => DOSSIER_INCONNU,
             (_, Some(_)) => "",
         },

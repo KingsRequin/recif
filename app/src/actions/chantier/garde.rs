@@ -91,6 +91,18 @@ fn change_un_hote(montre: Montre, demande: &Demande) -> bool {
 /// Pourquoi `demande`, venue d'une liste qui montrait `montre`, ne doit pas partir ; `None` si elle le peut.
 /// Ce ne serait pas arrivé sans un oubli : le journal le dit.
 pub(super) fn retenir(montre: Montre, demande: &Demande) -> Option<&'static str> {
+    if demande.hote().is_some_and(|h| h.est_multimedia())
+        && !matches!(
+            demande,
+            Demande::Distante(DemandeDistante::Rapporter {
+                pour_deplacer: false,
+                ..
+            })
+        )
+    {
+        arreter();
+        return Some(crate::actions::ailleurs::LECTURE_SEULE);
+    }
     let refus = match montre {
         Montre::Ailleurs => (!demande.est_distante()).then_some(REFUS_D_AILLEURS),
         Montre::Docker => Some(REFUS_D_AILLEURS),

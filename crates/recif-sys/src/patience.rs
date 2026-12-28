@@ -49,6 +49,12 @@ const LOTS_EN_ATTENTE: usize = 4;
 pub struct Partage(String);
 
 impl Partage {
+    /// La découverte du voisinage ne vise encore aucun partage. Même limite de fils, sous
+    /// une clé distincte de tous les chemins UNC.
+    pub(crate) fn voisinage() -> Self {
+        Self("Réseau".into())
+    }
+
     fn nouveau(machine: &str, partage: &str) -> Self {
         Self(format!(r"\\{machine}\{partage}").to_lowercase())
     }

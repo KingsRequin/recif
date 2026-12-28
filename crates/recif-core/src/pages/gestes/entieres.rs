@@ -152,10 +152,15 @@ impl Pages {
         }))
     }
 
-    /// Supprime la page, pas ce qu'elle réunit ; `None` pour Projets et Jeux (R1213).
+    /// Retire et rend la page sans retenir sa place.
+    pub fn supprimer(&mut self, id: &IdPage) -> Option<Page> {
+        self.effacer(id).map(|suppression| suppression.page)
+    }
+
+    /// Supprime la page sans toucher aux fichiers et garde sa place pour l'annulation.
     pub fn effacer(&mut self, id: &IdPage) -> Option<Suppression> {
         let rang = self.pages.iter().position(|page| page.id == *id)?;
-        let page = self.supprimer(id)?;
+        let page = self.pages.remove(rang);
         Some(Suppression { rang, page })
     }
 }

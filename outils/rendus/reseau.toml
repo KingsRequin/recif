@@ -1,0 +1,7 @@
+# Windows a détecté une box sur le réseau local.
+largeur = 1440
+apercu = false
+hauteur = 960
+fichiers = ["Documents/"]
+partages = ['\\Maison\Disque partagé', '\\Maison\Photos']
+gestes = [{ clic = [85.0, 709.0] }]

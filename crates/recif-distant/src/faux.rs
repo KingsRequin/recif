@@ -17,7 +17,7 @@ use recif_core::apercu::Jeton;
 use recif_core::distant::adb::DEPART;
 use recif_core::distant::connus::{Identite, cles_d_hote};
 use recif_core::distant::{
-    Alias, CheminDistant, Etat, Genre, Hote, NomDistant, Panne, Place, Serie,
+    Alias, CheminDistant, Etat, Genre, Hote, Multimedia, NomDistant, Panne, Place, Serie,
 };
 use recif_core::signes::sans_tromper;
 
@@ -152,6 +152,28 @@ impl Faux {
     pub fn serveur(&self, alias: &str) -> Hote {
         let hote = Hote::Serveur(Alias::new(alias).expect("un alias"));
         self.ajouter(hote, alias, "/root")
+    }
+
+    pub fn multimedias(&self) -> Vec<Multimedia> {
+        self.monde()
+            .maisons
+            .iter()
+            .filter_map(|m| match &m.hote {
+                Hote::Multimedia(nom) => Some(nom.clone()),
+                Hote::Serveur(_) | Hote::Telephone(_) => None,
+            })
+            .collect()
+    }
+
+    /// Un serveur multimédia de « Ce PC », visible à partir de sa racine en lecture seule.
+    ///
+    /// # Panics
+    /// Si le nom est impossible.
+    pub fn multimedia(&self, nom: &str) -> Hote {
+        let hote = Hote::Multimedia(Multimedia::new(nom).expect("un nom de serveur multimédia"));
+        let hote = self.ajouter(hote, nom, "/");
+        self.proteger(&hote, "/");
+        hote
     }
 
     /// Un téléphone de plus, dont le dossier de départ est `/sdcard`.
@@ -362,7 +384,7 @@ impl Faux {
     /// serveur le fait ; un téléphone, non.
     pub fn distinguer_la_casse(&self, hote: &Hote, oui: bool) {
         let ici = match hote {
-            Hote::Serveur(_) => CheminDistant::racine(),
+            Hote::Serveur(_) | Hote::Multimedia(_) => CheminDistant::racine(),
             Hote::Telephone(_) => chemin(DEPART),
         };
         self.chez(hote, |maison| {
@@ -516,7 +538,7 @@ impl Annuaire for Faux {
                 autres: m.autres.clone(),
                 identite: m.identite.clone(),
             }),
-            Hote::Telephone(_) => None,
+            Hote::Telephone(_) | Hote::Multimedia(_) => None,
         });
         serveurs.collect()
     }
@@ -536,7 +558,7 @@ impl Annuaire for Faux {
             return Err(panne);
         }
         let appareils = monde.maisons.iter().filter_map(|m| match &m.hote {
-            Hote::Serveur(_) => None,
+            Hote::Serveur(_) | Hote::Multimedia(_) => None,
             Hote::Telephone(serie) => Some(Appareil {
                 serie: serie.clone(),
                 nom: sans_tromper(&m.nom).into_owned(),
@@ -553,7 +575,7 @@ impl Annuaire for Faux {
     fn ouvrir(&self, hote: &Hote, jeton: &Jeton) -> Result<Box<dyn Lointain>, Panne> {
         if !self.monde().maisons.iter().any(|m| m.hote == *hote) {
             return Err(match hote {
-                Hote::Serveur(_) => Panne::Injoignable,
+                Hote::Serveur(_) | Hote::Multimedia(_) => Panne::Injoignable,
                 Hote::Telephone(_) => Panne::TelephoneParti,
             });
         }

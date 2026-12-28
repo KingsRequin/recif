@@ -1,0 +1,11 @@
+# Le clic droit de la page Jeux et sa confirmation.
+largeur = 1440
+hauteur = 800
+apercu = false
+fichiers = ["Captures/"]
+gestes = [
+  { clic = [100.0, 331.0], bouton = "droit" },
+  { touche = "Haut" },
+  { touche = "Entree" },
+  { attendre = 300 },
+]

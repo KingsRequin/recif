@@ -27,6 +27,7 @@ windows = { workspace = true, features = [
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
     "Win32_Graphics_Imaging",
+    "Win32_NetworkManagement_NetManagement",
     "Win32_Security",
     # Les droits du dossier des copies ouvertes (`copie_ouverte::dossier_prive`).
     "Win32_Security_Authorization",
