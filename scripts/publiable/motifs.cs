@@ -182,6 +182,7 @@ public sealed class Motifs
     /// Les lignes d'attente, « # genre forme <quoi> », que personne n'a encore remplies.
     public int ARemplir { get; private set; }
     public string Genre(int rang) => genres[rang];
+    internal bool EstRegle(int rang) => regles.Any(r => r.Rang == rang);
 
     /// Une ligne : genre, forme (texte, mot, regle), motif. Le rang d'un motif est le numéro de sa ligne.
     public static Motifs Lire(string fichier, string fichierPermis)

@@ -75,13 +75,15 @@ static class Genres
     // --- Ce qu'un regard ne voit pas ---
 
     /// Les marques d'archives que porte un binaire, ailleurs qu'à son début, et ses images entières : de quoi le regarder mieux.
+    public static bool Installeur(byte[] octets) => octets.AsSpan().IndexOf("Inno Setup Setup Data"u8) >= 0;
+
     public static IEnumerable<string> Renferme(byte[] octets)
     {
         int images = Compter(octets, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
         foreach (byte suite in (byte[])[0xE0, 0xE1, 0xDB]) images += Compter(octets, [0xFF, 0xD8, 0xFF, suite]);
         if (images > 0) yield return $"renferme {images} image{(images > 1 ? "s" : "")}";
         foreach (var (nom, debut) in archives) if (Compter(octets, debut) > 0) yield return $"renferme un {nom}, qui ne s'ouvre pas";
-        if (octets.AsSpan().IndexOf("Inno Setup Setup Data"u8) >= 0) yield return "installeur comprimé : ce qu'il pose se fouille à part";
+        if (Installeur(octets)) yield return "installeur comprimé : ce qu'il pose se fouille à part";
     }
 
     static int Compter(ReadOnlySpan<byte> octets, ReadOnlySpan<byte> marque) => octets.Length < 2 ? 0 : octets[1..].Count(marque);

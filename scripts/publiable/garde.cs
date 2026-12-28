@@ -126,7 +126,7 @@ public sealed class Garde
                     fouille.Refuses.Add((lieu, "ne se lit pas"));
                     return;
                 }
-                if (expertise != null) lieu = lieu with { Objet = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(octets)) };
+                if (expertise != null) lieu = expertise.Identifier(lieu, octets);
                 fouille.Contenu(lieu, octets);
             });
             if (fouille.Noms == avant) throw new Refus("rien n'a été fouillé : un dossier est vide");

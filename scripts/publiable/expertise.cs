@@ -2,6 +2,7 @@
 // SHA256 du fichier livré, rang du motif, nombre exact, chemin relatif  # justification
 // Le rang zéro désigne une référence de test GPS dans une archive de sources, chemin intérieur compris.
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,6 +13,15 @@ namespace Recif.Publiable;
 sealed class ExpertiseDistribution
 {
     readonly HashSet<string> controles = new(StringComparer.Ordinal);
+    readonly ConcurrentDictionary<string, byte> installeurs = new();
+
+    public Lieu Identifier(Lieu lieu, byte[] octets)
+    {
+        var empreinte = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(octets));
+        if (Genres.De(octets) == Genre.Programme && Genres.Installeur(octets))
+            installeurs.TryAdd(empreinte, 0);
+        return lieu with { Objet = empreinte };
+    }
 
     public ExpertiseDistribution(string chemin)
     {
@@ -37,6 +47,11 @@ sealed class ExpertiseDistribution
             "pseudo" or "courriel" => true,
             "reseau" or "chemin" or "materiel" or "adresse" => sources,
             "telephone" => groupe.All(t => t.Comment?.Contains("en morceaux") == true),
+            // Une règle générale peut reconnaître par hasard quelques octets du flux Inno.
+            // Après vérification du flux décomprimé seulement. Jamais un profil précis,
+            // ni un contenu extrait, qui reste contrôlé à part dans le dossier de pose.
+            "profil" => motifs.EstRegle(rang) && installeurs.ContainsKey(lieu.Objet)
+                && groupe.All(t => t.Lieu.Dedans.Length == 0 && t.Comment == null),
             _ => false
         };
         int nombre = groupe.Count();

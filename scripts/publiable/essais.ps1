@@ -141,6 +141,7 @@ session    regle  claude\.example/code/session_[A-Za-z0-9]+
 cle        regle  essai_[A-Z0-9]{20}
 courriel   regle  [A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+
 compte     texte  rascasse.bleue
+profil     regle  dossier-[a-z]{6}
 '@
     Texte 'motifs.txt' $motifs $listes
     $permis = @'
@@ -480,6 +481,20 @@ courriel | scripts/publiable/permis.txt | * | cette liste
     $vu = Garde @{ Dossier = $dist; Expertise = $revue }
     Assert 'aucune expertise pour le vrai serveur' ($vu.Code -eq 1) $vu.Dit
     Remove-Item "$dist/licence.txt"
+    foreach ($casProfil in @(
+        @('dossier-abcdef', 11, 0),
+        @('Users\Zorglub', 3, 1)
+    )) {
+        $octets = Ascii ("MZ`0 Inno Setup Setup Data (6.1.0)`0" + $casProfil[0])
+        Octets 'installation.exe' $octets $dist
+        $sha = Empreinte $octets
+        Texte 'regardes.txt' "$sha vu installation.exe  # installeur examiné" $listes
+        Texte 'expertise.txt' "$sha $($casProfil[1]) 1 installation.exe  # alerte vérifiée dans le binaire" $listes
+        $vu = Garde @{ Dossier = $dist; Expertise = $revue }
+        Assert "installeur, alerte de profil $($casProfil[1])" ($vu.Code -eq $casProfil[2]) $vu.Dit
+    }
+    Remove-Item "$dist/installation.exe"
+    Texte 'regardes.txt' "# empreinte état chemin`n" $listes
 
     # --- Un texte qui part hors de git ---
     foreach ($essai in @(@('propre', 'Récif 1.0', 0), @('à motif', 'corrigé sur krakatoa9', 1), @('au lien de session', 'https:\/\/claude.example\/code\/session_01Ab', 1), @('vide', '', 2))) {
