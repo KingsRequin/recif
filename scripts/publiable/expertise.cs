@@ -13,13 +13,14 @@ namespace Recif.Publiable;
 sealed class ExpertiseDistribution
 {
     readonly HashSet<string> controles = new(StringComparer.Ordinal);
-    readonly ConcurrentDictionary<string, byte> installeurs = new();
+    readonly ConcurrentDictionary<string, Genre> conteneurs = new();
 
     public Lieu Identifier(Lieu lieu, byte[] octets)
     {
         var empreinte = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(octets));
-        if (Genres.De(octets) == Genre.Programme && Genres.Installeur(octets))
-            installeurs.TryAdd(empreinte, 0);
+        var type = Genres.De(octets);
+        if (type == Genre.Zip || (type == Genre.Programme && Genres.Installeur(octets)))
+            conteneurs.TryAdd(empreinte, type);
         return lieu with { Objet = empreinte };
     }
 
@@ -47,10 +48,11 @@ sealed class ExpertiseDistribution
             "pseudo" or "courriel" => true,
             "reseau" or "chemin" or "materiel" or "adresse" => sources,
             "telephone" => groupe.All(t => t.Comment?.Contains("en morceaux") == true),
-            // Une règle générale peut reconnaître par hasard quelques octets du flux Inno.
-            // Après vérification du flux décomprimé seulement. Jamais un profil précis,
-            // ni un contenu extrait, qui reste contrôlé à part dans le dossier de pose.
-            "profil" => motifs.EstRegle(rang) && installeurs.ContainsKey(lieu.Objet)
+            // Seulement après vérification du flux décomprimé. Une règle générale peut
+            // reconnaître quelques octets du conteneur. Chaque entrée est encore contrôlée.
+            "profil" or "projet" => motifs.EstRegle(rang)
+                && conteneurs.TryGetValue(lieu.Objet, out var type)
+                && type == (genre == "profil" ? Genre.Programme : Genre.Zip)
                 && groupe.All(t => t.Lieu.Dedans.Length == 0 && t.Comment == null),
             _ => false
         };

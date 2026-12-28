@@ -494,6 +494,18 @@ courriel | scripts/publiable/permis.txt | * | cette liste
         Assert "installeur, alerte de profil $($casProfil[1])" ($vu.Code -eq $casProfil[2]) $vu.Dit
     }
     Remove-Item "$dist/installation.exe"
+    # La règle témoin reconnaît les octets du conteneur, puis aussi le texte extrait.
+    Texte 'motifs.txt' "$motifs`nprojet regle ^PK|projet-temoin`n" $listes
+    foreach ($contenu in 'ordinaire', 'projet-temoin') {
+        $octets = Zip @{ 'note.txt' = (Ascii $contenu) }
+        Octets 'archive.zip' $octets $dist
+        $sha = Empreinte $octets
+        Texte 'expertise.txt' "$sha 12 1 archive.zip  # conteneur vérifié" $listes
+        $vu = Garde @{ Dossier = $dist; Expertise = $revue }
+        Assert "expertise du zip, contenu $contenu" ($vu.Code -eq [int]($contenu -ne 'ordinaire')) $vu.Dit
+    }
+    Remove-Item "$dist/archive.zip"
+    Texte 'motifs.txt' $motifs $listes
     Texte 'regardes.txt' "# empreinte état chemin`n" $listes
 
     # --- Un texte qui part hors de git ---
