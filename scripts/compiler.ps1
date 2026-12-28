@@ -31,9 +31,9 @@ if ($Publiee -and ($Options -or $Sortie -ine $publie)) { throw 'une version à p
 . (Join-Path $PSScriptRoot 'publication.ps1')
 $leCommit = try { Get-CommitPropre $Depot } catch { if ($Publiee) { throw } }
 
-# Un profil changé par une variable, ou par un fichier de réglages de cargo, ne se verrait nulle part.
+# Seul le profil release sert à cette compilation. La CI règle aussi dev et test pour les vérifications.
 . (Join-Path $PSScriptRoot 'dossiers-de-compilation.ps1')
-$profils = @(Get-ChildItem env: | Where-Object Name -Like 'CARGO_PROFILE_*' | ForEach-Object Name)
+$profils = @(Get-ChildItem env: | Where-Object Name -Like 'CARGO_PROFILE_RELEASE_*' | ForEach-Object Name)
 $lieux = @(for ($d = $Depot; $d; $d = Split-Path -Parent $d) { Join-Path $d '.cargo' }) + $DossierCargo
 $profils += $lieux | Select-Object -Unique | ForEach-Object { "$_\config.toml", "$_\config" } | Where-Object {
     (Test-Path -LiteralPath $_ -PathType Leaf) -and

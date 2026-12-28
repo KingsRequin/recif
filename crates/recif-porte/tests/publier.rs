@@ -416,7 +416,13 @@ fn un_profil_de_developpement_ne_gene_pas() {
     let reglage =
         "[profile.dev]\ndebug = 1\n[profile.dev.package.\"*\"]\nopt-level = 2\n# [profile.release]";
     fs::write(compte.join("config.toml"), reglage).unwrap();
-    let (passe, dit) = banc.compiler(&[], &[("CARGO_HOME", compte.to_str().unwrap())]);
+    // La CI réduit les deux profils de vérification avant d'essayer la publication.
+    let variables = [
+        ("CARGO_HOME", compte.to_str().unwrap()),
+        ("CARGO_PROFILE_DEV_DEBUG", "0"),
+        ("CARGO_PROFILE_TEST_DEBUG", "0"),
+    ];
+    let (passe, dit) = banc.compiler(&[], &variables);
     assert!(passe, "{dit}");
 }
 
