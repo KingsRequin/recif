@@ -25,8 +25,9 @@ pub struct PaquetsDeWindows;
 /// Le seul nom qu'un essai peut donner à Windows (`essai_reel`), et le début de ce qui en vient.
 const ESSAI: &str = "Recif.MenuDeWindows.Essai";
 
-/// Inscrire ou retirer prend une à quelques secondes. Au-delà, le service de Windows ne répond plus.
-const LIMITE: Duration = Duration::from_secs(60);
+/// Windows peut encore remplacer un menu en cours d’utilisation après une minute.
+/// Deux minutes par opération laissent les deux menus dans le délai global de l’installation.
+const LIMITE: Duration = Duration::from_secs(120);
 const SONDAGE: Duration = Duration::from_millis(50);
 
 /// Le seul chemin vers les paquets de Windows, pour celui de ce nom.
