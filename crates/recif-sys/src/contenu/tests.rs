@@ -256,6 +256,23 @@ fn au_premier_morceau(geste: impl Fn() + 'static) -> Ecoute {
     })
 }
 
+// Quand on remet la date de modification, seul ChangeTime trahit la réécriture.
+// Attendre sur un témoin du même volume que le disque distingue les deux instants,
+// même sur une machine virtuelle. Aucun changement de date imposé au fichier testé.
+fn attendre_le_pas_du_disque(chemin: &Path) {
+    let avant = etat(chemin).unwrap().change;
+    let temoin = tempfile::NamedTempFile::new_in(chemin.parent().unwrap()).unwrap();
+    let debut = std::time::Instant::now();
+    while etat(temoin.path()).unwrap().change == avant {
+        assert!(
+            debut.elapsed() < GARDE_FOU,
+            "l’horloge du disque reste immobile"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+        fs::write(temoin.path(), b"x").unwrap();
+    }
+}
+
 #[test]
 fn un_fichier_qui_change_pendant_la_lecture_n_a_pas_d_empreinte() {
     let contenu = vec![1_u8; MORCEAU * 3];
@@ -270,6 +287,7 @@ fn un_fichier_qui_change_pendant_la_lecture_n_a_pas_d_empreinte() {
             fichier.set_len(MORCEAU as u64 + 1).unwrap();
         }),
         ("même taille, et sa date remise", |a| {
+            attendre_le_pas_du_disque(a);
             let mut fichier = OpenOptions::new().write(true).open(a).unwrap();
             let date = fichier.metadata().unwrap().modified().unwrap();
             fichier.write_all(b"x").unwrap();
@@ -495,6 +513,7 @@ fn ce_qui_a_ete_lu_pareil_ne_se_relit_pas() {
         ((Lus::Pareils(Source::Windows), etats), 0)
     );
     // Écrit par-dessus, sa date remise : son dernier changement le dit.
+    attendre_le_pas_du_disque(&c[1]);
     let date = fs::metadata(&c[1]).unwrap().modified().unwrap();
     fs::write(&c[1], &gros).unwrap();
     let b = File::options().write(true).open(&c[1]).unwrap();
