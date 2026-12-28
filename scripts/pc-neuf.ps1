@@ -55,5 +55,13 @@ try {
     Assert-ExePublie $exe $env:GITHUB_SHA
 } finally {
     Invoke-Programme "$dossier\unins000.exe" ($muet + '/EFFACERREGLAGES')
+    # Inno rend la main avant que son dernier processus efface unins000.exe et le dossier.
+    # Laisser Windows finir sans rien retirer nous-mêmes, puis contrôler toutes les traces.
+    $retrait = [Diagnostics.Stopwatch]::StartNew()
+    while ((Test-Path -LiteralPath $dossier) -and $retrait.Elapsed.TotalSeconds -lt 30) {
+        Start-Sleep -Milliseconds 100
+    }
+    Write-Host "Contrôle du retrait après $($retrait.ElapsedMilliseconds) ms."
+    if (Test-Path -LiteralPath $dossier) { Get-ChildItem -LiteralPath $dossier -Force -Recurse }
     Assert-Desinstalle
 }
