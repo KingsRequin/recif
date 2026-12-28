@@ -1284,7 +1284,7 @@ checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
 name = "essais-par-regles"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "proptest",
 ]
@@ -3921,7 +3921,7 @@ dependencies = [
 
 [[package]]
 name = "recif"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "embed-resource",
  "essais-par-regles",
@@ -3946,7 +3946,7 @@ dependencies = [
 
 [[package]]
 name = "recif-apercu"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "ab_glyph",
  "essais-par-regles",
@@ -3983,7 +3983,7 @@ dependencies = [
 
 [[package]]
 name = "recif-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "essais-par-regles",
  "roxmltree",
@@ -3999,7 +3999,7 @@ dependencies = [
 
 [[package]]
 name = "recif-distant"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "essais-par-regles",
  "recif-core",
@@ -4011,7 +4011,7 @@ dependencies = [
 
 [[package]]
 name = "recif-lien"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "recif-core",
  "serde",
@@ -4022,7 +4022,7 @@ dependencies = [
 
 [[package]]
 name = "recif-menu"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "recif-core",
  "recif-lien",
@@ -4034,7 +4034,7 @@ dependencies = [
 
 [[package]]
 name = "recif-porte"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "embed-resource",
  "icu_segmenter",
@@ -4048,7 +4048,7 @@ dependencies = [
 
 [[package]]
 name = "recif-pose"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "essais-par-regles",
  "lzma-rust2",
@@ -4065,7 +4065,7 @@ dependencies = [
 
 [[package]]
 name = "recif-sys"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "essais-par-regles",
  "recif-core",
