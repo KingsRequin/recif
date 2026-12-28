@@ -175,8 +175,7 @@ mod tests {
     fn droits(chemin: &Path) -> String {
         let nom = vers_wide(chemin.as_os_str());
         let mut descripteur = PSECURITY_DESCRIPTOR::default();
-        let mut texte = PWSTR::null();
-        // SAFETY: lecture seule ; Windows alloue le descripteur et le texte, rendus ci-dessous.
+        // SAFETY: lecture seule ; Windows alloue le descripteur, rendu par Descripteur.
         unsafe {
             GetNamedSecurityInfoW(
                 PCWSTR(nom.as_ptr()),
@@ -190,7 +189,14 @@ mod tests {
             )
             .ok()
             .unwrap();
-            let descripteur = Descripteur(descripteur);
+        }
+        en_texte(&Descripteur(descripteur))
+    }
+
+    fn en_texte(descripteur: &Descripteur) -> String {
+        let mut texte = PWSTR::null();
+        // SAFETY: le descripteur reste valide ; Windows alloue le texte, rendu ci-dessous.
+        unsafe {
             ConvertSecurityDescriptorToStringSecurityDescriptorW(
                 descripteur.0,
                 SDDL_REVISION_1,
@@ -205,17 +211,12 @@ mod tests {
         }
     }
 
-    /// Personne d'autre que nous trois, par un droit direct ou hérité.
-    #[track_caller]
-    fn a_nous(droits: &str) {
-        let sid = sid_de_l_utilisateur().unwrap();
-        let permis: Vec<&str> = (droits.split('(').skip(1))
+    fn comptes(droits: &str) -> Vec<&str> {
+        let mut permis: Vec<_> = (droits.split('(').skip(1))
             .map(|ace| ace.trim_end_matches(')').rsplit(';').next().unwrap())
             .collect();
-        assert!(!permis.is_empty(), "{droits}");
-        for qui in permis {
-            assert!([sid, "SY", "BA"].contains(&qui), "{qui} : {droits}");
-        }
+        permis.sort_unstable();
+        permis
     }
 
     /// Un dossier qu'un autre compte a posé là avant nous ne garde rien de privé.
@@ -250,6 +251,13 @@ mod tests {
         let avant = droits(&parent);
         assert!(avant.contains(";;;AU)"), "{avant}");
 
+        // Windows abrège certains SID en SDDL (« LA » pour l'administrateur local).
+        // Lui faire écrire le compte courant de la même façon, sans autoriser « LA » pour tous.
+        let sid = sid_de_l_utilisateur().unwrap();
+        let courant = en_texte(&lire_les_droits(&format!("D:(A;;FA;;;{sid})")).unwrap());
+        let mut attendus = [comptes(&courant)[0], "SY", "BA"];
+        attendus.sort_unstable();
+
         // Neuf ; puis déjà là, avec une copie qui avait hérité.
         for deja in [false, true] {
             let dossier = parent.join(format!("ailleurs-{deja}"));
@@ -264,7 +272,7 @@ mod tests {
             fs::create_dir_all(copie.parent().unwrap()).unwrap();
             fs::write(&copie, "abc").unwrap();
             for chemin in [&dossier, &dossier.join("17"), &copie] {
-                a_nous(&droits(chemin));
+                assert_eq!(comptes(&droits(chemin)), attendus);
             }
             // Encore, sans rien changer.
             dossier_prive(&dossier).unwrap();

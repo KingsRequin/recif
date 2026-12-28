@@ -40,12 +40,27 @@ fichiers = ["Captures/", "Captures/pris.txt:40", "copie.txt:10", "deplace.txt:20
         journal
     };
     let journal = apres(&[]);
+    // Windows traduit la mention ajoutée en cas de conflit. Le fichier de 30 octets
+    // doit être arrivé dans Captures sous un autre nom, avec son radical et son extension.
+    let mut fichiers = sur_le_disque(&journal);
+    let rang = fichiers
+        .iter()
+        .position(|f| f.ends_with(" (30)"))
+        .unwrap_or_else(|| panic!("déplacement absent : {fichiers:?}"));
+    let arrivee = fichiers.remove(rang);
+    let mention = arrivee
+        .strip_prefix(r"Captures\pris - ")
+        .and_then(|nom| nom.strip_suffix(".txt (30)"))
+        .unwrap_or_else(|| panic!("nom inattendu : {arrivee}"));
+    assert!(
+        !mention.trim().is_empty() && !mention.contains(['\\', '/']),
+        "{arrivee}"
+    );
     assert_eq!(
-        sur_le_disque(&journal),
+        fichiers,
         [
             r"Captures\copie.txt (10)",
             r"Captures\deplace.txt (20)",
-            r"Captures\pris - Copie.txt (30)",
             r"Captures\pris.txt (40)",
             "copie.txt (10)",
         ]

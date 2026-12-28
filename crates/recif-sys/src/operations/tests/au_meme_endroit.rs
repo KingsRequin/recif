@@ -226,10 +226,37 @@ fn un_chemin_etendu_qui_mene_ailleurs_sans_son_prefixe_est_refuse() {
     fs::remove_file(&pointe).unwrap();
 }
 
-/// Les noms de Récif (`noms::nom_de_copie`) sont ceux que Windows choisit lui-même.
+fn copier_par_windows(t: &Essai, source: &Path) {
+    let drapeaux = FOF_NO_UI | FOF_RENAMEONCOLLISION;
+    let operation = preparer(&t.options(), drapeaux).unwrap();
+    let element = element_du_shell(source).unwrap();
+    let dossier = element_du_shell(source.parent().unwrap()).unwrap();
+    // SAFETY: éléments valides ; un nom nul laisse Windows choisir.
+    unsafe {
+        operation
+            .CopyItem(&element, &dossier, PCWSTR::null(), None)
+            .unwrap();
+        operation.PerformOperations().unwrap();
+    }
+}
+
+/// Sur un fichier sans extension, relever la traduction de « - Copie » du shell de ce PC.
+fn marque_de_windows() -> String {
+    let t = essai();
+    let source = t.fichier(r"a\temoin", "x");
+    copier_par_windows(&t, &source);
+    let mut fichiers = noms(&t.chemin("a"));
+    assert!(fichiers.remove(OsStr::new("temoin")));
+    assert_eq!(fichiers.len(), 1);
+    let copie = fichiers.pop_first().unwrap().into_string().unwrap();
+    copie.strip_prefix("temoin").unwrap().to_owned()
+}
+
+/// Même place de la marque et même numérotation que Windows, quelle que soit sa langue.
 #[test]
 fn les_noms_des_copies_sont_ceux_de_windows() {
     let _com = ComSta::initialiser();
+    let marque = marque_de_windows();
     for (nom, est_dossier) in [
         ("x.txt", false),
         ("archive.tar.gz", false),
@@ -248,24 +275,18 @@ fn les_noms_des_copies_sont_ceux_de_windows() {
         } else {
             fs::write(&source, "x").unwrap();
         }
+        let mut recif = noms(&a);
+        let mut attendus = recif.clone();
         for _ in 0..2 {
-            let attendu = recif_core::noms::nom_de_copie(OsStr::new(nom), est_dossier, |n| {
-                a.join(n).exists()
-            });
-            let drapeaux = FOF_NO_UI | FOF_RENAMEONCOLLISION;
-            let operation = preparer(&t.options(), drapeaux).unwrap();
-            let element = element_du_shell(&source).unwrap();
-            let dossier = element_du_shell(&a).unwrap();
-            // SAFETY: éléments valides ; un nom nul laisse Windows choisir.
-            unsafe {
-                operation
-                    .CopyItem(&element, &dossier, PCWSTR::null(), None)
-                    .unwrap();
-                operation.PerformOperations().unwrap();
-            }
-            assert!(a.join(&attendu).exists(), "{attendu:?} : {:?}", noms(&a));
+            let copie =
+                recif_core::noms::nom_de_copie(OsStr::new(nom), est_dossier, |n| recif.contains(n));
+            // Seule la dernière marque est nouvelle : le nom d'origine peut déjà la porter.
+            let (debut, fin) = copie.to_str().unwrap().rsplit_once(" - Copie").unwrap();
+            assert!(attendus.insert(format!("{debut}{marque}{fin}").into()));
+            recif.insert(copie);
+            copier_par_windows(&t, &source);
+            assert_eq!(noms(&a), attendus, "{nom}");
         }
-        assert_eq!(noms(&a).len(), 3, "{nom}");
     }
     crate::essais::jamais_au_premier_plan("opération sur les fichiers");
 }

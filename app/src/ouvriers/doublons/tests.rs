@@ -406,9 +406,13 @@ fn un_fichier_qui_change_n_est_le_doublon_de_personne() {
         let pareil = contenu(taille, None);
         let tmp = remplir(&[("a", &pareil), ("b", &pareil), ("c", &pareil)]);
         let c = tmp.path().join("c");
+        // Sur une machine virtuelle, création et réécriture peuvent avoir exactement la même
+        // date. On impose un changement visible au disque, sans modifier la taille ni le contenu.
+        let apres = fs::metadata(&c).unwrap().modified().unwrap() + Duration::from_secs(60);
         let ecoute = au_premier_morceau(move || {
             let mut fichier = fs::OpenOptions::new().write(true).open(&c).unwrap();
             std::io::Write::write_all(&mut fichier, &[1]).unwrap();
+            fichier.set_modified(apres).unwrap();
         });
         let (groupes, bilan) = trouver(tmp.path());
         drop(ecoute);

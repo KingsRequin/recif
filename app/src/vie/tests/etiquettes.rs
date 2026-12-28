@@ -11,8 +11,8 @@ use recif_core::entree::Entree;
 use recif_core::etiquettes::Couleur;
 use recif_sys::liste::vraie_casse;
 use recif_ui::{ApercuUi, CoteUi, EtiquettesDuMenu, FenetrePrincipale, Panneaux};
-use slint::Model;
 use slint::platform::Key;
+use slint::{Model, PhysicalSize};
 
 use super::fiches::tourner;
 use super::session::Banc;
@@ -62,6 +62,8 @@ impl Essai {
             boucle,
             dossier,
         };
+        // Une fenêtre en mémoire doit pouvoir montrer les deux panneaux, même sur un petit écran.
+        essai.ui.window().set_size(PhysicalSize::new(1600, 900));
         essai.tourner();
         essai
     }
@@ -339,6 +341,7 @@ fn les_deux_panneaux_ont_leurs_couleurs() {
     e.choisir(&["x"]);
     e.etiqueter(Couleur::Orange.numero());
     e.geste(|p| p.invoke_basculer_double());
+    assert!(e.ui.global::<Panneaux>().get_double());
     e.aller(CoteUi::Second, "c");
     e.aller(CoteUi::Premier, "a");
     let orange = [bande("x", Couleur::Orange)];

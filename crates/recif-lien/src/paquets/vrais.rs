@@ -189,8 +189,17 @@ mod tests {
     #[test]
     fn un_chemin_devient_une_adresse() {
         let uri = uri(Path::new(r"C:\Users\É a#1%\[x]\AppxManifest.xml")).unwrap();
-        let ecrite = uri.AbsoluteUri().unwrap().to_string();
+        // AbsoluteUri réaffiche parfois %23 sous forme de # selon la version de Windows.
+        // Vérifier le texte remis à Windows et que la fin du chemin reste dans le nom.
+        let ecrite = uri.RawUri().unwrap().to_string();
         assert_eq!(ecrite, "file:///C:/Users/É%20a%231%25/[x]/AppxManifest.xml");
+        assert!(uri.Fragment().unwrap().is_empty());
+        assert!(
+            uri.Path()
+                .unwrap()
+                .to_string()
+                .ends_with("/AppxManifest.xml")
+        );
         assert_eq!(uri.Extension().unwrap(), ".xml");
     }
 
