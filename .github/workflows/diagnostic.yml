@@ -1,0 +1,64 @@
+name: Examiner une désinstallation
+on:
+  workflow_dispatch:
+    inputs:
+      execution:
+        description: Numéro de la préparation de version
+        required: true
+        type: string
+      empreinte:
+        description: SHA-256 de l’installeur vérifié
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  desinstaller:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Retrouver la distribution de cette étiquette
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUTION: ${{ inputs.execution }}
+        run: |
+          if ($env:EXECUTION -notmatch '^[0-9]+$') { throw 'Numéro invalide' }
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:EXECUTION" | ConvertFrom-Json
+          if ($run.path -ne '.github/workflows/release.yml' -or $run.event -ne 'push' -or
+              $run.head_branch -notmatch '^v\d+\.\d+\.\d+$') { throw 'Préparation de version attendue' }
+          gh run download $env:EXECUTION -R $env:GITHUB_REPOSITORY -n distribution -D dist
+          if ($LASTEXITCODE) { throw 'Distribution manquante' }
+      - name: Installer puis suivre les fichiers restants
+        shell: pwsh
+        env:
+          EMPREINTE: ${{ inputs.empreinte }}
+        run: |
+          $setup = @(Get-ChildItem -LiteralPath dist -Filter 'Recif-Setup-*.exe' -File)
+          if ($setup.Count -ne 1 -or (Get-FileHash -LiteralPath $setup[0].FullName).Hash -ne $env:EMPREINTE) {
+            throw 'Installeur inattendu'
+          }
+          $dossier = "$env:LOCALAPPDATA\Programs\Recif"
+          if (Test-Path -LiteralPath $dossier) { throw 'Installation déjà présente' }
+          $options = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          $installation = Start-Process -FilePath $setup[0].FullName -ArgumentList $options -PassThru -WindowStyle Hidden
+          $installation.WaitForExit()
+          if ($installation.ExitCode) { throw 'Installation en échec' }
+          $journal = "$env:RUNNER_TEMP\retrait.log"
+          $retrait = Start-Process -FilePath "$dossier\unins000.exe" -ArgumentList ($options + '/EFFACERREGLAGES' + "/LOG=$journal") -PassThru -WindowStyle Hidden
+          $retrait.WaitForExit()
+          $temps = [Diagnostics.Stopwatch]::StartNew()
+          $avant = $null
+          while ((Test-Path -LiteralPath $dossier) -and $temps.Elapsed.TotalSeconds -lt 30) {
+            $reste = (Get-ChildItem -LiteralPath $dossier -Force -Recurse -ErrorAction SilentlyContinue).FullName -join ', '
+            if ($reste -ne $avant) { Write-Host "$($temps.ElapsedMilliseconds) ms, reste [$reste]" }
+            $avant = $reste
+            Start-Sleep -Milliseconds 100
+          }
+          Write-Host "Contrôle après $($temps.ElapsedMilliseconds) ms"
+          Get-Content -LiteralPath $journal -Tail 55
+          if ($retrait.ExitCode -or (Test-Path -LiteralPath $dossier)) { throw 'Désinstallation incomplète' }
